@@ -14,6 +14,8 @@ casts sit inside the timed region; see
 
 ## Map measured bottlenecks to TileLang knobs
 
+Consult [api-quick-reference.md](../writing-tilelang-kernels/references/api-quick-reference.md) (in [writing-tilelang-kernels](../writing-tilelang-kernels/SKILL.md)) for exact `T.*` and `PassConfigKey` signatures when applying these schedule levers:
+
 | Measured diagnosis | Concrete TileLang knob | What to verify in lowering / profile |
 | --- | --- | --- |
 | L2 cache thrashing / partition camping across CTAs | `T.use_swizzle(panel_size=8, order="row")` (`"column"`, `"mlx"`) or `T.PersistentTileScheduler` | Higher L2 hit rate without wave-tail regression |

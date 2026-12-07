@@ -51,7 +51,7 @@ Give every candidate a unique ID and parent (`c01`, `c02`, ...) and preserve its
 ## 4. Validate, then measure
 
 1. **Correctness gate (mandatory before timing)**: Run the fixed numerical validation command across main shapes, ragged tails, non-contiguous strides, and repeated calls (plus `@runtime.module` `tilefoundry check` when a TileFoundry model exists). Triage failures with [debugging-tilelang-programs](../tilelang/debugging-tilelang-programs/SKILL.md), [testing-fwd-bwd-kernels](../tilelang/testing-fwd-bwd-kernels/SKILL.md), or `compute-sanitizer` ([debugging-tools.md](../cuda_skill/references/debugging-tools.md)).
-2. **Controlled benchmark**: Measure passing candidates under identical warmup, L2 flush policy, timing backend (`do_bench`), and stream/allocation scope ([profiling-tilelang-programs](../tilelang/profiling-tilelang-programs/SKILL.md)). Serialize runs on shared GPUs.
+2. **Controlled benchmark**: Measure passing candidates under identical warmup, L2 flush policy, timing backend (`do_bench`), and stream/allocation scope ([profiling-tilelang-programs](../tilelang/profiling-tilelang-programs/SKILL.md)); in `pytest`-gated harnesses, invoke `do_bench` and programmatic HIR checks directly under `pytest -s`. Serialize runs on shared GPUs.
 3. **Diagnostic profiling**: When timing contradicts the hypothesis, inspect internal warp phases with [IKET](../tilelang/profiling-tilelang-programs/references/iket-profiling.md) (TileLang) or [`%globaltimer` Perfetto traces & `ncu`](../cuda_skill/references/profiling-and-globaltimer.md) (CuTe C++ / CUDA), then re-benchmark uninstrumented binaries for promotion.
 
 ## 5. Record the decision and iterate
@@ -68,7 +68,7 @@ Promote only when all required correctness cases pass and the aggregate workload
 
 Re-run the final promoted source/config from scratch with the exact validation and benchmark commands, verify file hashes ([stage-handoff.md](references/stage-handoff.md)), and report:
 - Promoted source/config and speedup over baseline (plus forward/backward breakdown and saved-state bytes for training ops).
-- Supported shape/dtype/stride domain, rejected hypotheses, and remaining hardware headroom.
+- Supported shape/dtype/stride domain, rejected hypotheses, and remaining hardware headroom (when presenting a reviewer-facing technical writeup or lifetime/pipeline diagrams, format them with [writing-tilelang-design-docs](../tilelang/writing-tilelang-design-docs/SKILL.md)).
 - Any reusable tool/API gap worth folding back into the suite ([improving-the-suite.md](references/improving-the-suite.md)).
 
 For delegating bounded stages to lighter workers, use [worker-handoff.md](references/worker-handoff.md); for multi-kernel system decomposition across parallel subagents, use [codesign-and-subagent-tasks.md](../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md).

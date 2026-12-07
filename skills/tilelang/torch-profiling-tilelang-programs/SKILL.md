@@ -12,6 +12,8 @@ Use `torch.profiler` to attribute CPU/GPU operator time, launch gaps, hidden cop
 Adapt [scripts/profile_template.py](scripts/profile_template.py) to validate correctness, warm both paths outside the profiler window, label regions with `record_function`, and export a Chrome/Perfetto trace:
 
 ```python
+from pathlib import Path
+import tempfile
 import torch
 from torch.profiler import ProfilerActivity, profile, record_function
 
@@ -34,7 +36,8 @@ with profile(
 
 print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=20))
 print(prof.key_averages().table(sort_by="self_cpu_time_total", row_limit=20))
-prof.export_chrome_trace("trace.json")  # open at https://ui.perfetto.dev
+trace_path = Path(tempfile.gettempdir()) / "tilelang_profile_trace.json"
+prof.export_chrome_trace(str(trace_path))  # write outside git worktrees; open at https://ui.perfetto.dev
 ```
 
 ## Multi-Step Training Capture (`schedule`)
@@ -42,12 +45,15 @@ prof.export_chrome_trace("trace.json")  # open at https://ui.perfetto.dev
 For training loops or multi-layer models, skip cold steps and capture a bounded active window without inserting artificial per-op `torch.cuda.synchronize()` calls:
 
 ```python
+from pathlib import Path
+import tempfile
 from torch.profiler import ProfilerActivity, profile, record_function, schedule
 
+trace_dir = Path(tempfile.mkdtemp(prefix="torch_prof_"))
 with profile(
     activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
     schedule=schedule(wait=1, warmup=1, active=3, repeat=1),
-    on_trace_ready=lambda p: p.export_chrome_trace(f"train_step_{p.step_num}.json"),
+    on_trace_ready=lambda p: p.export_chrome_trace(str(trace_dir / f"train_step_{p.step_num}.json")),
 ) as prof:
     for _ in range(5):
         with record_function("forward"):
@@ -75,6 +81,7 @@ with profile(
 1. **Never sum parent annotations and child kernels**: a `record_function` range (and any matching `DeviceType.CUDA` annotation row) wraps the underlying GPU kernel(s) and describes the **same** device work. Count either the enclosing range or its leaf device kernels—never both.
 2. **Never sum overlapped multi-stream kernels as wall latency**: when compute and NCCL/copy streams overlap, workflow latency is the critical-path elapsed span in Perfetto, not the sum of individual `self_device_time_total` rows. Note that Perfetto stream IDs are trace-local labels; do not assume a fixed integer is the default CUDA stream.
 3. **Verify CUDA event presence**: if `self_device_time_total` is zero across GPU ops, CUPTI/CUDA profiling failed to attach—never divide `cpu_time_total` into FLOPs as GPU throughput.
+4. **Keep raw traces out of git and bucket unattributed launches**: always export `.json` traces and `.pickle` allocator snapshots to `$TMPDIR` (`tempfile.gettempdir()` / `tempfile.mkdtemp()`), never inside a tracked repository worktree. When writing custom JSON trace parsers, expect Triton JIT kernels, CUDA driver launches (`cuLaunchKernel`), and stream-wait primitives to lack `cudaLaunchKernel` CPU correlation IDs—report an explicit `unattributed` device-time bucket rather than asserting zero unattributed kernels.
 
 ## Trace Symptom -> Next Action
 
@@ -95,11 +102,14 @@ When one TileLang CUDA kernel dominates and needs intra-kernel warp phase breakd
 Prefer PyTorch's low-overhead CUDA caching-allocator flight recorder to inspect tensor allocation lifetimes and peak spikes at `https://pytorch.org/memory_viz` (note: tracks PyTorch's caching allocator only, excluding raw driver/`cudaMalloc` allocations):
 
 ```python
+from pathlib import Path
+import tempfile
+
 torch.cuda.memory._record_memory_history(max_entries=100_000)
 try:
     train_or_forward_step()
     torch.cuda.synchronize()
-    torch.cuda.memory._dump_snapshot("memory_snapshot.pickle")
+    torch.cuda.memory._dump_snapshot(str(Path(tempfile.gettempdir()) / "memory_snapshot.pickle"))
 finally:
     torch.cuda.memory._record_memory_history(enabled=None)
 ```
@@ -115,7 +125,7 @@ with profile(
 ) as prof:
     forward_pass()
     torch.cuda.synchronize()
-prof.export_memory_timeline("memory_timeline.json", device="cuda:0")
+prof.export_memory_timeline(str(Path(tempfile.gettempdir()) / "memory_timeline.json"), device="cuda:0")
 ```
 
-For optimization-loop handoffs, record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

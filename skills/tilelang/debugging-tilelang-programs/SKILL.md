@@ -110,4 +110,4 @@ python -m tilelang.autodd repro.py \
 - Protect mandatory setup or verification from deletion with `# autodd: freeze` (next statement), `# autodd: freeze-start` ... `# autodd: end-freeze`, or `from tilelang.autodd import __freeze__` (`with __freeze__:` / `__freeze__(expr)`).
 - `--jobs` (`-j`) must be a positive integer (`>= 1`); keep `-j 1` when workers share one GPU, and re-run `minimized.py` directly because `--err-msg` matches stdout/stderr text regardless of exit code.
 
-For optimization-loop handoffs, record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

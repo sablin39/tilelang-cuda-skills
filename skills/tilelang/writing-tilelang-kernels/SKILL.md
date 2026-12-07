@@ -29,6 +29,10 @@ annotations, and headless `compile_only` workflows.
 
 ## Core authoring contracts
 
+- **File-backed Python source required:** `@tilelang.jit` parses the kernel's
+  AST via `inspect.getsourcelines(func)` and therefore must reside in a real
+  `.py` file on disk. Defining `@tilelang.jit` functions inside `python -c`,
+  `<stdin>`, or `exec()` raises `OSError: could not get source code`.
 - **Loop reductions default to `clear=True`:** `T.reduce_sum`, `T.reduce_max`,
   and `T.reduce_min` overwrite their destination buffer unless `clear=False` is
   passed. Initialize accumulators once before the loop (`T.clear(sum_acc)` or

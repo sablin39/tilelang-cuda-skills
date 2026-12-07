@@ -2,13 +2,15 @@
 
 Copy this file next to your kernel script and adapt the marked sections.
 Run with:  CUDA_VISIBLE_DEVICES=<id> python profile_template.py
-Outputs:   ./trace.json (open in https://ui.perfetto.dev/)
+Outputs:   $TMPDIR/tilelang_profile_trace.json (open in https://ui.perfetto.dev/)
            Aggregated GPU and CPU tables printed to stdout.
 
 For multi-step training loops, replace the single `with profile(...)` block
 with the `schedule(wait, warmup, active, repeat)` variant in SKILL.md.
 """
 
+from pathlib import Path
+import tempfile
 import torch
 from torch.profiler import ProfilerActivity, profile, record_function
 
@@ -69,9 +71,10 @@ def main():
     # --- Aggregated table (sort by GPU self-time) ---
     print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=20))
 
-    # --- Save Chrome/Perfetto trace for timeline inspection ---
-    prof.export_chrome_trace("trace.json")
-    print("Wrote trace.json (open in https://ui.perfetto.dev/)")
+    # --- Save Chrome/Perfetto trace outside git worktrees ---
+    trace_path = Path(tempfile.gettempdir()) / "tilelang_profile_trace.json"
+    prof.export_chrome_trace(str(trace_path))
+    print(f"Wrote {trace_path} (open in https://ui.perfetto.dev/)")
 
     # --- Diagnostic TFLOPS from attributed GPU time (use do_bench for headline benchmarks) ---
     # Prefer a CUDA annotation event when emitted; otherwise read the CPU range's

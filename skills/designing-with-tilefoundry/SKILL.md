@@ -36,6 +36,8 @@ Primary installed specifications (`tilefoundry spec <topic>`):
 - `analysis`: `compute-cost`, `memory`, `roofline`, and `performance` contracts.
 - `evaluator` and `runtime`: reference evaluation, `ShardTensor` slicing, `@runtime.module` twins, and `tilefoundry check` predicates.
 
+In `pytest`-gated harnesses where direct CLI subcommands are restricted, invoke the equivalent Python APIs (`analysis.check_program`, `analysis.analyze`, `differentiate.differentiate`, `differentiate.saved_values`, `evaluator.evaluate`) directly inside `pytest -s` tests.
+
 ## Author HIR: transparent composites around opaque kernels
 
 Keep two `@module` roles distinct (see [codesign-and-subagent-tasks.md](references/codesign-and-subagent-tasks.md) for complete idioms):

@@ -36,7 +36,7 @@ For compiler-derived buffer liveness and PTXAS register/spill counts, see [buffe
 | `_n_warmup`, `_n_repeat` | `0`, `0` | Iteration overrides on standalone `do_bench` (spelled `n_warmup`, `n_repeat` on `Profiler.do_bench`) |
 | `early_stop_baseline` | `None` | Skips full `rep` timing and returns early if the 5-run initial estimate (`ms`) exceeds this threshold |
 
-When benchmarking on multi-GPU hosts, pass `device=gpu_idx` (or run under `CUDA_VISIBLE_DEVICES=<id>`) so events, streams, and L2 flush buffers stay bound to the target device.
+When benchmarking on multi-GPU hosts, pass `device=gpu_idx` (or run under `CUDA_VISIBLE_DEVICES=<id>`) so events, streams, and L2 flush buffers stay bound to the target device. In `pytest`-gated agent harnesses where arbitrary standalone Python scripts are restricted, invoke `do_bench` directly inside `pytest -s` test functions.
 
 ### Lazy `JITKernel` vs. Eager `@tilelang.jit` Benchmarking
 
@@ -103,4 +103,4 @@ p20_ms, p50_ms, p80_ms = do_bench(
 - **Warp-level phase timing inside a TileLang CUDA kernel**: use `iket.session`, `iket.range`, and `iket.mark` in [iket-profiling.md](references/iket-profiling.md) (collect baseline latencies separately without instrumentation).
 - **Nsight Systems (`nsys`), Nsight Compute (`ncu`), and `%globaltimer` traces**: follow the canonical collection commands, section filters, and stall-counter interpretation in [profiling-and-globaltimer.md](../../cuda_skill/references/profiling-and-globaltimer.md), and cross-check Hopper/Blackwell hardware mechanisms via [kernelwiki.md](../../tilelang-optimization-loop/references/kernelwiki.md).
 
-For optimization-loop handoffs, record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

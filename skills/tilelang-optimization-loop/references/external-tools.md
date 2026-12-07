@@ -6,10 +6,16 @@ How the suite's optional system-modeling, architecture-knowledge, and NCU-diffin
 
 | Component | Role |
 | --- | --- |
-| `tilelang-optimization-loop` | Task contract, PyTorch/`torch.compile` baseline audit, candidate planning, experiment ledger, and promotion gates |
-| `designing-with-tilefoundry` | Authored model/step HIR, opaque `@module` + `@autodiff.register(Module)` boundaries, fusion / saved-state / `Reshard` overlap co-design, subagent task derivation, and `@runtime.module` verification |
-| `tilelang/*` specialists | TileLang `v0.1.16` implementation, `tvm.tirx` lowering inspection, `autograd.Function` testing, `do_bench` / IKET profiling, and schedule/autotuning |
-| `cuda` (`cuda_skill`) | Pinned CuTe / CUTLASS C++ builds (`external/TileFoundry/third_party/cutlass/include`), `%globaltimer` Perfetto warp tracing, `compute-sanitizer`, and Nsight (`ncu` / `nsys` / NVTX 3) |
+| `tilelang-optimization-loop` | Task contract, candidate planning, experiment ledger, stage handoffs, and promotion gates |
+| [designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md) | Authored model/step HIR, opaque `@module` + `@autodiff.register(Module)` boundaries, fusion / saved-state / `Reshard` overlap co-design, subagent task derivation, and `@runtime.module` verification |
+| [torch-profiling-tilelang-programs](../../tilelang/torch-profiling-tilelang-programs/SKILL.md) | PyTorch eager / `torch.compile` baseline inspection, `torch.profiler` timelines, and CUDA allocator history |
+| [writing-tilelang-kernels](../../tilelang/writing-tilelang-kernels/SKILL.md) | TileLang `v0.1.16` lazy PrimFunc-factory and eager `@tilelang.jit` authoring, templates, and DSL API reference |
+| [debugging-tilelang-programs](../../tilelang/debugging-tilelang-programs/SKILL.md) | `tvm.tirx` lowering inspection (`get_tir`, `get_kernel_source`, `TL_LOWER_TRACE`), buffer-lifetime analysis, and `autodd` |
+| [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) | `torch.autograd.Function` wrappers, saved-state hygiene, `float32` atomic zeroing, and gradient parity testing |
+| [profiling-tilelang-programs](../../tilelang/profiling-tilelang-programs/SKILL.md) | Controlled `do_bench` latency/throughput benchmarking, microbenchmark calibration, and IKET warp-phase timelines |
+| [optimizing-tilelang-programs](../../tilelang/optimizing-tilelang-programs/SKILL.md) | Bottleneck-to-knob scheduling (`T.Pipelined`, `T.WSSchedule`, swizzles, layouts, `@tilelang.autotune`) and CuTe C++ escalation |
+| [writing-tilelang-design-docs](../../tilelang/writing-tilelang-design-docs/SKILL.md) | Evidence-tagged reviewer design documents, Mermaid memory/pipeline diagrams, and tensor-lifetime SVGs |
+| [cuda](../../cuda_skill/SKILL.md) | Pinned CuTe / CUTLASS C++ builds (`external/TileFoundry/third_party/cutlass/include`), `%globaltimer` Perfetto warp tracing, `compute-sanitizer`, and Nsight (`ncu` / `nsys` / NVTX 3) |
 | `KernelWiki` | Standalone Hopper/Blackwell hardware mechanism and upstream PR/kernel knowledge base (`~/.agents/skills/KernelWiki`) |
 | `ncu-report-skill` (optional) | Automated extraction and before/after diffing of `.ncu-rep` files when installed |
 
