@@ -1,133 +1,103 @@
-# Buffer Lifetime and Storage Analysis
+# Buffer Lifetime, Shared-Memory Reuse, and Register/Spill Analysis
 
-Use this workflow to explain when a kernel value is needed, why temporaries
-overlap, or how shared storage is reused. It derives compiler-event intervals;
-it does not turn TIR statements into GPU timestamps.
+Keep logical TIR access spans, compiler storage-reuse plans, and physical PTXAS/GPU execution separate:
 
-## State which lifetime is being reported
-
-| View | Meaning | Evidence |
+| Axis | Question answered | Primary evidence |
 | --- | --- | --- |
-| Logical access | First and last compiler statements that may touch a buffer | TIR reads, writes, and opaque accesses at a named pass boundary |
-| Storage allocation | Scope and storage that the lowered kernel reserves or reuses | Allocation nodes, `StorageRewrite`, shared-memory arena plan, generated source |
-| Runtime | When GPU work actually executes | IKET, Nsight Systems, or another runtime trace |
+| Logical access span | Which TIR statements first/last touch a buffer? | TIR reads, writes, and opaque intrinsics at a chosen pass boundary |
+| Compiler storage plan | Which local/shared buffers share an allocation or arena offset? | `StorageRewrite`, `TL_DEBUG_MERGE_SHARED_MEMORY_ALLOCATIONS`, generated CUDA |
+| Physical registers & runtime | How many hardware registers/spills did PTXAS emit, and when do warps execute? | `--ptxas-options=--verbose`, `ncu --section LaunchStats`, IKET / `nsys` |
 
-Do not combine these axes. A global parameter normally exists before and after
-the kernel, so a kernel analysis can report only its access span. A logical
-fragment is distributed across threads; its TIR lifetime is not a physical
-CUDA-register interval. PTXAS can coalesce values, extend physical live ranges,
-or spill them to local memory.
+A TIR fragment's statement interval is not a physical register interval: PTXAS coalesces, rematerializes, extends live ranges, or spills registers to local memory (`lmem`). Conversely, caller-owned global tensors outlive the kernel, so compiler passes only observe their in-kernel access span.
 
-## Choose an IR boundary
+## Inspect Physical Registers and Spills (`ptxas`)
 
-Capture the real lowering with `TL_LOWER_TRACE` and a cache miss. Interpret
-buffers at a deliberate boundary:
-
-- After pipeline injection and layout inference, inspect logical fragments,
-  shared buffers, pipeline versions, layouts, and high-level access regions.
-- Around `LowerTileOp`, connect tile operations to the lower-level loads,
-  stores, MMA operations, waits, and barriers that implement them.
-- Around `StorageRewrite`, inspect changes to local allocations and reuse. This
-  is still compiler storage, not PTXAS's final register allocation.
-- After `MergeSharedMemoryAllocations`, use the emitted shared arena and aliases
-  as the physical shared-memory plan for that lowering.
-- Use final CUDA plus PTXAS or Nsight Compute resource evidence for register
-  count and spills. Do not infer those solely from fragment element counts.
-
-Keep the target, specialization arguments, pass configuration, and selected
-before/after artifacts with the result. Pipeline depth or target changes can
-change both buffer versions and access order.
-
-## Inspect the current shared-memory plan
-
-The current TileLang allocator can emit its own liveness and packing decisions:
+Note that `kernel.n_regs` and `kernel.n_spills` are populated on HIP builds only (`None` on CUDA). On CUDA, pass `--ptxas-options=--verbose` via `compile_flags` or `PassConfigKey.TL_DEVICE_COMPILE_FLAGS` on a cache miss with `verbose=True`:
 
 ```python
 import tilelang
 
-pass_configs = {
-    tilelang.PassConfigKey.TL_DEBUG_MERGE_SHARED_MEMORY_ALLOCATIONS: True,
-}
-kernel = tilelang.compile(program, target="cuda", pass_configs=pass_configs)
+kernel = tilelang.compile(
+    prim_func,
+    target="cuda",
+    verbose=True,
+    compile_flags=["--ptxas-options=--verbose"],
+    # Or in pass_configs: {tilelang.PassConfigKey.TL_DEVICE_COMPILE_FLAGS: ["--ptxas-options=--verbose"]}
+)
 ```
 
-Compile on a cache miss, for example with `TILELANG_DISABLE_CACHE=1`. The report
-is written to stderr and includes `GEN`/`KILL` events and, when reuse planning
-runs, each buffer's `start`, `end`, byte size, required alignment, arena offset,
-and the total merged size. In the current implementation `end` is the
-one-past-last position in the allocator's flattened statement sequence. These
-positions are internal ordering indices rather than source lines or elapsed
-time.
+Run with `TILELANG_DISABLE_CACHE=1` so `nvcc`/`nvrtc` executes and prints `Used N registers, M bytes smem, K bytes stack frame, S bytes spill stores, L bytes spill loads`. Corroborate occupancy and spill traffic on the real launch with `ncu` (`LaunchStats` / `Occupancy`).
 
-This flag directly enables the allocator's gated `LOG(DEBUG)` records in the
-reviewed version. `TVM_LOG_DEBUG` is not needed for this particular report.
-If no plan appears, verify that lowering ran, more than one applicable shared
-allocation survived, and the expected device function reached
-`MergeSharedMemoryAllocations`.
+## Inspect and A/B Test Shared-Memory Reuse
 
-For an A/B diagnosis, use
-`PassConfigKey.TL_DISABLE_SHARED_MEMORY_REUSE: True` to keep dedicated regions
-inside the merged allocation. Treat that as an experiment: revalidate output,
-inspect the resulting shared footprint, and remeasure before attributing a bug
-or speed change to reuse.
-
-## Use the bundled TVM analyses
-
-TileLang 0.1.14 in the reviewed checkout bundles TVM 0.25.dev0 and exposes the
-relevant APIs under `tvm.s_tir` and `tvm.tirx`. Check the installed namespaces;
-examples written for upstream `tvm.tir` may not match this fork.
+Dump `MergeSharedMemoryAllocations`'s exact liveness intervals and byte packing to stderr (compile on a cache miss with `TILELANG_DISABLE_CACHE=1`; `TVM_LOG_DEBUG` is not required):
 
 ```python
-from tilelang import tvm
-from tvm.s_tir import analysis as s_analysis
-
-func = kernel_factory.get_tir(...)
-allocated = s_analysis.calculate_allocated_bytes(func)
-access_lca = s_analysis.detect_buffer_access_lca(func)
+kernel = tilelang.compile(
+    prim_func,
+    target="cuda",
+    pass_configs={
+        tilelang.PassConfigKey.TL_DEBUG_MERGE_SHARED_MEMORY_ALLOCATIONS: True,
+    },
+)
 ```
 
-`calculate_allocated_bytes` groups explicit TIR allocations by storage scope.
-It does not include caller-owned global tensors and does not compute peak
-liveness. `detect_buffer_access_lca` returns the lowest statement enclosing all
-known accesses for each buffer; that lexical scope is useful context but is not
-a first/last-use interval.
+- Output reports `GEN`/`KILL` events plus each shared buffer's flattened statement `[start, end)` indices (`end` is one-past-last in the allocator's linear statement order, not a Python line number or timestamp), byte size, alignment, arena byte offset, and merged dynamic/static shared size.
+- If no plan prints, verify `TILELANG_DISABLE_CACHE=1` forced lowering and more than one eligible shared allocation reached `MergeSharedMemoryAllocations`.
+- **A/B hazard isolation**: set `PassConfigKey.TL_DISABLE_SHARED_MEMORY_REUSE: True` to merge shared allocations into one array while giving every buffer a dedicated non-overlapping region. If disabling reuse fixes numerical corruption (and total shared bytes still fit the SM limit), an async copy, WGMMA, or warp-specialized consumer outlived the compiler's lexical last-touch interval and needs an explicit wait/barrier before reuse.
+- For local/fragment reuse experiments, `PassConfigKey.TL_STORAGE_REWRITE_DETECT_INPLACE: True` enables in-place `dst[i] = f(src[i])` aliasing in `StorageRewrite` (default `False`), while `PassConfigKey.TIR_DISABLE_STORAGE_REWRITE: True` (`"tirx.disable_storage_rewrite"`) disables `StorageRewrite`.
 
-For a selected `SBlock`,
-`s_analysis.get_sblock_access_region(block, buffer_var_map)` returns read,
-write, and opaque regions. Build `buffer_var_map` from buffers visible outside
-that block. Opaque accesses need conservative handling because a pointer passed
-to an intrinsic may hide the exact region or completion point.
+## Choose the Right Lowering Boundary
 
-For a custom interval extractor, traverse a selected PrimFunc with
-`tvm.tirx.stmt_functor.pre_order_visit` or `post_order_visit`. Assign stable
-event indices and record, per buffer, its name, scope, dtype, shape/bytes,
-first read, first write, last touch, and access kind. Include `BufferLoad`,
-`BufferStore`, declared block regions, and opaque pointer/intrinsic accesses.
-Preserve symbolic sizes when the arithmetic analyzer cannot prove a constant.
+Capture pass snapshots with `TL_LOWER_TRACE=html TILELANG_DISABLE_CACHE=1` ([compiler-tools.md](compiler-tools.md)) and inspect at the pass matching your question:
 
-## Account for asynchronous operations
+- **After pipeline planning & `LayoutInference`**: logical fragments, multi-stage buffer versions (`num_stages`), and `layout_map` thread/index mappings.
+- **Around `LowerTileOp`**: lowering of `T.copy` / `T.gemm` / `T.reduce` into `cp.async` / TMA, `ldmatrix`, `ptx_mma` / WGMMA / `tcgen05`, and `mbarrier` calls.
+- **Around `StorageRewrite` and `MergeSharedMemoryAllocations`**: local buffer reuse and final `buf_dyn_shmem` byte offsets.
 
-A lexical last access can be too early for a pipelined kernel. Extend or mark an
-interval through the operation that establishes completion:
+## Programmatic `tvm.s_tir` and `tvm.tirx` Buffer Analysis
 
-- `cp.async` groups through the corresponding wait and required thread sync;
-- TMA transfers through their barrier phase and consumer synchronization;
-- asynchronous MMA/WGMMA operations through the matching wait before reuse;
-- producer/consumer warp-specialized storage through both participants' use.
+Bundled TVM exposes buffer-allocation and region helpers under `tvm.s_tir.analysis` and AST visitors under `tvm.tirx.stmt_functor`:
 
-Prefer the shared-memory allocator's final interval and offset report when the
-question is whether two shared buffers physically reuse bytes. Use the higher
-level interval to explain the logical producer/consumer relationship.
+```python
+from tvm.s_tir import analysis as s_analysis
+from tvm.tirx import stmt_functor
 
-## Present the result
+func = factory.get_tir(M, N, K)  # or eager_fn.get_tir(a, b)
 
-Use one row per logical buffer, grouped by `local`/fragment, `shared`, and
-global scope. Put compiler event indices on the horizontal axis and distinguish
-reads, writes, waits, and barriers. Add a separate shared-arena panel with byte
-offset and size; overlapping byte ranges are valid only when the allocator's
-live intervals do not overlap.
+# 1. Summed explicit TIR allocation bytes per storage scope (excludes global params; not peak liveness)
+allocated_by_scope = s_analysis.calculate_allocated_bytes(func)
 
-Report uncertainty explicitly for opaque calls, symbolic bounds, asynchronous
-completion, and fragments that have already been scalarized. Corroborate high
-fragment pressure with generated CUDA and PTXAS/Nsight resource data before
-calling it register pressure or a spill.
+# 2. Lowest common ancestor (LCA) statement enclosing all accesses of each buffer
+access_lca = s_analysis.detect_buffer_access_lca(func)
+
+# 3. Read, write, and opaque BufferRegions for a specific SBlock
+# Build buffer_var_map = {buf.data: buf, ...} for buffers visible outside block
+reads, writes, opaque = s_analysis.get_sblock_access_region(block, buffer_var_map)
+```
+
+To build a custom `[first_touch, last_touch]` table on a lowered `PrimFunc`, walk `func.body` with `stmt_functor.pre_order_visit` (or `post_order_visit`), assign monotonic statement indices, and record `BufferLoad`, `BufferStore`, `SBlock` regions, and opaque `tvm_access_ptr` / intrinsic pointer arguments per buffer (`scope()`, `dtype`, `shape`). Treat opaque pointer calls conservatively:
+
+```python
+from tvm import tirx
+
+spans, step = {}, 0
+def visit(node):
+    global step
+    if isinstance(node, (tirx.BufferLoad, tirx.BufferStore)):
+        step += 1
+        key = (node.buffer.name, node.buffer.scope())
+        lo, hi = spans.get(key, (step, step))
+        spans[key] = (min(lo, step), max(hi, step))
+
+stmt_functor.pre_order_visit(func.body, visit)
+```
+
+## Account for Asynchronous Lifetimes
+
+Lexical load/MMA statements end before hardware finishes reading or writing shared memory. A shared buffer remains live until its completion synchronization executes:
+
+- **`cp.async`**: live through `cp.async.commit_group`, `cp.async.wait_group N` covering that group, and the thread barrier before another thread overwrites or consumes the slot.
+- **TMA (`tma_load` / `tma_store`)**: live through the `mbarrier` phase completion (`mbarrier_wait_parity`) and consumer release barrier before the producer re-issues into that stage slot.
+- **Async MMA (`wgmma` / `tcgen05`)**: shared operand tiles remain read-live in hardware until the matching `warpgroup.wait` / MMA completion barrier retires that descriptor; overwriting shared inputs immediately after issuing async MMA corrupts results.
+- **Warp specialization**: live from producer-warp issue + arrival barrier until all consumer warps signal the empty/release barrier for that stage.

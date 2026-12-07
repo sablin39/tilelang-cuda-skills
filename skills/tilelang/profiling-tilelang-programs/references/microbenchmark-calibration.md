@@ -1,118 +1,73 @@
-# Microbenchmarks for static analysis and candidate selection
+# Microbenchmark Calibration for Cost Models and Candidate Ranking
 
-Collect a small, reusable calibration profile for the actual kernel family and
-device. Start with the uncertain terms capable of changing the next decision;
-avoid measuring an entire architecture before the first experiment. Use the
-task harness and the skill's existing timing tools. The recipes below describe
-probes to implement there. The [cost-model guide](../../../tilelang-optimization-loop/references/cost-model.md)
-links the bundled copy and single-CTA GEMM starting probes and states their
-measurement scope; they do not cover the entire matrix below.
+Collect small, targeted device probes only for the hardware rates that can flip a tiling, staging, or occupancy decision in [cost-model.md](../../../tilelang-optimization-loop/references/cost-model.md). Do not treat datasheet peaks or Wiki summaries as achieved rates on the active SKU.
 
-## Establish the measurement contract
+Note that the starting probes bundled with `cost-model.md` (`stream_sweep.py` and `gemm_fit.py`) measure whole-device copy GB/s against offered grid size and complete single-CTA load+GEMM+store kernels with hot buffer reuse (no L2 flush). Extend them with the cold- vs. hot-L2 and per-mechanism probes below whenever cache regime, dependent-load latency, or async staging depth drives candidate selection.
 
-1. Query device identity/UUID, SM architecture and count, memory/cache capacity,
-   limits and any partitioning. Record driver/toolchain/compiler, clocks/power
-   policy, temperature, ECC/MIG/MPS state when applicable, and competing work.
-   Hardware specs and Wiki tables are reference inputs, not measured rates.
-2. Fix dtype, instruction family, tensor strides/alignment, sizes, byte-count
-   convention, cache state, grid/block configuration, stream, allocations and
-   resets. Choose kernel-only or operation scope and retain it across probes.
-3. Compile and inspect the exact specialization. Verify the intended load,
-   copy, barrier or MMA survives lowering and optimization. Make results
-   observable and numerically check them. Save source, generated code and
-   compiler/resource reports with hashes.
-4. Warm compilation and runtime separately. Time uninstrumented execution;
-   collect NCU/IKET/source traces in separate diagnostic runs. For short work,
-   amortize timing overhead without accidentally changing dependence or cache
-   behavior. Compare several inner-loop lengths to identify slope/intercept.
-5. Repeat independent batches, interleave/randomize configuration order and
-   retain raw samples. Report median, spread and an uncertainty interval with
-   its method. Use independent-batch resampling when samples are correlated;
-   repeated launches in one graph are not independent experiments.
+## Calibration Contract
 
-Do not silently change clocks or evict other users. Interference makes a rate
-uncertain; it does not establish a new hardware limitation. If the requested
-device is busy, record the condition and defer calibration that requires isolation.
+1. **Pin environment facts**: record GPU name/UUID, SM arch and SM count, L2 size, driver/CUDA/TileLang versions, power/clock state, MIG/MPS status, and competing GPU load. Never alter clocks or evict other workloads unprompted; flag contention if present.
+2. **Match the kernel's exact mechanism**: match dtype, alignment, vector width, stride, copy path (`cp.async` vs. TMA vs. predicated `ldg`), MMA shape/accum dtype, and CTA thread/register/smem footprint. Verify via `get_kernel_source()` and `--ptxas-options=--verbose` that dead-code elimination did not strip the probed op.
+3. **Separate cold-L2 (`cache_size=256`) from hot-L2 (`cache_size=0`)**: default `do_bench` flushes a 256 MB buffer before every sample (DRAM-streaming regime). Measure L2-resident tiles explicitly with `cache_size=0` and working sets swept below, near, and above physical L2 capacity.
+4. **Report distribution, not a single mean**: use `return_mode="median"` or `quantiles=[0.2, 0.5, 0.8]` across interleaved independent batches.
 
-## Select probes by the model term
+## Runnable Cold-L2 vs. Hot-L2 `do_bench` Calibration Snippet
 
-| Term | Probe and controlled sweep | Check before using the result |
+```python
+import torch
+import tilelang
+import tilelang.language as T
+from tilelang.profiler import do_bench
+
+@tilelang.jit(out_idx=[-1])
+def copy_1d(N: int, block: int = 1024):
+    @T.prim_func
+    def main(src: T.Tensor((N,), T.float16), dst: T.Tensor((N,), T.float16)):
+        with T.Kernel(T.ceildiv(N, block), threads=256) as bx:
+            for i in T.Parallel(block):
+                if bx * block + i < N:
+                    dst[bx * block + i] = src[bx * block + i]
+    return main
+
+N = 8 * 1024 * 1024  # 16 MiB per tensor (32 MiB read+write total, fits modern L2 when hot)
+kern, x = copy_1d(N), torch.randn(N, device="cuda", dtype=torch.float16)
+_ = kern(x); torch.cuda.synchronize()
+cold_ms = do_bench(lambda: kern(x), backend="event", cache_size=256, return_mode="median")
+hot_ms  = do_bench(lambda: kern(x), backend="event", cache_size=0,   return_mode="median")
+rw_bytes = 2 * x.numel() * x.element_size()
+print(f"Cold L2 (DRAM): {rw_bytes / (cold_ms * 1e-3) / 1e9:.1f} GB/s | Hot L2: {rw_bytes / (hot_ms * 1e-3) / 1e9:.1f} GB/s")
+```
+
+## Probes by Model Term
+
+| Model term | Controlled probe sweep | Validity check |
 | --- | --- | --- |
-| DRAM streaming service | Read, write and copy variants; aligned/strided paths; several working sets larger than L2; grid, bytes per thread and vector width | Count read plus write bytes for copy; distinguish logical bytes from measured DRAM sectors; verify cache regime |
-| L2/cache service | Repeated working sets below/near/above cache size; cache policy and reuse distance | A fitting allocation does not prove residency; separate cold and reused cases |
-| Dependent-load latency | Random permutation pointer chain, serialized loads, multiple working sets and chain lengths | Keep a true dependence, consume final result, inspect code, separate cache/TLB regimes and loop overhead |
-| Async global-to-shared path | Match cp.async/TMA/vector path, per-site bytes, slots, issuing warps, commit/wait placement and consumer gap | Allocated stages are not measured in-flight requests; distinguish launch/setup, fill, steady state and drain |
-| Shared-memory service | Match lane layout, bank/stride pattern, vector width and read/write mix | Broadcasting a read is different from conflict serialization; distinguish service from barriers |
-| Tensor-core compute | Actual MMA family/dtypes/layout and K-loop; dependent accumulator chain and independent accumulator groups | Distinguish latency from throughput, preserve output, verify instruction lowering and register/spill use |
-| Conversion/reduction/SFU | Actual operand shape, dependency chain, conversion dtype and participating warps | Avoid folding constants or substituting another instruction; keep numerical contract |
-| Concurrency and waves | Sweep grid around predicted resident slots; correlate occupancy API/resource reports with traces/counters | Grid size is offered work, not achieved residency; the last wave and uneven CTAs need separate treatment |
-| Launch/synchronization | Empty/minimal work and matched useful work, event versus graph scope | Estimate an intercept only in the matching harness; do not subtract unlike launch paths |
+| DRAM vs. L2 streaming | Read, write, and copy (`read + write` bytes); working sets `< L2`, `~ L2`, `>> L2`; `cache_size=256` vs. `0` | Distinguish `2 * N` copy bytes from `1 * N` read bytes; confirm `128B` coalesced sectors |
+| Dependent-load latency | Pointer-chase permutation chain across L1, L2, and DRAM footprints | Write final sink value to global memory so PTXAS keeps the serial dependency chain |
+| Async GMEM->SMEM staging | Match `cp.async` or TMA bytes/site, stage count (`num_stages`), and commit/wait distance | Include a mixed-pipeline control (one unprefetched critical operand) to verify exposed-stall sensitivity |
+| Shared-memory service | Match swizzle / bank-stride pattern, vector width, and read/write ratio | Separate broadcast reads (fast) from multi-way bank conflicts and barrier wait time |
+| Tensor Core / SFU throughput | Exact `T.gemm` MMA dtype/shape or `exp`/cast reduction loop across `K` trip counts | Subtract loop/epilogue intercept via `K` slope; check register spills first |
+| Wave quantization & launch | Sweep grid around `k * num_SMs` (`event` vs. `cudagraph` vs. `wall` with `device="cuda"`) | Grid CTAs are offered work, not achieved residency; check occupancy ceilings via PTXAS/`ncu` |
 
-For effective bandwidth, use `(read_bytes + write_bytes) / seconds`, with a
-declared decimal/binary convention. A read+write copy rate is not a one-way
-read rate. Sparse/FP8 advertised throughput is not dense BF16 throughput.
-Do not divide saturated-device bandwidth by an underfilled grid's nominal SM
-count and call that a measured per-SM service curve.
+## Recording Calibration Profiles for Search / Solvers
 
-For each access site, sweep alignment, transaction size, cache regime, active
-warps, issue mechanism and buffer depth only as needed by the candidate family.
-Include an intentionally mixed pipeline: leave one consumer-critical operand
-synchronous while the others are prefetched, then stage that operand. This
-tests whether the model can name the exposed access rather than recommending
-more buffers for everything.
+When feeding calibrated rates into [cost-model.md](../../../tilelang-optimization-loop/references/cost-model.md) or pruning scripts, persist raw batch distributions alongside a versioned manifest rather than bare fitted scalars:
 
-## Timing implementation
-
-Use `tilelang.profiler.do_bench` or the task's equivalent with verified units
-and policy. Its warmup/repetition budgets are time budgets in the inspected
-API, not counts. Check cache-flush and graph behavior rather than inheriting
-defaults unknowingly. For true hot-cache microbenchmarks, use an explicit
-matching harness; a cache-flushing benchmark answers a different question.
-
-CUDA events measure a device-stream interval. A repeated inner loop can reduce
-launch overhead, but it can also introduce reuse, a serial chain, or different
-instruction scheduling. Demonstrate the intended steady state and sweep work
-amount. An empty-kernel subtraction is not universally valid. Graph replay
-changes dispatch overhead and can retain data; label it as its own regime.
-
-Use the [IKET reference](iket-profiling.md) when installed tooling supports the
-needed trace. Warp-lifetime tracing can estimate per-SM active intervals;
-body markers and external cubin tracing are distinct capabilities. Verify the
-installed profiler's mode, timestamp/SM identity and perturbation before
-interpreting concurrency. Missing IKET does not justify inventing residency:
-use compiled-resource/occupancy APIs and available counters, or mark it unknown.
-
-## Store data for a solver
-
-Keep raw samples and a versioned manifest, not just fitted coefficients:
-
-| Record | Fields |
+| Record | Required fields |
 | --- | --- |
-| Identity | Device UUID/partition, SM capability, versions, clocks/power policy, source/helper/generated-code hashes |
-| Probe | Mechanism and stable access-site ID; shape/dtype/layout/alignment; per-site bytes; instruction/copy path; slots and waits |
-| Execution | Grid, threads, allocated smem/registers/spills with provenance; offered and measured concurrency; cache/stream policy |
-| Observation | Commands, raw times and units, correctness result, diagnostic artifacts, interference, derived rate and its counting formula |
-| Fit | Feature/domain definition, train/holdout assignment, coefficient/table version, residual distribution and uncertainty method |
-| Applicability | Valid shape/staging/concurrency/cache regimes, invalidation conditions, source kind (`queried`, `vendor`, `wiki`, `measured`, `inferred`) |
+| `device` | GPU UUID/SKU, SM capability & count, L2 capacity, driver/CUDA/TileLang versions, clock/MIG/MPS state |
+| `probe` | Access-site ID, mechanism (`cp.async`, TMA, WGMMA, vector `ldg`), dtype, alignment, stage slots & wait distance |
+| `resources` | Grid, CTA threads, PTXAS registers/smem/spills, source & generated-CUDA hashes |
+| `observation` | Cache regime (`cold_256mb` vs. `hot_0mb`), `backend`, batch p20/p50/p80 in integer nanoseconds, byte/FLOP formula |
+| `applicability` | Valid shape/occupancy/cache domain, provenance (`measured` vs. `queried`/`vendor`), and invalidation triggers |
 
-Use integer nanoseconds or explicit rational units at the solver boundary.
-Keep lower/median/upper predictions and coverage flags; quantization must not
-round an optimistic lower bound upward. Do not serialize unavailable values as
-zero, or encode empirical confidence as a proven constraint.
+- **Slope vs. intercept**: for short tiles or single-CTA MMA probes, sweep 2–4 inner-loop `K` trip counts and fit the per-iteration slope so launch and epilogue overhead are not misattributed to Tensor Core throughput:
 
-Training and holdout rows must not be merely different repetitions of the
-same configuration. Hold out tile families, sizes around cache/occupancy
-transitions, short/long K loops and tail cases. Test paired full kernels that
-share bytes/FLOPs but differ in dependence or staging. Report top-candidate
-recall and selection regret, not only fit residuals.
-
-When the staging path, compiler, device partition or resource usage changes,
-invalidate the affected rows/fits. When a cheaper probe explains a new regime,
-add it deliberately and reevaluate deferred candidates. Reference the profile
-and checks from the shared
-[stage report](../../../tilelang-optimization-loop/references/stage-handoff.md).
-
-The [cost-model guide](../../../tilelang-optimization-loop/references/cost-model.md)
-defines how to compose these measurements. For the timing and byte-count
-contracts, see NVIDIA's
-[CUDA Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#performance-metrics).
+```python
+# Fit per-K-tile service time by differencing two K depths at identical CTA occupancy:
+ms_k1 = do_bench(lambda: gemm_k1(a1, b1), backend="event", return_mode="median")
+ms_k4 = do_bench(lambda: gemm_k4(a4, b4), backend="event", return_mode="median")
+per_ktile_ms = (ms_k4 - ms_k1) / 3  # excludes launch + epilogue store intercept
+```
+- **Holdout discipline**: validate fitted coefficients on held-out tile families, wave-boundary sizes, and paired kernels with identical FLOPs/bytes but different staging depth—rank by top-candidate recall and selection regret, not fit residual alone.
+- **Invalidation**: re-run affected probes whenever compiler version, copy/MMA lowering path, or register/smem occupancy tier changes, and link artifacts in [stage-handoff.md](../../../tilelang-optimization-loop/references/stage-handoff.md).

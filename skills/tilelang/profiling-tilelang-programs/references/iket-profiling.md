@@ -1,62 +1,29 @@
-# IKET In-Kernel Profiling
+# IKET In-Kernel Warp Profiling
 
-Use IKET when a CUDA timeline identifies the kernel but cannot distinguish its
-internal phases. IKET adds events to generated CUDA and the external IKET
-profiler exports traces for Perfetto. It is experimental instrumentation, so
-collect performance baselines without it.
+Use `tilelang.tools.cuda.iket` when an operator timeline identifies the bottleneck kernel, and you need warp-level phase durations or scalar payloads inside that CUDA kernel. IKET injects device event stores into generated CUDA source, so always collect headline latency baselines separately without IKET enabled.
 
-## Check the environment
+## Environment Probe and Backend Compatibility
 
-Treat IKET as an optional dependency. TileLang supplies the instrumentation
-frontend and CUDA code-generation hook, but it does not install the external
-IKET profiler or runtime. Trace collection needs all of the following:
-
-- TileLang with CUDA support;
-- a CUDA-capable NVIDIA GPU and compatible driver;
-- the external IKET Python package, CLI, and runtime;
-- PyTorch only when the selected example or profiling harness imports it.
-
-Probe the same interpreter that will run the target program before changing the
-kernel or the environment:
+TileLang ships the `tilelang.tools.cuda.iket` frontend and CUDA post-processing hook, while trace capture requires the external `iket` CLI/runtime (bundled with `nvidia-cutlass-dsl`):
 
 ```bash
-python -c "import sys, tilelang; from tilelang.tools.cuda import iket as tl_iket; print(sys.executable); print(tilelang.__version__)"
+python -c "import tilelang; from tilelang.tools.cuda import iket; print(tilelang.__version__)"
 python -m iket.cli.main --help
-# Run this only when the selected program imports torch:
-python -c "import torch; print(torch.__version__)"
 ```
 
-If a required probe fails, report which component is missing, show the active
-interpreter or environment name, and ask the user whether to install the
-dependency into that environment. Do not run `pip`, `uv`, `conda`, a system
-package manager, or an IKET installer until the user approves that environment
-change. If the user declines, continue with generated-source inspection,
-TileLang timing, Nsight, or compiler-lifetime analysis as appropriate.
+If `iket.cli.main` is missing, report the active interpreter and fall back to Nsight or `%globaltimer` C++ tracing in [profiling-and-globaltimer.md](../../../cuda_skill/references/profiling-and-globaltimer.md) without installing or modifying packages unprompted.
 
-The reviewed TileLang documentation names the external package and CLI but does
-not specify a distribution URL or a supported IKET version. In the reviewed
-`qla` environment, `import iket` resolves from the `nvidia-cutlass-dsl` package,
-which ships `iket.cli.main` and a `profiler/` directory; this suite's
-`requirements.txt` carries that package on this basis. It remains
-version-unpinned, so treat the CLI probe above as the acceptance check in
-whichever interpreter will run the target program, and do not assume that an
-unrelated package named `iket` from a package index is the profiler. If the
-probe fails, ask for the project's intended IKET source/version, or follow
-installation instructions already present in the user's environment, before
-proposing an exact install command. After installation, rerun the CLI probe
-above.
+- **Supported backends**: `target="cuda"` with **`execution_backend="tvm_ffi"`**, **`"cython"`**, or **`"nvrtc"`** (all three invoke `tilelang_callback_cuda_postproc` during CUDA C++ generation; **`"cutedsl"` is not supported**).
+- **Architecture handling**: generated instrumentation emits `%cluster_ctarank` on SM90+ and cluster rank `0` on pre-Hopper targets.
 
-IKET is a CUDA tool rather than a TileLang language namespace:
+## Instrument and Compile Inside `iket.session`
 
 ```python
 import tilelang
 import tilelang.language as T
 from tilelang.tools.cuda import iket
-```
 
-## Instrument and compile in one session
 
-```python
 def instrumented_add(n: int, threads: int = 128):
     @T.prim_func
     def main(
@@ -64,73 +31,37 @@ def instrumented_add(n: int, threads: int = 128):
         B: T.Tensor((n,), T.float32),
         C: T.Tensor((n,), T.float32),
     ):
-        with T.Kernel(T.ceildiv(n, threads), threads=threads) as bx, \
-             iket.range("block_total"):
-            for tx in T.Parallel(threads):
-                i = bx * threads + tx
-                if i < n:
-                    iket.mark("before_store")
-                    C[i] = A[i] + B[i]
-                    iket.mark("after_store")
+        with T.Kernel(T.ceildiv(n, threads), threads=threads) as bx:
+            with iket.range("block_total"):
+                for tx in T.Parallel(threads):
+                    i = bx * threads + tx
+                    if i < n:
+                        iket.mark("store_idx", payload=iket.payload(i, dtype="int32"))
+                        C[i] = A[i] + B[i]
+                        iket.mark("after_store")
 
     return main
 
 
-with iket.session(output_dir="/tmp/tilelang_iket"):
+out_dir = "/tmp/tilelang_iket_profile"
+with iket.session(output_dir=out_dir, runtime_payloads=True):
     kernel = tilelang.compile(
         instrumented_add(1024),
         out_idx=-1,
         target="cuda",
-        execution_backend="cython",
+        execution_backend="tvm_ffi",  # also works with "cython" or "nvrtc"
     )
 ```
 
-The session must be active while CUDA source is generated. Constructing the
-PrimFunc inside it resets frontend event allocation cleanly, although event
-metadata embedded in a prebuilt PrimFunc survives a later registry reset.
-`iket.session()` disables TileLang's kernel cache by default because callback
-activation and payload mode are host-side compilation state. Leave that default
-unless the caller controls how every reused binary was compiled.
+### Instrumentation Rules
 
-Use `iket.range(name)` for a lexical range and `iket.mark(name)` for an instant
-event. `range_push`/`range_pop` and their `range_start`/`range_end` aliases are
-available when a context manager is unsuitable. Ranges are recorded per warp,
-so one block can emit several ranges for one lexical scope. Event names are
-limited to 32 UTF-8 bytes.
+- **`iket.session(...)` lifecycle**: must wrap `tilelang.compile(...)` (or `@tilelang.jit` compilation) so the CUDA codegen post-processor is active. By default `disable_cache=True` bypasses `KernelCache` so uninstrumented or different-payload binaries are never reused; callback, payload mode, and cache state are process-global and restored on exit.
+- **Ranges and markers**: `iket.range(name)` wraps a lexical region (`iket.range_push` / `iket.range_pop` and `iket.range_start` / `iket.range_end` are explicit equivalents). Events record at **warp granularity** (a 4-warp CTA emits 4 ranges per lexical `iket.range`). Event names are capped at 32 UTF-8 bytes.
+- **32-bit scalar payloads (`runtime_payloads=True`)**: markers and range starts accept `iket.payload(expr, dtype="int32" | "uint32" | "float32")` (range ends take no payload). Without `runtime_payloads=True`, codegen omits runtime payload stores to keep marker records at 4 bytes. Do not reuse one event name with conflicting payload dtypes.
 
-## Capture scalar payloads deliberately
+## Collect and Inspect Perfetto / JSON Traces
 
-Markers and range starts accept one `int32`, `uint32`, or `float32` value:
-
-```python
-iket.mark("store_index", payload=iket.payload(i, dtype="int32"))
-```
-
-Compile with runtime payloads enabled:
-
-```python
-with iket.session(output_dir="/tmp/tilelang_iket", runtime_payloads=True):
-    kernel = tilelang.compile(program, target="cuda")
-```
-
-Without `runtime_payloads=True`, the payload schema remains in TIR metadata but
-the generated event writes no runtime value. A captured value reflects IKET's
-warp-level dump selection; it is not one value for every lane. Reusing a name
-with incompatible payload dtypes in one frontend registry is rejected.
-
-## Collect and inspect a trace
-
-The TileLang helper can construct the current external-profiler command:
-
-```python
-command = iket.profile_command(
-    ["python", "profile_target.py", "--iket-runtime-payloads"],
-    directory="/tmp/tilelang_iket_profile",
-)
-print(command)
-```
-
-It returns a quoted string and does not execute it. The equivalent command is:
+Build the CLI command programmatically with `iket.profile_command(["python", "target_script.py"], directory=out_dir)` (returns a quoted command string without executing) or run directly, keeping `--output-dir` matched to `iket.session(output_dir=...)`:
 
 ```bash
 python -m iket.cli.main \
@@ -139,32 +70,34 @@ python -m iket.cli.main \
   profile \
   --postprocess all \
   -- \
-  python profile_target.py --iket-runtime-payloads
+  python target_script.py
 ```
 
-Keep the profiler's output directory and the program's IKET output directory
-the same. Depending on postprocessing, it can contain `.pftrace`, compressed
-trace, JSON, and HTML files. Serve the directory so generated HTML can load its
-adjacent trace:
+`--postprocess all` writes `.pftrace`, `.pftrace.gz`, `.trace.json`, and `.html` artifacts under `/tmp/tilelang_iket_profile`:
 
 ```bash
-cd /tmp/tilelang_iket_profile
-python3 -m http.server 8080
+# View in browser (or import the .pftrace file directly at https://ui.perfetto.dev):
+python3 -m http.server 8080 --directory /tmp/tilelang_iket_profile
 ```
 
-Open the exact generated HTML filename. If it only opens the Perfetto landing
-page, import the matching `.pftrace` manually. `iket.trace_files()` returns only
-`.trace.json` files, ordered largest first; it does not collect or convert a
-trace.
+For programmatic inspection, `iket.trace_files(out_dir)` returns `.trace.json` paths ordered largest-first:
 
-## Preserve the evidence boundary
+```python
+import json
+from tilelang.tools.cuda import iket
 
-`iket.event_table()` inspects recently registered frontend events, but CUDA
-codegen recovers the authoritative event metadata from TIR. The callback,
-runtime-payload mode, frontend registry, and cache switch are process-global.
-Use scoped sessions and coordinate concurrent compilation.
+data = json.loads(iket.trace_files("/tmp/tilelang_iket_profile")[0].read_text())
+names = data["stringTable"]
+markers = [
+    (names[m["markerNameIdx"]], m.get("payloadVal"))
+    for m in data["launches"][0]["markers"]
+]
+print(markers[:8])
+```
 
-Report the capture command, target, instrumentation sites, payload mode, exact
-trace path, and relevant warp/range events. IKET supports only the TileLang CUDA
-backend. It does not provide source-location tables, tensor lifetimes, or a
-replacement for uninstrumented latency measurements.
+Note that trace `locIdx` entries are IKET runtime indices, not Python or TIR line numbers.
+
+## Troubleshooting Missing Payloads or Patcher Failures
+
+- **`payloadVal` absent in `.trace.json`**: confirm `iket.session(..., runtime_payloads=True)` wrapped compilation (not just execution) and the marker supplied `iket.payload(expr, dtype=...)`.
+- **External IKET binary patcher rejects a payload kernel**: payload emission requires two separate 32-bit shared stores (`STS [addr]`, `STS [addr+0x4]`, `PMTRIG`). Inspect `nvdisasm kernel.cubin | grep -E "STS|PMTRIG"`—if `ptxas` fused them into `STS.64`, the volatile payload-store contract was bypassed.

@@ -137,12 +137,16 @@
     }
     .evidence-card[data-evidence="conceptual"] { border-left-color: var(--concept); }
     .evidence-card[data-evidence="authored-model"] { border-left-color: var(--model); }
+    .evidence-card[data-evidence="compiler-derived"],
     .evidence-card[data-evidence="compiler"] { border-left-color: var(--compiler); }
+    .evidence-card[data-evidence="runtime-measured"],
     .evidence-card[data-evidence="runtime"] { border-left-color: var(--runtime); }
     .evidence-label { font-size: 0.78rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
     [data-evidence="conceptual"] .evidence-label { color: var(--concept); }
     [data-evidence="authored-model"] .evidence-label { color: var(--model); }
+    [data-evidence="compiler-derived"] .evidence-label,
     [data-evidence="compiler"] .evidence-label { color: var(--compiler); }
+    [data-evidence="runtime-measured"] .evidence-label,
     [data-evidence="runtime"] .evidence-label { color: var(--runtime); }
 
     figure { margin: 1.2rem 0; }
@@ -239,8 +243,8 @@
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="conceptual" aria-pressed="false">Conceptual</button>
           <button type="button" data-filter="authored-model" aria-pressed="false">Authored-model</button>
-          <button type="button" data-filter="compiler" aria-pressed="false">Compiler-derived</button>
-          <button type="button" data-filter="runtime" aria-pressed="false">Runtime-measured</button>
+          <button type="button" data-filter="compiler-derived" aria-pressed="false">Compiler-derived</button>
+          <button type="button" data-filter="runtime-measured" aria-pressed="false">Runtime-measured</button>
         </div>
 
         <article class="evidence-card" data-evidence="conceptual">
@@ -256,14 +260,14 @@
           <p><a href="{{AUTHORED_MODEL_ARTIFACT_PATH}}">Open authored-model artifact</a></p>
         </article>
 
-        <article class="evidence-card" data-evidence="compiler">
+        <article class="evidence-card" data-evidence="compiler-derived">
           <div class="evidence-label">Compiler-derived</div>
           <h3>{{COMPILER_CLAIM}}</h3>
           <p>{{SPECIALIZATION_AND_COMPILER_FINDING}}</p>
           <p><a href="{{COMPILER_ARTIFACT_PATH}}">Open compiler artifact</a></p>
         </article>
 
-        <article class="evidence-card" data-evidence="runtime">
+        <article class="evidence-card" data-evidence="runtime-measured">
           <div class="evidence-label">Runtime-measured</div>
           <h3>{{RUNTIME_CLAIM}}</h3>
           <p>{{WORKLOAD_UNITS_VARIATION_AND_FINDING}}</p>
@@ -284,15 +288,20 @@
   <script>
     const filterButtons = [...document.querySelectorAll('[data-filter]')];
     const evidenceCards = [...document.querySelectorAll('[data-evidence]')];
+    const EVIDENCE_ALIASES = {
+      compiler: 'compiler-derived',
+      runtime: 'runtime-measured',
+    };
+    const normalizeEvidence = (value) => EVIDENCE_ALIASES[value] || value;
 
     for (const button of filterButtons) {
       button.addEventListener('click', () => {
-        const filter = button.dataset.filter;
+        const filter = normalizeEvidence(button.dataset.filter);
         for (const candidate of filterButtons) {
           candidate.setAttribute('aria-pressed', String(candidate === button));
         }
         for (const card of evidenceCards) {
-          card.hidden = filter !== 'all' && card.dataset.evidence !== filter;
+          card.hidden = filter !== 'all' && normalizeEvidence(card.dataset.evidence) !== filter;
         }
       });
     }

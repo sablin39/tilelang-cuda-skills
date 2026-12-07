@@ -1,177 +1,162 @@
 # TileLang Kernel Templates
 
-Complete kernel templates using the PrimFunc-factory style.
-Each template includes imports, kernel definition, host code, validation, and profiling.
+Runnable CUDA templates covering direct `T.Parallel` elementwise kernels (both
+lazy factory and eager `T.const` + `T.empty`), tail-masked row reductions with
+`clear=False`, and pipelined Tensor Core GEMMs with `float32`-accumulated
+reference checks.
 
 ---
 
-## 1. 1D Elementwise -- Vector Scale
+## 1. 1D Elementwise — Direct `T.Parallel` (PrimFunc Factory)
 
-Multiply every element of a vector by a scalar constant.
+Pure elementwise kernels read and write global memory directly inside
+`T.Parallel`; staging through shared memory adds unnecessary barriers and SRAM
+traffic.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
 @tilelang.jit(out_idx=[-1])
-def vector_scale(N, block_size, scale_val, dtype=T.float16):
+def vector_scale(N: int, block_size: int = 256, scale_val: float = 2.0, dtype=T.float16):
     @T.prim_func
     def kernel(
         X: T.Tensor((N,), dtype),
         Y: T.Tensor((N,), dtype),
     ):
-        with T.Kernel(T.ceildiv(N, block_size), threads=128) as (bx,):
-            X_shared = T.alloc_shared((block_size,), dtype)
-            Y_local = T.alloc_fragment((block_size,), dtype)
-
-            T.copy(X[bx * block_size], X_shared)
+        with T.Kernel(T.ceildiv(N, block_size), threads=128) as bx:
             for i in T.Parallel(block_size):
-                Y_local[i] = X_shared[i] * T.cast(scale_val, dtype)
-            T.copy(Y_local, Y[bx * block_size])
+                idx = bx * block_size + i
+                if idx < N:
+                    Y[idx] = X[idx] * T.cast(scale_val, dtype)
     return kernel
 
-# ---------- parameters ----------
-N = 4096
-block_size = 256
-scale_val = 2.0
-
-# ---------- host code ----------
-x = torch.randn(N, dtype=torch.float16, device="cuda")
-kernel = vector_scale(N, block_size, scale_val)
-y = kernel(x)
-
-# ---------- validation ----------
-ref = x * scale_val
-torch.testing.assert_close(y, ref, rtol=1e-2, atol=1e-2)
-print("vector_scale: PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-print(f"vector_scale latency: {latency:.4f} ms")
+if __name__ == "__main__":
+    N = 4109  # non-multiple tail check
+    x = torch.randn(N, dtype=torch.float16, device="cuda")
+    kernel = vector_scale(N, block_size=256, scale_val=2.0)
+    y = kernel(x)
+    torch.testing.assert_close(y, x * 2.0, rtol=1e-2, atol=1e-2)
+    print(f"vector_scale latency: {kernel.get_profiler().do_bench():.4f} ms")
 ```
 
 ---
 
-## 2. 2D Elementwise -- Softplus
+## 2. 2D Elementwise — Numerically Stable Softplus (Eager `@tilelang.jit`)
 
-Compute `softplus(x) = log(1 + exp(x))` over a 2D tensor.
+Uses idiomatic eager `T.const("M, N")` + `T.empty` and direct 2D `T.Parallel`
+with `float32` intermediate math for extreme finite inputs.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
-@tilelang.jit(out_idx=[-1])
-def softplus(M, N, block_M, block_N, dtype=T.float16, accum_dtype=T.float32):
-    @T.prim_func
-    def kernel(
-        X: T.Tensor((M, N), dtype),
-        Y: T.Tensor((M, N), dtype),
-    ):
-        with T.Kernel(T.ceildiv(N, block_N), T.ceildiv(M, block_M), threads=128) as (bx, by):
-            X_shared = T.alloc_shared((block_M, block_N), dtype)
-            Y_local = T.alloc_fragment((block_M, block_N), accum_dtype)
+@tilelang.jit
+def softplus_eager(X, block_M: int = 32, block_N: int = 64, accum_dtype=T.float32):
+    M, N = T.const("M, N")
+    X: T.Tensor((M, N), T.float16)
+    Y = T.empty((M, N), T.float16)
 
-            T.copy(X[by * block_M, bx * block_N], X_shared)
-            for i, j in T.Parallel(block_M, block_N):
-                val = T.cast(X_shared[i, j], accum_dtype)
-                Y_local[i, j] = T.max(val, T.cast(0.0, accum_dtype)) + T.log1p(T.exp(-T.abs(val)))
-            T.copy(Y_local, Y[by * block_M, bx * block_N])
-    return kernel
+    with T.Kernel(T.ceildiv(N, block_N), T.ceildiv(M, block_M), threads=128) as (bx, by):
+        for i, j in T.Parallel(block_M, block_N):
+            row = by * block_M + i
+            col = bx * block_N + j
+            if row < M and col < N:
+                val = T.cast(X[row, col], accum_dtype)
+                out = T.max(val, T.cast(0.0, accum_dtype)) + T.log1p(T.exp(-T.abs(val)))
+                Y[row, col] = T.cast(out, T.float16)
+    return Y
 
-# ---------- parameters ----------
-M, N = 1024, 2048
-block_M, block_N = 64, 64
-
-# ---------- host code ----------
-x = torch.randn(M, N, dtype=torch.float16, device="cuda")
-x[0, :5] = torch.tensor([-100, -20, 0, 20, 100], dtype=x.dtype, device=x.device)
-kernel = softplus(M, N, block_M, block_N)
-y = kernel(x)
-
-# ---------- validation ----------
-ref = torch.nn.functional.softplus(x.float()).half()
-torch.testing.assert_close(y, ref, rtol=5e-2, atol=5e-2)
-print("softplus: PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-print(f"softplus latency: {latency:.4f} ms")
+if __name__ == "__main__":
+    M, N = 1000, 2053
+    x = torch.randn(M, N, dtype=torch.float16, device="cuda")
+    x[0, :5] = torch.tensor([-100.0, -20.0, 0.0, 20.0, 100.0], dtype=x.dtype, device=x.device)
+    y = softplus_eager(x)
+    ref = torch.nn.functional.softplus(x.float()).to(x.dtype)
+    torch.testing.assert_close(y, ref, rtol=5e-2, atol=5e-2)
+    kernel = softplus_eager.compile(x)
+    print(f"softplus_eager latency: {kernel.get_profiler().do_bench():.4f} ms")
 ```
 
 ---
 
-## 3. Row Reduction -- Row Sum
+## 3. Row Reduction — Tail-Masked Row Sum and Row Max
 
-Sum each row of an (M, N) matrix, producing an (M,) vector.
+Demonstrates the two mandatory loop-reduction contracts:
+1. Mask out-of-bounds tail columns with the exact algebraic identity (`0` for
+   `reduce_sum`, `-T.infinity(accum_dtype)` for `reduce_max`).
+2. Pass `clear=False` to `T.reduce_sum` and `T.reduce_max` inside the tile loop
+   so prior iterations are accumulated rather than overwritten.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
-@tilelang.jit(out_idx=[-1])
-def row_sum(M, N, block_M, block_N, dtype=T.float16, accum_dtype=T.float32):
+@tilelang.jit(out_idx=[-2, -1])
+def row_sum_and_max(M: int, N: int, block_M: int = 32, block_N: int = 128,
+                    dtype=T.float16, accum_dtype=T.float32):
     @T.prim_func
     def kernel(
         A: T.Tensor((M, N), dtype),
-        Out: T.Tensor((M,), accum_dtype),
+        OutSum: T.Tensor((M,), accum_dtype),
+        OutMax: T.Tensor((M,), accum_dtype),
     ):
-        with T.Kernel(T.ceildiv(M, block_M), threads=128) as (bx,):
-            A_shared = T.alloc_shared((block_M, block_N), dtype)
-            acc = T.alloc_fragment((block_M,), accum_dtype)
-            local_sum = T.alloc_fragment((block_M,), accum_dtype)
+        with T.Kernel(T.ceildiv(M, block_M), threads=128) as bx:
+            sum_tile = T.alloc_fragment((block_M, block_N), accum_dtype)
+            max_tile = T.alloc_fragment((block_M, block_N), accum_dtype)
+            row_sum = T.alloc_fragment((block_M,), accum_dtype)
+            row_max = T.alloc_fragment((block_M,), accum_dtype)
 
-            T.clear(acc)
+            T.clear(row_sum)
+            T.fill(row_max, -T.infinity(accum_dtype))
+
             for ko in T.serial(T.ceildiv(N, block_N)):
-                T.copy(A[bx * block_M, ko * block_N], A_shared)
-                T.reduce_sum(A_shared, local_sum, dim=1)
-                for i in T.Parallel(block_M):
-                    acc[i] = acc[i] + local_sum[i]
-            T.copy(acc, Out[bx * block_M])
+                for i, j in T.Parallel(block_M, block_N):
+                    row = bx * block_M + i
+                    col = ko * block_N + j
+                    in_bounds = (row < M) and (col < N)
+                    val = T.if_then_else(in_bounds, T.cast(A[row, col], accum_dtype), T.cast(0.0, accum_dtype))
+                    sum_tile[i, j] = val
+                    max_tile[i, j] = T.if_then_else(in_bounds, val, -T.infinity(accum_dtype))
+
+                T.reduce_sum(sum_tile, row_sum, dim=1, clear=False)
+                T.reduce_max(max_tile, row_max, dim=1, clear=False)
+
+            for i in T.Parallel(block_M):
+                row = bx * block_M + i
+                if row < M:
+                    OutSum[row] = row_sum[i]
+                    OutMax[row] = row_max[i]
     return kernel
 
-# ---------- parameters ----------
-M, N = 512, 1024
-block_M, block_N = 64, 128
-
-# ---------- host code ----------
-a = torch.randn(M, N, dtype=torch.float16, device="cuda")
-kernel = row_sum(M, N, block_M, block_N)
-out = kernel(a)
-
-# ---------- validation ----------
-ref = a.float().sum(dim=1)
-torch.testing.assert_close(out, ref, rtol=5e-2, atol=5e-2)
-print("row_sum: PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-print(f"row_sum latency: {latency:.4f} ms")
+if __name__ == "__main__":
+    M, N = 500, 1000  # N is not divisible by block_N=128; negative rows test -inf tail padding
+    a = torch.randn(M, N, dtype=torch.float16, device="cuda") - 4.0
+    kernel = row_sum_and_max(M, N)
+    out_sum, out_max = kernel(a)
+    torch.testing.assert_close(out_sum, a.float().sum(dim=1), rtol=1e-3, atol=1e-2)
+    torch.testing.assert_close(out_max, a.float().amax(dim=1), rtol=1e-3, atol=1e-3)
+    print("row_sum_and_max: PASSED")
 ```
 
 ---
 
-## 4. GEMM -- Minimal
+## 4. GEMM — Minimal Pipelined Matmul
 
-Standard tiled matrix multiplication: C = A @ B.
-Uses shared memory staging, software pipelining, and tensor core GEMM.
+Standard tiled `C = A @ B` with shared-memory staging, inferred software
+pipelining, and `float32` Tensor Core accumulation.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
 @tilelang.jit(out_idx=[-1])
-def matmul(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.float16, accum_dtype=T.float32):
+def matmul(M: int, N: int, K: int, block_M: int = 128, block_N: int = 128,
+           block_K: int = 32, num_stages: int = 3, dtype=T.float16, accum_dtype=T.float32):
     @T.prim_func
     def kernel(
         A: T.Tensor((M, K), dtype),
@@ -192,44 +177,33 @@ def matmul(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.float16, ac
             T.copy(C_local, C[by * block_M, bx * block_N])
     return kernel
 
-# ---------- parameters ----------
-M, N, K = 1024, 1024, 1024
-block_M, block_N, block_K = 128, 128, 32
-num_stages = 3
-
-# ---------- host code ----------
-a = torch.randn(M, K, dtype=torch.float16, device="cuda")
-b = torch.randn(K, N, dtype=torch.float16, device="cuda")
-kernel = matmul(M, N, K, block_M, block_N, block_K, num_stages)
-c = kernel(a, b)
-
-# ---------- validation ----------
-ref = a @ b
-torch.testing.assert_close(c, ref.to(torch.float16), rtol=1e-2, atol=1e-2)
-print("matmul: PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-tflops = 2 * M * N * K / latency * 1e-9
-print(f"matmul latency: {latency:.4f} ms, {tflops:.2f} TFLOPS")
+if __name__ == "__main__":
+    M, N, K = 1024, 1024, 1024
+    a = torch.randn(M, K, dtype=torch.float16, device="cuda")
+    b = torch.randn(K, N, dtype=torch.float16, device="cuda")
+    kernel = matmul(M, N, K)
+    c = kernel(a, b)
+    ref = (a.float() @ b.float()).to(c.dtype)
+    torch.testing.assert_close(c, ref, rtol=1e-2, atol=1e-2)
+    latency = kernel.get_profiler().do_bench()
+    print(f"matmul: {latency:.4f} ms, {2 * M * N * K / latency * 1e-9:.2f} TFLOPS")
 ```
 
 ---
 
-## 5. GEMM + Fusion -- Sigmoid Epilogue
+## 5. GEMM + Epilogue Fusion — In-Register Sigmoid
 
-Matrix multiplication followed by elementwise sigmoid: C = sigmoid(A @ B).
-Demonstrates fusing a post-GEMM operation before the writeback copy.
+Applies `sigmoid` directly to the `float32` accumulator fragment before writing
+back to global memory, avoiding an extra global round-trip.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
 @tilelang.jit(out_idx=[-1])
-def matmul_sigmoid(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.float16, accum_dtype=T.float32):
+def matmul_sigmoid(M: int, N: int, K: int, block_M: int = 128, block_N: int = 128,
+                   block_K: int = 32, num_stages: int = 3, dtype=T.float16, accum_dtype=T.float32):
     @T.prim_func
     def kernel(
         A: T.Tensor((M, K), dtype),
@@ -247,54 +221,39 @@ def matmul_sigmoid(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.flo
                 T.copy(B[ko * block_K, bx * block_N], B_shared)
                 T.gemm(A_shared, B_shared, C_local)
 
-            # Fused sigmoid epilogue -- applied in-register before writeback
             for i, j in T.Parallel(block_M, block_N):
                 C_local[i, j] = T.sigmoid(C_local[i, j])
 
             T.copy(C_local, C[by * block_M, bx * block_N])
     return kernel
 
-# ---------- parameters ----------
-M, N, K = 512, 512, 256
-block_M, block_N, block_K = 128, 128, 32
-num_stages = 3
-
-# ---------- host code ----------
-a = torch.randn(M, K, dtype=torch.float16, device="cuda")
-b = torch.randn(K, N, dtype=torch.float16, device="cuda")
-kernel = matmul_sigmoid(M, N, K, block_M, block_N, block_K, num_stages)
-c = kernel(a, b)
-
-# ---------- validation ----------
-ref = torch.sigmoid((a @ b).float()).half()
-torch.testing.assert_close(c, ref, rtol=1e-2, atol=1e-2)
-print("matmul_sigmoid: PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-tflops = 2 * M * N * K / latency * 1e-9
-print(f"matmul_sigmoid latency: {latency:.4f} ms, {tflops:.2f} TFLOPS")
+if __name__ == "__main__":
+    M, N, K = 512, 512, 256
+    a = torch.randn(M, K, dtype=torch.float16, device="cuda")
+    b = torch.randn(K, N, dtype=torch.float16, device="cuda")
+    kernel = matmul_sigmoid(M, N, K)
+    c = kernel(a, b)
+    ref = torch.sigmoid(a.float() @ b.float()).to(c.dtype)
+    torch.testing.assert_close(c, ref, rtol=1e-2, atol=1e-2)
+    print("matmul_sigmoid: PASSED")
 ```
 
 ---
 
-## 6. Dynamic Shape GEMM
+## 6. Dynamic-Shape GEMM (`T.dynamic`)
 
-Uses `T.dynamic()` for symbolic dimensions so you can compile once and run with
-different (M, N, K) sizes without recompilation.
+Binds symbolic `M, N, K = T.dynamic("M, N, K")` once so a single compiled binary
+serves varying runtime matrix sizes without recompilation.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
 @tilelang.jit(out_idx=[-1])
-def dynamic_matmul(block_M, block_N, block_K, num_stages=2, dtype=T.float16, accum_dtype=T.float32):
-    M = T.dynamic("M")
-    N = T.dynamic("N")
-    K = T.dynamic("K")
+def dynamic_matmul(block_M: int = 128, block_N: int = 128, block_K: int = 32,
+                   num_stages: int = 2, dtype=T.float16, accum_dtype=T.float32):
+    M, N, K = T.dynamic("M, N, K")
 
     @T.prim_func
     def kernel(
@@ -316,57 +275,45 @@ def dynamic_matmul(block_M, block_N, block_K, num_stages=2, dtype=T.float16, acc
             T.copy(C_local, C[by * block_M, bx * block_N])
     return kernel
 
-# ---------- parameters ----------
-block_M, block_N, block_K = 128, 128, 32
+if __name__ == "__main__":
+    kernel = dynamic_matmul()
+    profiler = kernel.get_profiler()
 
-# ---------- compile once ----------
-kernel = dynamic_matmul(block_M, block_N, block_K)
+    for M, N, K in [(256, 256, 256), (500, 1000, 256), (1024, 1024, 1024)]:
+        a = torch.randn(M, K, dtype=torch.float16, device="cuda")
+        b = torch.randn(K, N, dtype=torch.float16, device="cuda")
+        # Dynamic-shape profiler checks require explicit input_tensors:
+        profiler.assert_allclose(
+            lambda x, y: (x.float() @ y.float()).to(x.dtype),
+            input_tensors=[a, b],
+            rtol=1e-2,
+            atol=1e-2,
+        )
 
-# ---------- run with three different sizes ----------
-test_shapes = [
-    (256, 256, 256),
-    (512, 1024, 256),
-    (1024, 1024, 1024),
-]
-
-for (M, N, K) in test_shapes:
-    a = torch.randn(M, K, dtype=torch.float16, device="cuda")
-    b = torch.randn(K, N, dtype=torch.float16, device="cuda")
-    c = kernel(a, b)
-
-    # validation
-    ref = a @ b
-    torch.testing.assert_close(c, ref.to(torch.float16), rtol=1e-2, atol=1e-2)
-    print(f"dynamic_matmul ({M}x{N}x{K}): PASSED")
-
-# ---------- profiling (pick one representative size) ----------
-profiler = kernel.get_profiler()
-M, N, K = 1024, 1024, 1024
-latency = profiler.do_bench(dynamic_symbolic_constraints={"M": M, "N": N, "K": K})
-tflops = 2 * M * N * K / latency * 1e-9
-print(f"dynamic_matmul ({M}x{N}x{K}) latency: {latency:.4f} ms, {tflops:.2f} TFLOPS")
+    M, N, K = 1024, 1024, 1024
+    latency = profiler.do_bench(dynamic_symbolic_constraints={"M": M, "N": N, "K": K})
+    print(f"dynamic_matmul ({M}x{N}x{K}): {latency:.4f} ms")
 ```
 
 ---
 
-## 7. GEMM with Transpose B
+## 7. GEMM with Transposed B (`C = A @ B^T`)
 
-Computes C = A @ B^T where B has shape (N, K).
-This is the common pattern in attention (Q @ K^T) and weight-transposed linear layers.
-Uses `transpose_B=True` in `T.gemm`.
+Common in linear layers (`X @ W^T`) and attention (`Q @ K^T`): `B` is stored as
+`(N, K)` and multiplied with `transpose_B=True`.
 
 ```python
 import torch
 import tilelang
 import tilelang.language as T
 
-# ---------- kernel definition ----------
 @tilelang.jit(out_idx=[-1])
-def matmul_nt(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.float16, accum_dtype=T.float32):
+def matmul_nt(M: int, N: int, K: int, block_M: int = 128, block_N: int = 128,
+              block_K: int = 32, num_stages: int = 3, dtype=T.float16, accum_dtype=T.float32):
     @T.prim_func
     def kernel(
         A: T.Tensor((M, K), dtype),
-        B: T.Tensor((N, K), dtype),       # B stored as (N, K), transposed logically
+        B: T.Tensor((N, K), dtype),
         C: T.Tensor((M, N), dtype),
     ):
         with T.Kernel(T.ceildiv(N, block_N), T.ceildiv(M, block_M), threads=128) as (bx, by):
@@ -383,75 +330,28 @@ def matmul_nt(M, N, K, block_M, block_N, block_K, num_stages=3, dtype=T.float16,
             T.copy(C_local, C[by * block_M, bx * block_N])
     return kernel
 
-# ---------- parameters ----------
-M, N, K = 1024, 1024, 1024
-block_M, block_N, block_K = 128, 128, 32
-num_stages = 3
-
-# ---------- host code ----------
-a = torch.randn(M, K, dtype=torch.float16, device="cuda")
-b = torch.randn(N, K, dtype=torch.float16, device="cuda")   # shape (N, K), not (K, N)
-kernel = matmul_nt(M, N, K, block_M, block_N, block_K, num_stages)
-c = kernel(a, b)
-
-# ---------- validation ----------
-ref = a @ b.t()
-torch.testing.assert_close(c, ref.to(torch.float16), rtol=1e-2, atol=1e-2)
-print("matmul_nt (A @ B^T): PASSED")
-
-# ---------- profiling ----------
-profiler = kernel.get_profiler()
-latency = profiler.do_bench()
-tflops = 2 * M * N * K / latency * 1e-9
-print(f"matmul_nt latency: {latency:.4f} ms, {tflops:.2f} TFLOPS")
+if __name__ == "__main__":
+    M, N, K = 1024, 1024, 1024
+    a = torch.randn(M, K, dtype=torch.float16, device="cuda")
+    b = torch.randn(N, K, dtype=torch.float16, device="cuda")
+    kernel = matmul_nt(M, N, K)
+    c = kernel(a, b)
+    ref = (a.float() @ b.float().t()).to(c.dtype)
+    torch.testing.assert_close(c, ref, rtol=1e-2, atol=1e-2)
+    latency = kernel.get_profiler().do_bench()
+    print(f"matmul_nt: {latency:.4f} ms, {2 * M * N * K / latency * 1e-9:.2f} TFLOPS")
 ```
 
 ---
 
-## Quick Reference -- API Patterns Used in These Templates
+## Validation Tolerances and Throughput Accounting
 
-| API | Purpose | Used In |
-|-----|---------|---------|
-| `@tilelang.jit(out_idx=[-1])` | JIT compile; last param is output, returned automatically | All templates |
-| `@T.prim_func` | Declare TIR kernel function | All templates |
-| `T.Tensor((shape), dtype)` | Declare buffer in kernel signature | All templates |
-| `T.Kernel(grid_x, grid_y, threads=N)` | Launch configuration | All templates |
-| `T.alloc_shared((shape), dtype)` | Shared memory (on-chip SRAM) | All templates |
-| `T.alloc_fragment((shape), dtype)` | Register fragment (per-thread, layout-inferred) | All templates |
-| `T.copy(src[offset], dst)` | Data movement (global/shared/fragment) | All templates |
-| `T.clear(buf)` | Zero-initialize a buffer | Templates 3-7 |
-| `T.Parallel(dim0)` / `T.Parallel(dim0, dim1)` | Thread-parallel loop | Templates 1-3, 5 |
-| `T.serial(iters)` | Sequential loop | Template 3 |
-| `T.Pipelined(iters, num_stages=N)` | Software-pipelined loop | Templates 4-7 |
-| `T.gemm(A, B, C)` | Tensor core matrix multiply-accumulate | Templates 4-7 |
-| `T.gemm(..., transpose_B=True)` | GEMM with transposed B operand | Template 7 |
-| `T.reduce_sum(src, dst, dim=1)` | Tile-level row reduction | Template 3 |
-| `T.cast(value, dtype)` | Explicit type cast | Templates 1-2 |
-| `T.log(x)`, `T.exp(x)`, `T.sigmoid(x)` | Elementwise math | Templates 2, 5 |
-| `T.ceildiv(a, b)` | Ceiling division for grid dims | All templates |
-| `T.dynamic("name")` | Symbolic dynamic dimension | Template 6 |
-| `kernel.get_profiler()` | Create a Profiler for benchmarking | All templates |
-| `profiler.do_bench()` | Benchmark latency (ms) with warmup | All templates |
-| `profiler.do_bench(dynamic_symbolic_constraints={...})` | Benchmark dynamic-shape kernel at a specific size | Template 6 |
+| Operation class | Typical `rtol` | Typical `atol` | Reference rule |
+| --- | --- | --- | --- |
+| `fp16` / `bf16` GEMM (+ epilogue) | `1e-2` | `1e-2` | Compute reference matmul in `float32`, then cast to output dtype |
+| `fp16` transcendental elementwise | `5e-2` | `5e-2` | Evaluate `exp` / `log1p` / `sigmoid` reference in `float32` |
+| `float32` accumulated reduction | `1e-3` | `1e-2` | Accumulate reference in `float32` (`a.float().sum(dim=...)`) |
+| Exact / simple scaling (`fp16`) | `1e-2` | `1e-2` | Match scalar constant rounding |
 
-## Tolerance Guidelines
-
-| Operation Type | Recommended rtol | Recommended atol | Reason |
-|---------------|-----------------|-----------------|--------|
-| fp16 GEMM | 1e-2 | 1e-2 | Tensor core accumulation rounding |
-| fp16 GEMM + fusion | 1e-2 | 1e-2 | Same as GEMM plus epilogue rounding |
-| Elementwise (transcendental) | 5e-2 | 5e-2 | exp/log/sigmoid approximation in fp16 |
-| Reduction (row sum) | 5e-2 | 5e-2 | Accumulation order differs from PyTorch |
-| Simple elementwise (scale) | 1e-2 | 1e-2 | Minimal rounding |
-
-## TFLOPS Calculation
-
-For GEMM-class kernels, TFLOPS is computed as:
-
-```
-tflops = 2 * M * N * K / latency_ms * 1e-9
-```
-
-The factor of 2 accounts for one multiply and one add per output element per K step.
-`latency_ms` is in milliseconds, so `* 1e-9` converts to TFLOPS
-(= 1e12 FLOP/s, and ms->s is 1e-3, so 1e-12 * 1e3 = 1e-9).
+For dense GEMM (`M x N x K`), compute throughput from `do_bench()` latency in
+milliseconds as `tflops = 2 * M * N * K / latency_ms * 1e-9`.

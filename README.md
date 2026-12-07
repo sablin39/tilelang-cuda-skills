@@ -27,12 +27,18 @@ source/configuration, lowering artifacts, hardware explanations, and measured
 results. Query the upstream corpus as needed and keep experiment evidence in
 the task workspace.
 
-For model- or operator-level design, the optional
-[TileFoundry workflow](skills/designing-with-tilefoundry/SKILL.md) adds authored
-HIR, topology and placement, static cost analysis, evaluator/runtime-twin
-checking, and an interactive HIR viewer. Use it before or alongside TileLang
-when decisions span fusion, sharding, or memory-placement boundaries. It is a
-separate installation rather than a default suite dependency.
+For model-, block-, or training-step co-design,
+[designing-with-tilefoundry](skills/designing-with-tilefoundry/SKILL.md) models
+composite graphs in authored HIR around opaque baseline `@module`s (PyTorch,
+`torch.compile`, or third-party kernels), audits fusion boundaries,
+forward-backward saved state (`tilefoundry autodiff --saved`), and explicit
+`Reshard` communication-computation overlap (`tilefoundry analyze`), and
+decomposes work into bounded subagent packets. Instead of relying on
+TileFoundry's internal TIR lowering, the agent acts as the executable lowering
+glue — iteratively swapping opaque modules into verified
+[TileLang](skills/tilelang/writing-tilelang-kernels/SKILL.md) or
+[pinned CuTe / CUTLASS C++](skills/cuda_skill/SKILL.md) kernels gated by
+`@runtime.module` (`tilefoundry check`) and GPU benchmarks.
 
 ## Install the suite
 
@@ -119,7 +125,7 @@ obsolete root `tilefoundry.egg-info` metadata from the old monolithic layout.
 
 Installation verifies matching package versions, editable source/import paths,
 CLI and target entry points, cmake/ninja executables, and a successful
-`tilefoundry target list` with CPU, CUDA and AMX registration. A receipt in the
+`tilefoundry target list` with CPU, CUDA, AMX, ANE, and Metal registration. A receipt in the
 environment records the checked source pin. `--check-only` verifies that receipt
 and the installed metadata without fetching, installing, or importing target
 implementations. An environment installed manually has no receipt until the
@@ -159,30 +165,26 @@ see [external tool integration](skills/tilelang-optimization-loop/references/ext
 
 | Skill | Use it for |
 | --- | --- |
-| [designing-with-tilefoundry](skills/designing-with-tilefoundry/SKILL.md) | Authored model/operator HIR, topology and placement, static analysis, runtime-twin checking, and HIR visualization |
-| [writing-tilelang-kernels](skills/tilelang/writing-tilelang-kernels/SKILL.md) | PrimFunc factories, eager JIT, tensor contracts, and kernel templates |
+| [designing-with-tilefoundry](skills/designing-with-tilefoundry/SKILL.md) | System/operator HIR, opaque-kernel co-design (fusion, saved state, comm-comp overlap), subagent task derivation, and `@runtime.module` verification |
+| [writing-tilelang-kernels](skills/tilelang/writing-tilelang-kernels/SKILL.md) | TileLang `0.1.16` lazy PrimFunc factories, eager JIT (`T.const` + `T.empty`), tensor contracts, and runnable templates |
 | [writing-tilelang-design-docs](skills/tilelang/writing-tilelang-design-docs/SKILL.md) | Human-facing implementation proposals and reports with data-flow, pipeline, lifetime, compiler, and runtime visuals |
-| [debugging-tilelang-programs](skills/tilelang/debugging-tilelang-programs/SKILL.md) | Runtime failures, host checks, buffer lifetime/storage analysis, lower traces, and TVM diagnostics |
-| [profiling-tilelang-programs](skills/tilelang/profiling-tilelang-programs/SKILL.md) | Benchmark scope, event/graph timing, IKET instrumentation, static analysis, and focused Nsight collection |
-| [torch-profiling-tilelang-programs](skills/tilelang/torch-profiling-tilelang-programs/SKILL.md) | PyTorch baseline/torch.compile inspection, operator timelines, and allocation history |
-| [optimizing-tilelang-programs](skills/tilelang/optimizing-tilelang-programs/SKILL.md) | Measured experiments, autotuning, pipeline annotations, and layout changes |
-| [testing-fwd-bwd-kernels](skills/tilelang/testing-fwd-bwd-kernels/SKILL.md) | Autograd contracts, independent forward/gradient checks, and accumulation state |
+| [debugging-tilelang-programs](skills/tilelang/debugging-tilelang-programs/SKILL.md) | Runtime failure triage, `tvm.tirx` / `tvm.s_tir` pass & buffer-lifetime analysis, `TL_LOWER_TRACE`, and AutoDD |
+| [profiling-tilelang-programs](skills/tilelang/profiling-tilelang-programs/SKILL.md) | `do_bench` timing backends (`event`, `cupti`, `cudagraph`, `wall`), L2 cache calibration, and warp-level IKET traces |
+| [torch-profiling-tilelang-programs](skills/tilelang/torch-profiling-tilelang-programs/SKILL.md) | PyTorch / `torch.compile` Inductor graph & code inspection, `torch.profiler` timelines, and allocator memory snapshots |
+| [optimizing-tilelang-programs](skills/tilelang/optimizing-tilelang-programs/SKILL.md) | `T.Pipelined`, swizzles, `T.WSSchedule` / role-based warp specialization, autotuning, and escalation to pinned CuTe C++ |
+| [testing-fwd-bwd-kernels](skills/tilelang/testing-fwd-bwd-kernels/SKILL.md) | `torch.autograd.Function` mechanics, multi-output saved state, atomic gradient resets, and independent backward checks |
 
-Analyze the existing PyTorch baseline, draft a kernel, inspect its lowering
-when needed, validate against the reference, compare the relevant operation,
-and optimize from that evidence. Load details only for the current task.
+Analyze the existing PyTorch baseline (or composite HIR graph), draft a kernel,
+verify its lowering, validate against an independent reference, benchmark under
+controlled conditions, and iterate from measured evidence.
 
-The workflows were reviewed against `../tilelang/docs` and the `qla` environment
-on 2026-09-11 (TileLang `0.1.14+cuda.git021592f4`), and re-reviewed on 2026-10-08
-against TileLang `0.1.15+cuda.git29b4fdd2`, PyTorch `2.13.0+cu130`, and CUDA
-toolkit 13.0, with compile-and-run spot checks of the v0.1.15 surface
-(`T.gemm_blockscaled`, role-based auto warp specialization, eager compile-time
-iteration, `do_bench` wall backend). Upstream docs and installed APIs can
-differ; verify the active version rather than assuming every copied snippet is
-current. The original templates were based on TileLang 0.1.9.
-The buffer-lifetime and compiler-instrumentation APIs were rechecked against
-the 0.1.14 commit and bundled TVM `0.25.dev0` on 2026-09-15; the bundled TVM
-remains `0.25.dev0` at 0.1.15.
+The TileLang skills target **TileLang `0.1.16` stable** (`640fdcae`, bundled TVM
+`0.25.dev0` with `tvm.tirx` / `tvm.s_tir` namespaces, CUDA dialect-owned hints
+on `T.Kernel` / `T.copy` / `T.gemm`, `T.gemm_blockscaled`, explicit async
+`T.wgmma_gemm` / `T.tcgen05_gemm`, typed `T.WSSchedule` and role-based auto warp
+specialization, `PassConfigKey.TL_EMIT_LINE_DIRECTIVES` level `2`, process-pool
+`par_compile`, and `do_bench` `event`/`cupti`/`cudagraph`/`wall` backends).
+Verify the active environment version when working against custom upstream branches.
 
 ## Extra Python dependencies
 
@@ -202,14 +204,17 @@ The suite installer also installs TileFoundry into its default virtual
 environment or the environment selected by `--python` (see
 [TileFoundry](#tilefoundry)). Use that environment for its compatibility checks.
 
-## CUDA skill
+## CUDA and pinned CuTe / CUTLASS C++ skill
 
-[CUDA development](skills/cuda_skill/SKILL.md) covers compilation, launch
-contracts, sanitizers, Nsight collection, and NVTX regions. The skill originated
-from [technillogue/ptx-isa-markdown](https://github.com/technillogue/ptx-isa-markdown).
-Existing versioned CUDA/PTX documentation snapshots remain in its references;
-use the supplementary KernelWiki for targeted architecture research and connect
-its explanations to the actual TileLang lowering and measurements.
+[CUDA development](skills/cuda_skill/SKILL.md) covers native CUDA and **CuTe /
+CUTLASS C++** builds against TileFoundry's vendored
+`external/TileFoundry/third_party/cutlass/include` headers, Hopper/Blackwell
+launch contracts (`-arch=sm_90a` / `-arch=sm_100a`, >48 KB SMEM, clusters,
+PyTorch `load_inline`), Compute Sanitizer, Nsight Compute/Systems, NVTX 3, and a
+zero-dependency **`%globaltimer` + `%smid` → Perfetto JSON** in-kernel warp
+timeline tracer. Versioned offline snapshots of PTX ISA 9.1 and CUDA 13.1
+Runtime/Driver APIs ship in its references; pair them with `KernelWiki` for
+Hopper/Blackwell architecture mechanisms.
 
 The tracked `.vscode` directory provides editor highlighting configuration.
 

@@ -5,177 +5,141 @@ description: Write human-facing TileLang design documents for proposed or comple
 
 # Writing TileLang Design Documents
 
-Create a document a person can review without reading the implementation first.
-Explain the problem, the selected design, why it should work, and what evidence
-supports it. Use a professional, approachable tone and visuals that make the
-kernel's execution and memory behavior easier to understand.
-
-This document is separate from the agent's operational files. `docs/plan.md`,
-candidate ledgers, benchmark CSVs, raw logs, worker assignments, and command
-checklists drive execution. The design document communicates stable intent,
-decisions, implementation status, results, and unresolved risks. Link useful
-artifacts rather than copying the work log into the document.
+Write a technical design document that a human reviewer can evaluate without
+reading kernel source first: problem contract, chosen execution and memory
+mapping, synchronization protocol, tradeoffs, and supporting compiler or runtime
+evidence. Keep operational scratch files (task checklists, raw CSVs, trial logs)
+outside the narrative and link only curated artifacts.
 
 ## Establish the document state
 
-At the top, state:
+Declare four header fields at the top of every document:
 
-- **Status:** Proposed, in implementation, implemented, or validated.
-- **Scope:** operation, supported shapes/dtypes, forward/backward coverage, and
-  important exclusions.
-- **Target:** GPU architecture, TileLang version, and relevant backend.
-- **Evidence date:** when implementation and measurements were last checked.
+- **Status:** `Proposed` | `In implementation` | `Implemented` | `Validated`
+- **Scope:** mathematical operation, shapes, dtypes, strides, fwd/bwd coverage, and exclusions
+- **Target:** GPU architecture (`sm_90a`, `sm_100a`, etc.) and implementation stack (TileLang backend or escalated CuTe / CUTLASS C++)
+- **Evidence state:** specialization and workload under which compiler and runtime figures were captured
 
-Use future tense for proposed behavior and past or present tense for observed
-behavior. Never present a planned lowering, speedup, or resource count as an
-observed result. When updating the document after implementation, replace stale
-predictions with the result and retain only tradeoffs that still explain the
-final design.
+Use future tense for proposed behavior and past/present tense for observed
+lowering or measurements. When updating a proposal after implementation, replace
+predictions with observed figures and retain only alternatives that still explain
+the shipped design.
 
-## Write for a human reviewer
+## Structure and format selection
 
-Lead with a short overview: the user-visible problem, the implementation idea,
-and the expected or observed outcome. Define TileLang or GPU-specific terms on
-first use. Explain the design from operation semantics to grid/work partition,
-memory movement, compute, synchronization, and output.
+Lead with a 2–3 paragraph overview stating the bottleneck or requirement, the
+core tiling/pipelining idea, and the expected or measured result. Walk from
+mathematical semantics to grid/CTA/warpgroup partition, memory hierarchy
+movement, compute/pipeline stages, and host integration.
 
-Keep paragraphs connected and use tables for contracts or comparisons. Under
-every figure, add a one-sentence takeaway. Label each visual as
-**conceptual**, **authored-model**, **compiler-derived**, or
-**runtime-measured**, and name the specialization it represents. An
-authored-model visual is machine-readable design evidence such as TileFoundry
-HIR or static analysis; it is still distinct from emitted code and observed
-runtime. Prefer two useful visuals over a gallery of raw tool output.
+Tag every figure and claim with one of four evidence levels and state the exact
+specialization it represents:
 
-Start from [design-doc-template.md](references/design-doc-template.md), adapting
-its sections to the design. Omit empty sections.
+- **`conceptual`:** intended dataflow, tile ownership, or stage protocol.
+- **`authored-model`:** machine-checked static design model (e.g. TileFoundry HIR graph and static roofline report).
+- **`compiler-derived`:** specialized TIR, lowered CUDA/PTX/SASS, layout plot, or allocator/lifetime span from an emitted artifact.
+- **`runtime-measured`:** GPU event/CUPTI latency, `%globaltimer` phase cycles, or Nsight / Perfetto timeline on real hardware.
 
-## Choose Markdown or interactive HTML
+Choose the output format that matches the review task:
 
-Use Markdown for an ordinary proposal or implementation report. It is easy to
-review in source control, supports Mermaid in compatible renderers, and keeps
-the technical narrative searchable.
-
-Use interactive HTML when interaction answers a review question: comparing
-proposed and observed behavior, filtering conceptual/authored-model/compiler/
-runtime evidence, expanding detailed artifacts, or navigating several large
-figures. Do not add interaction only as decoration. Start from
-[interactive-design-doc-template.html](references/interactive-design-doc-template.html)
-and replace its placeholders with the design's content and relative artifact
-paths.
-
-Keep the HTML usable without network access. Export Mermaid diagrams to local
-SVG when the browser cannot render Mermaid itself. Preserve headings, captions,
-alt text, visible units, keyboard-operable controls, and a print layout. Put the
-main conclusion in normal document text so it remains visible when JavaScript
-is unavailable.
+- **Markdown ([design-doc-template.md](references/design-doc-template.md)):**
+  default for PRs, proposals, and implementation reports in version control.
+- **Offline interactive HTML ([interactive-design-doc-template.html](references/interactive-design-doc-template.html)):**
+  use when reviewers benefit from filtering `conceptual`, `authored-model`,
+  `compiler-derived`, and `runtime-measured` cards (`data-evidence="..."`) or
+  collapsing large lowering/trace views. Keep HTML self-contained (export Mermaid
+  to local SVG when offline; keep conclusions visible in main prose without JS).
 
 ## Choose visuals by review question
 
-| Review question | Human-friendly visual | Supporting evidence |
+| Review question | Visual | Source evidence |
 | --- | --- | --- |
-| What does the kernel compute? | Operation/dataflow diagram | Reference and implementation source |
-| What model region, topology, and placement were authored? | TileFoundry HIR graph or focused viewer capture | Authored module, selector, target, and dimension bindings |
-| How is work divided? | Grid → CTA → warp-group/warp → lane diagram | Specialized TIR and launch code |
-| Where does each tensor live and move? | Global/shared/fragment memory-flow diagram | Specialized TIR and generated source |
-| How does pipelining work? | Copy/compute/wait stage diagram | Pipeline annotations and lowering |
-| Which thread owns each element? | TileLang layout SVG | Inferred or explicit layout mapping |
-| When may buffers be reused? | Tensor-lifetime SVG | Named compiler boundary and allocator report |
-| What did the compiler change? | Selected Lower Trace or Pass Visualizer view | Exact compiled specialization |
-| What overlaps at runtime? | Cropped Perfetto or Nsight timeline | Captured execution trace |
-| Did the design improve results? | Small comparison table or chart | Reproduced correctness/performance data |
+| What does the operator compute and fuse? | Operation & fusion-boundary diagram | Reference and kernel source |
+| Which placement/sharding split was modeled? | TileFoundry HIR export + static cost table | Authored HIR module, target, and dimension bindings ([designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md)) |
+| How is work partitioned across hardware? | Grid -> CTAcluster/CTA -> warpgroup/warp -> lane map | Specialized TIR (`get_tir`) or CuTe `TiledMMA` / CTA layout |
+| Where does each tensor reside and move? | Global -> SRAM (`shared.dyn`) -> TMEM (`shared.tmem`) / Fragment (`local.fragment`) diagram | Specialized TIR and `get_kernel_source()` / CuTe C++ |
+| How do producer and consumer stages synchronize? | Stage/mbarrier sequence diagram | `T.Pipelined` / `T.WSSchedule` lowering or explicit `mbarrier` protocol |
+| Which thread owns each logical tile element? | Layout SVG (`tilelang.tools.plot_layout`) or CuTe layout print | Inferred/annotated `Fragment` or CuTe `Layout` |
+| How do buffers share SRAM / TMEM over time? | Tensor-lifetime SVG (`render_tensor_lifetimes.py`) | Lowered IR boundary + allocator offsets ([buffer-lifetime-analysis.md](../debugging-tilelang-programs/references/buffer-lifetime-analysis.md)) |
+| Which compiler pass changed the loop or copy? | IR Lower Trace or Pass Visualizer excerpt | `TL_LOWER_TRACE` HTML or `nvcc -ptx` / `cuobjdump -sass` |
+| What actually overlaps on the GPU? | Cropped Perfetto / Nsight timeline or `%globaltimer` phase chart | Captured trace or device cycle counters |
 
-A static analyzer result is an estimate. A compiler event index is an ordering
-axis. A GPU trace is measured time. Keep these evidence types in separate
-figures and describe their limits in the caption.
+Never mix static cost estimates, compiler statement indices, and wall-clock GPU
+timestamps on the same axis.
 
-When a design starts from TileFoundry, use the
-[TileFoundry workflow](../../designing-with-tilefoundry/SKILL.md) to capture the
-authored HIR graph and static analysis. Use the HIR viewer interactively while
-exploring large function trees, placement, and dependencies. For durable
-review, include a focused static export or screenshot plus the DOT source,
-analysis report, and exact viewer command. The viewer runs through a local
-server and cached browser assets, so do not present it as a self-contained HTML
-artifact. Pair it with a specialized TileLang TIR or generated-code figure to
-show whether the planned mapping actually materialized.
+When a design begins from a TileFoundry model, follow
+[designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md)
+([codesign-and-subagent-tasks.md](../../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md)
+and [placement-and-sharding.md](../../designing-with-tilefoundry/references/placement-and-sharding.md)):
+include a static DOT/SVG export, the static cost/roofline summary, and the exact
+`tilefoundry` CLI selector rather than linking only the live HIR viewer (which
+depends on a local server and browser cache). Pair that `authored-model` figure
+with a `compiler-derived` TIR or CuTe C++ figure ([tilelang-twin.md](../../designing-with-tilefoundry/references/tilelang-twin.md))
+to demonstrate whether the lowered kernel realized the modeled placement.
 
-## Draw the implementation overview
+## Mermaid patterns for memory flow and pipelines
 
-Adapt this Mermaid pattern to the real tensor names, shapes, and scopes:
+Adapt node labels to actual buffer names, tile extents, dtypes, and TIR scopes:
 
 ```mermaid
 flowchart LR
-    A["A · global<br/>M×K · fp16"] --> AS["A_shared[stage]<br/>CTA tile"]
-    B["B · global<br/>N×K · fp16"] --> BS["B_shared[stage]<br/>CTA tile"]
-    AS --> AF["A fragment<br/>per-thread registers"]
-    BS --> BF["B fragment<br/>per-thread registers"]
-    AF --> MMA["T.gemm / MMA"]
-    BF --> MMA
-    MMA --> ACC["C accumulator<br/>fp32 fragment"]
-    ACC --> C["C · global<br/>M×N"]
+    A["A · global<br/>M×K · fp16"] --> AS["A_shared · shared.dyn<br/>BM×BK×stages"]
+    B["B · global<br/>N×K · fp16"] --> BS["B_shared · shared.dyn<br/>BN×BK×stages"]
+    AS --> MMA["T.gemm / tcgen05"]
+    BS --> MMA
+    MMA --> CT["C_tmem · shared.tmem<br/>BM×BN · fp32"]
+    CT --> CF["C_frag · local.fragment<br/>epilogue cast"]
+    CF --> C["C · global<br/>M×N · fp16"]
 ```
 
-Solid arrows show data dependencies. Use dashed arrows for synchronization or
-ownership handoffs and explain them in the caption. If asynchronous copies or
-warp specialization are only proposed, label the diagram accordingly.
-
-For a pipelined loop, show logical dependencies and buffer versions. Do not use
-arrow spacing as a claim about elapsed time:
+Use solid arrows for data movement and dashed arrows (`-.->`) for barrier
+arrivals/waits. For multi-stage or warp-specialized loops, show buffer versions
+and barrier handoffs without treating vertical spacing as measured duration:
 
 ```mermaid
 sequenceDiagram
-    participant G as Global memory
-    participant S0 as Shared stage 0
-    participant S1 as Shared stage 1
-    participant F as Fragments / MMA
-    G->>S1: produce tile k+1
-    S0->>F: consume tile k
-    Note over S0,S1: wait/barrier before reuse
+    participant G as Global DRAM
+    participant S as shared.dyn [stage s]
+    participant M as MMA / shared.tmem
+    participant E as Epilogue warps
+    G->>S: TMA load (mbarrier expect_tx)
+    S->>M: consumer_wait(smem) -> MMA issue
+    M-->>S: consumer_release(smem)
+    M->>E: producer_commit(tmem) -> TMEM->fragment->global
 ```
 
-## Add compiler and runtime evidence selectively
+## Collect compiler and runtime evidence (TileLang and CuTe C++)
 
-For explicit or inferred thread/data mappings, use `tilelang.tools.plot_layout`
-or the layout-visualization pass. For the full pipeline, use IR Lower Trace
-HTML. For a focused CUDA structure tree, use Pass Visualizer. Exact current
-commands are in
-[compiler-tools.md](../debugging-tilelang-programs/references/compiler-tools.md).
-IR Lower Trace supersedes the legacy `TILELANG_PASS_DIFF` workflow.
-
-For compiler-derived lifetimes, follow
-[buffer-lifetime-analysis.md](../debugging-tilelang-programs/references/buffer-lifetime-analysis.md)
-and render the reviewed data with the standard-library helper. Here
-`<design-doc-skill>` is the installed directory containing this skill:
+- **TileLang lowering and layouts:** use `tilelang.tools.plot_layout`, IR Lower
+  Trace (`TL_LOWER_TRACE`), Pass Visualizer, and `compile_only` as documented in
+  [compiler-tools.md](../debugging-tilelang-programs/references/compiler-tools.md).
+- **Escalated CuTe / CUTLASS C++ kernels:** cite the generated PTX/SASS
+  (`cuobjdump --dump-sass`), `ptxas -v` register/SMEM/spill counts, and warpgroup
+  `mbarrier`/`tcgen05` structure from
+  [cute-cutlass-cpp.md](../../cuda_skill/references/cute-cutlass-cpp.md).
+- **Buffer lifetimes across TIR and Blackwell scopes:** extract reviewed access
+  or allocator-live intervals per
+  [buffer-lifetime-analysis.md](../debugging-tilelang-programs/references/buffer-lifetime-analysis.md)
+  and render them to standalone SVG using the schema in
+  [tensor-lifetime-format.md](references/tensor-lifetime-format.md) (supports
+  `global`, `shared`, `shared.dyn`, `shared.barrier`, `tmem`, `shared.tmem`,
+  `fragment`, `local.fragment`, `local.reducer`, `local`, and `local.var`):
 
 ```bash
-python <design-doc-skill>/scripts/render_tensor_lifetimes.py \
-  lifetimes.json --output lifetimes.svg
+python3 <design-doc-skill>/scripts/render_tensor_lifetimes.py \
+  lifetimes.json --output smem-lifetimes.svg
 ```
 
-The renderer does not infer intervals. Its input format is documented in
-[tensor-lifetime-format.md](references/tensor-lifetime-format.md).
+- **Runtime timelines and intra-kernel phase timing:** capture operator-level
+  timelines with [torch-profiling-tilelang-programs](../torch-profiling-tilelang-programs/SKILL.md)
+  or [iket-profiling.md](../profiling-tilelang-programs/references/iket-profiling.md),
+  and capture Nsight Systems / Nsight Compute metrics or low-overhead device
+  `%globaltimer` phase traces (for both CuTe C++ and lowered CUDA kernels) via
+  [profiling-and-globaltimer.md](../../cuda_skill/references/profiling-and-globaltimer.md).
 
-For measured timelines, use the
-[PyTorch profiling skill](../torch-profiling-tilelang-programs/SKILL.md), Nsight
-Systems, or the optional
-[IKET workflow](../profiling-tilelang-programs/references/iket-profiling.md).
-Include a focused screenshot or trace link and explain the observed interval;
-do not make the reader search a full trace for the claimed behavior.
+Store SVG diagrams, JSON lifetime inputs, and cropped trace screenshots beside
+the document with descriptive relative paths (`memory-flow.svg`,
+`smem-lifetimes.svg`, `globaltimer-phases.svg`). Ask before installing optional
+plotting packages such as `matplotlib`.
 
-## Handle dependencies and artifacts
-
-Prefer Mermaid and SVG because they remain legible in review tools. Layout
-image output requires Matplotlib; text layout output does not. IKET requires its
-external profiler/runtime. Follow the linked dependency gates and ask before
-installing an optional package into the user's environment.
-
-Store authored diagrams and their source beside the design document. Keep
-generated input data beside charts, use stable relative links, and give files
-descriptive names such as `memory-flow.svg`, `smem-lifetimes.svg`, and
-`lowering-layout-inference.html`.
-
-When this skill supplies an optimization-loop stage, return its bounded finding
-using the shared [stage report](../../tilelang-optimization-loop/references/stage-handoff.md):
-question, matching source/context, checks and artifacts, and the decision that
-consumes the result. Preserve the task's existing ledger; a standalone question
-does not require a report.
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), return a bounded stage report following [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

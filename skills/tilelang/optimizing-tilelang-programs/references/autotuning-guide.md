@@ -1,14 +1,15 @@
-# Autotuning a Validated Operator
+# Autotuning and Parallel Compilation Guide
 
-Expose configuration choices as factory arguments, validate candidates against
-a reference returning tensors, and benchmark a bounded search on one selected
-device. This guide follows the current checkout's programming guides and
-checks their call contracts against the implementation.
+Use `@tilelang.autotune` or `AutoTuner` to search bounded configuration spaces on
+a pinned GPU, and `par_compile` to precompile candidate batches across CPU
+processes.
 
-## Decorator workflow
+## Lazy `@tilelang.autotune` and per-config `pass_configs`
 
-This complete example tunes two block sizes. It uses fixed input data and a
-tail size so correctness includes boundary handling.
+Stack `@tilelang.autotune` above `@tilelang.jit`. Configuration dicts map tunable
+parameter names to values and may include the reserved `"pass_configs"` key,
+which merges per-candidate `PassConfigKey` overrides over the decorator's base
+`pass_configs`:
 
 ```python
 import torch
@@ -16,127 +17,127 @@ import tilelang
 import tilelang.language as T
 from tilelang.autotuner import set_autotune_inputs
 
-def reference(A, B):
-    return A + B
+def ref_matmul(a, b):
+    return (a.float() @ b.float()).to(a.dtype)
 
-@tilelang.autotune(
-    configs=[{"block": 128}, {"block": 256}],
-    ref_prog=reference, warmup=3, rep=10,
-    rtol=1e-5, atol=1e-6, max_mismatched_ratio=0.0,
-)
+CONFIGS = [
+    {"block_M": 128, "block_N": 128, "block_K": 32, "num_stages": 3},
+    {"block_M": 128, "block_N": 256, "block_K": 64, "num_stages": 3,
+     "pass_configs": {tilelang.PassConfigKey.TL_LAYOUT_COST_MODEL: "io-aware"}},
+]
+
+@tilelang.autotune(configs=CONFIGS, ref_prog=ref_matmul, warmup=5, rep=20, rtol=1e-2, atol=1e-2)
 @tilelang.jit(out_idx=[-1])
-def add(N, block=128):
+def matmul_lazy(M: int, N: int, K: int, block_M: int = 128, block_N: int = 128,
+                block_K: int = 32, num_stages: int = 3):
     @T.prim_func
-    def kernel(A: T.Tensor((N,), T.float32),
-               B: T.Tensor((N,), T.float32),
-               C: T.Tensor((N,), T.float32)):
-        with T.Kernel(T.ceildiv(N, block), threads=128) as bx:
-            for i in T.Parallel(block):
-                index = bx * block + i
-                if index < N:
-                    C[index] = A[index] + B[index]
+    def kernel(A: T.Tensor((M, K), T.float16), B: T.Tensor((K, N), T.float16), C: T.Tensor((M, N), T.float16)):
+        with T.Kernel(T.ceildiv(N, block_N), T.ceildiv(M, block_M), threads=128) as (bx, by):
+            A_s = T.alloc_shared((block_M, block_K), T.float16)
+            B_s = T.alloc_shared((block_K, block_N), T.float16)
+            C_f = T.alloc_fragment((block_M, block_N), T.float32)
+            T.clear(C_f)
+            for ko in T.Pipelined(T.ceildiv(K, block_K), num_stages=num_stages):
+                T.copy(A[by * block_M, ko * block_K], A_s)
+                T.copy(B[ko * block_K, bx * block_N], B_s)
+                T.gemm(A_s, B_s, C_f)
+            T.copy(C_f, C[by * block_M, bx * block_N])
     return kernel
 
 if __name__ == "__main__":
-    a = torch.randn(273, device="cuda")
-    b = torch.randn_like(a)
-    with set_autotune_inputs(a, b):
-        best = add(a.numel())
-    torch.testing.assert_close(best(a, b), reference(a, b))
-    print("autotuned add: PASS")
+    a = torch.randn(1024, 1024, device="cuda", dtype=torch.float16)
+    b = torch.randn(1024, 1024, device="cuda", dtype=torch.float16)
+    with set_autotune_inputs(a, b):  # omit output C because out_idx=[-1]
+        best_kernel = matmul_lazy(1024, 1024, 1024)
+    torch.testing.assert_close(best_kernel(a, b), ref_matmul(a, b), rtol=1e-2, atol=1e-2)
 ```
 
-The decorator is stacked above `@tilelang.jit`. Config keys must match tunable
-arguments. Callable config spaces should return a concrete list for the chosen
-problem. With `out_idx=[-1]`, both the supplied input list and the best-kernel
-launch omit C. Do not copy examples that pass all buffers to an output-returning
-kernel. `ref_prog` returns expected tensors; a boolean predicate is not the
-reference output contract.
+Passing any tunable argument explicitly at call time (e.g.
+`matmul_lazy(1024, 1024, 1024, block_M=128)`) skips search and compiles via direct JIT.
 
-## Programmatic workflow
+## Eager `@tilelang.autotune`: `do_not_specialize` and `.compile(...)`
 
-Use a **plain factory** returning a PrimFunc, with fixed problem dimensions
-captured in its closure. Do not pass a JITImpl or already-compiled JITKernel
-into `AutoTuner.from_kernel`.
+In eager mode, calling the decorated function tunes once per key, launches, and
+returns output tensors. Pass `do_not_specialize=[...]` to exclude runtime args
+(such as dynamic tensors or scalar multipliers) from the in-process tuning key,
+and call `.compile(...)` to retrieve the winning `JITKernel` without launching:
 
 ```python
-import torch
-import tilelang.language as T
-from tilelang.autotuner import AutoTuner
+@tilelang.autotune(configs=[{"block": 128}, {"block": 256}], do_not_specialize=["A", "scale"], warmup=5, rep=20)
+@tilelang.jit
+def scale_eager(A, scale: float = 1.0, block: int = 128):
+    M = T.dynamic("M")
+    A: T.Tensor((M,), T.float16)
+    Y = T.empty((M,), T.float16)
+    with T.Kernel(T.ceildiv(M, block), threads=128) as bx:
+        for i in T.Parallel(block):
+            idx = bx * block + i
+            if idx < M:
+                Y[idx] = A[idx] * T.cast(scale, T.float16)
+    return Y
 
-def make_tuner(N):
-    def factory(block=128):
-        @T.prim_func
-        def kernel(A: T.Tensor((N,), T.float32),
-                   B: T.Tensor((N,), T.float32),
-                   C: T.Tensor((N,), T.float32)):
-            with T.Kernel(T.ceildiv(N, block), threads=128) as bx:
-                for i in T.Parallel(block):
-                    index = bx * block + i
-                    if index < N:
-                        C[index] = A[index] + B[index]
-        return kernel
-
-    return (AutoTuner.from_kernel(factory, [{"block": 128}, {"block": 256}])
-            .set_compile_args(out_idx=[-1], target="cuda")
-            .set_profile_args(ref_prog=lambda a, b: a + b,
-                              rtol=1e-5, atol=1e-6, max_mismatched_ratio=0.0))
-
-if __name__ == "__main__":
-    result = make_tuner(273).run(warmup=3, rep=10)
-    a = torch.randn(273, device="cuda")
-    b = torch.randn_like(a)
-    torch.testing.assert_close(result.kernel(a, b), a + b)
-    print(result.config, result.latency)
+# Inside `if __name__ == "__main__":` with `set_autotune_inputs(x1, 2.0)`:
+# y1 = scale_eager(x1, 2.0)             # tunes once and executes
+# best_k = scale_eager.compile(x1, 2.0) # returns winning JITKernel
+# y2 = scale_eager(x2, 0.5)             # reuses winner without re-tuning
 ```
 
-Separate compilation options (`out_idx`, target/backend, pass configs) from
-profiling options (reference, input supply, tolerances, benchmark backend).
-Keep settings in the appropriate call; the installed `.run` can override
-warmup/rep passed earlier, so set measurement budgets at that call explicitly.
+## Programmatic `AutoTuner` and `on_trial`
 
-## Reproducibility and resource controls
+Pass a **plain Python factory** returning `@T.prim_func` (not a `JITImpl`) to
+`AutoTuner.from_kernel`. Closure variables must be JSON-serializable scalars.
+Use `on_trial` on `.run(...)` to record detached per-candidate outcomes (`"ok"`,
+`"compile_error"`, `"benchmark_error"`, `"timeout"`, `"cache_hit"`):
 
-- Prefer representative fixed inputs with `set_autotune_inputs`. Dynamic-shape
-  factories need concrete inputs or a custom supplier; generated tensor supply
-  cannot guess every symbolic size.
-- Reset mutated inputs or accumulated outputs between trials. Capturing tensors
-  alone does not guarantee the correct initial state for an in-place kernel.
-- Record chosen configuration, shape/dtype, input distribution, target/backend,
-  and benchmark method. Retest the winner outside the tuning loop.
-- Bound compilation workers with `TILELANG_AUTO_TUNING_CPU_COUNTS` or
-  `TILELANG_AUTO_TUNING_MAX_CPU_COUNT`; select the GPU through the environment.
-- Per-candidate timeout is a wait limit: it cannot forcibly stop a hung native
-  or CUDA call. Diagnose hangs with isolated reproducers before a broad search.
+```python
+from tilelang.autotuner import AutoTuner
 
-## Filter a large configuration domain
+trials = []
+result = (
+    AutoTuner.from_kernel(plain_factory, CONFIGS)
+    .set_compile_args(out_idx=[-1], target="cuda")
+    .set_profile_args(ref_prog=ref_matmul, rtol=1e-2, atol=1e-2, backend="event")
+    .run(warmup=5, rep=20, on_trial=trials.append)
+)
+```
 
-Construct a concrete config list before `AutoTuner.from_kernel(factory, configs)`
-or supply a callable config space that returns it for the workload. Follow
-[constraint pruning](../../../tilelang-optimization-loop/references/constraint-pruning.md):
-exactly illegal, statistically deferred and unresolved configurations need
-different records. Strip diagnostic/model metadata from factory arguments,
-keep an exploration subset and handle an empty feasible list explicitly.
-The tuner still compiles, checks and benchmarks the supplied configurations;
-its runtime early-stop option is not an offline SMT cost-model filter.
+`on_trial` is incompatible with `early_stop=True`. Filter illegal tile/SRAM/warp
+configs offline before tuning per
+[constraint-pruning.md](../../../tilelang-optimization-loop/references/constraint-pruning.md).
 
-## Cache and manual searches
+## Cache architecture and the `AutoTuner` cache-bypass trap
 
-`TILELANG_CACHE_DIR` controls artifact placement. Use a writable experiment
-directory when needed. `TILELANG_DISABLE_CACHE=1` disables kernel caching;
-`TILELANG_AUTO_TUNING_DISABLE_CACHE=1` disables autotune disk caching. A fresh
-process may still be needed to avoid in-process reuse during inspection.
+- **`AutoTuner` persistent cache bypass:** `AutoTuner.generate_cache_key()`
+  returns `None` — **bypassing both persistent disk and in-memory `AutoTuner`
+  result caching** — whenever `ref_prog`, `supply_prog`, `manual_check_prog`, or
+  `with set_autotune_inputs(...)` (which installs a `supply_prog`) is supplied.
+  `@tilelang.autotune` still memoizes `(best_kernel, best_config)` in its own
+  in-process `_tuner_cache`, and underlying `tilelang.compile` calls **still hit
+  the kernel binary disk cache** under `TILELANG_CACHE_DIR`.
+- **Multi-directory `TILELANG_CACHE_DIR`:** accepts `os.pathsep`-separated roots
+  (`TILELANG_CACHE_DIR=/writable/local:/shared/readonly`). Reads scan all roots
+  in order; **only the first path** is used for writes and `.staging` cleanup and
+  must be writable.
+- **Toolchain-versioned kernel cache keys:** entries under
+  `<root>/<version>/<platform>-<machine>/kernels/` hash TIR (`show_meta=True`),
+  `out_idx`, target, execution backend, normalized `pass_configs`,
+  `compile_flags`, and toolchain versions (set
+  `TILELANG_KERNEL_CACHE_USE_LIB_STAMP=1` to also hash `libtilelang.so`).
+- **Controls:** `TILELANG_DISABLE_CACHE=1` (all caches),
+  `TILELANG_AUTO_TUNING_DISABLE_CACHE=1` (autotuner disk/memory cache),
+  `TILELANG_AUTO_TUNING_CPU_COUNTS` / `TILELANG_AUTO_TUNING_MAX_CPU_COUNT`.
 
-Since v0.1.15, cache artifact hash verification is always on
-(`TILELANG_CACHE_VERIFY_HASH` was removed), cached kernel parameters are stored
-as JSON rather than cloudpickle, and cache directories are published atomically;
-legacy caches rebuild automatically on first miss.
+## Process-parallel compilation (`par_compile`)
 
-For manual compilation sweeps, `JITImpl.par_compile` accepts dictionaries or
-tuples of factory arguments. Supply **all** required fixed dimensions along
-with the varying parameters, then benchmark each compiled result with the
-same harness. Do not mistake compilation throughput for kernel performance.
+Compile candidate sweeps across `spawn` worker processes directly into the disk
+cache (`TILELANG_DISABLE_CACHE=0`, disk-cacheable backend such as `"tvm_ffi"` or
+`"cython"`, and mandatory `if __name__ == "__main__":` guard):
 
-Source: [autotuning programming guide](https://github.com/tile-ai/tilelang/blob/main/docs/programming_guides/autotuning.md).
-The local docs contain older examples with mismatched output/reference or
-factory contracts; the runnable examples here use the inspected `qla` APIs.
+```python
+if __name__ == "__main__":
+    cfgs = [(1024, 1024, 1024, 128, 128, 32, 2), (1024, 1024, 1024, 128, 128, 32, 3)]
+    kernels = matmul_lazy.jit_impl.par_compile(cfgs, executor="process", num_workers=8)
+    # Or directly from PrimFuncs:
+    funcs = [matmul_lazy.jit_impl.get_tir(*c) for c in cfgs]
+    kernels = tilelang.par_compile(funcs, out_idx=[-1], target="cuda", executor="process")
+```

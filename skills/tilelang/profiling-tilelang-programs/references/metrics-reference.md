@@ -1,77 +1,55 @@
-# Measurement Contracts and Static Estimates
+# Measurement Scopes, Throughput Formulas, and Static Analysis Limits
 
-## Choose what a number includes
+## Declare the Measurement Scope
 
-| Measurement | Include and report |
+| Scope | What must be inside the timed callable |
 | --- | --- |
-| Compiled kernel launch | Inputs already prepared; output allocation policy specified |
-| User-visible operator | Required allocation, conversion, zeroing, and all launches |
-| Graph replay | Capture performed before timing; compatible state/reset behavior |
-| Complete workflow | Host work, synchronization, copies, forward/backward phases |
-| Compilation/autotuning | Measure separately from steady-state execution |
+| Isolated kernel launch | Preallocated inputs and outputs; state whether L2 is flushed (`cache_size=256`) or hot (`cache_size=0`) |
+| User-visible operator | Output allocation (`T.empty` / `torch.empty`), prologue zeroing/reset, layout conversion, and all sub-launches |
+| CUDA graph replay | Graph capture performed ahead of timing (`backend="cudagraph"`); mutable/atomic state reset inside the graph if required |
+| End-to-end fwd / fwd+bwd | Complete forward/backward dispatch, grad allocation/zeroing, and real stream dependencies |
 
-Use a selected, available GPU and the same stream, shapes, dtypes, layouts,
-input state, and benchmark backend for comparisons. Warm both implementations.
-Include reset cost when it belongs to the operation; do not repeatedly time
-atomic accumulation into an already-accumulated output as if each run were fresh.
+Keep compilation and autotuning outside steady-state latency numbers. Check time units before converting: `do_bench` takes `ms` budgets and returns **`ms`**, whereas `torch.profiler` and Chrome/Perfetto traces report **`us`**. Never sum a host/NVTX annotation range with its nested GPU kernel, and never sum concurrent multi-stream kernel durations as wall-clock latency.
 
-`do_bench` uses millisecond budgets and returns milliseconds. Profiler events
-expose microsecond durations; Chrome trace and other formats may use different
-units. Check the format before converting or aggregating.
+## Throughput and Effective Bandwidth Formulas
 
-## Derived quantities
+Given `latency_ms` from `do_bench(..., return_mode="median")`:
 
 ```python
-gemm_tflops = (2 * M * N * K) / latency_ms * 1e-9
-effective_gb_s = logical_bytes / latency_ms * 1e-6
+# Standard dense GEMM (M, K) @ (K, N) -> (M, N): 2*M*N*K FLOPs
+gemm_tflops = (2 * M * N * K) / (latency_ms * 1e-3) * 1e-12
+
+# FlashAttention forward (batch B, heads H, seq_q Sq, seq_kv Skv, head_dim D):
+attn_flops = 4 * B * H * Sq * Skv * D          # causal square (Sq == Skv): divide by 2
+attn_tflops = attn_flops / (latency_ms * 1e-3) * 1e-12
+
+# Effective memory bandwidth from mandatory logical bytes read + written once:
+# Example: fp16 [M, N] row-reduce -> fp32 [M] output => logical_bytes = 2*M*N + 4*M
+# Example: 1-to-1 tensor copy of B bytes => logical_bytes = 2*B (read + write)
+effective_gb_s = logical_bytes / (latency_ms * 1e-3) * 1e-9
 ```
 
-Count input/output dtypes separately. For row reduction with fp16 input and
-fp32 output, logical bytes are `M*N*2 + M*4`. For GEMM, reading each input
-once and writing each output once is a logical lower bound, not a measurement
-of memory traffic: tile reuse, caching, and redundant reads change actual
-transfers. State what the numerator models.
+Count input and output element sizes explicitly (e.g., fp16 `[M, N]` read + fp32 `[M]` write -> `logical_bytes = 2 * M * N + 4 * M`). State clearly that `logical_bytes` is the algorithmic minimum traffic—tile re-reads across CTAs, L2 misses, and register spills increase physical DRAM bytes (measure physical sectors in `ncu` via [profiling-and-globaltimer.md](../../../cuda_skill/references/profiling-and-globaltimer.md)).
 
-Summed kernel durations differ from elapsed time when work overlaps. Ranges
-and their child kernels can be duplicate representations of the same work.
-Use the timeline's dependency path for workflow latency.
-
-## Static TIR analysis
-
-For a drafted tiled operator, inspect recognized work before benchmarking:
+## `tilelang.tools.Analyzer` Pitfall on Hopper (`sm_90`) and Blackwell (`sm_100+`)
 
 ```python
 from tilelang.tools import Analyzer
 from tilelang.carver.arch import CUDA
 
-tir = matmul.get_tir(M, N, K, block_M=128, block_N=128, block_K=32)
-estimate = Analyzer.analysis(tir, CUDA("cuda"))
-print(estimate.total_flops, estimate.total_global_bytes)
-print(estimate.estimated_time)
+res = Analyzer.analysis(matmul_factory.get_tir(M, N, K), CUDA("cuda"))
+# res.total_flops, res.total_global_bytes, res.expected_tflops, res.estimated_time
 ```
 
-Use the actual factory signature. `CUDA("cuda")` queries a visible device, so
-this particular model setup is not a GPU-free workflow even though analysis
-does not launch the kernel.
+> **Warning — do NOT use `Analyzer` time/roofline estimates on Hopper or Blackwell:**
+> 1. `tilelang.tools.Analyzer` hardcodes `ARCH_CONFIGS = {"80", "86", "89"}` using **FP32 CUDA-core clocks**, not Tensor Core throughput.
+> 2. On **all Hopper (`sm_90` / `sm_90a`) and Blackwell (`sm_100+`) GPUs**, `arch_key` is absent from `ARCH_CONFIGS`, so `Analyzer` returns **`expected_tflops = None`** and sets **`estimated_time = mem_time`**, silently ignoring all compute time!
+> 3. Even for `total_flops` and `total_global_bytes`, `Analyzer` only counts `tl.gemm` and global `tl.copy` nodes across `blockIdx.x * blockIdx.y` (omitting `blockIdx.z`, direct `BufferLoad`/`BufferStore`, and elementwise/reduction FLOPs).
 
-The current analyzer recognizes FLOPs from `T.gemm` and global traffic from
-selected `T.copy` regions; direct loads/stores and elementwise arithmetic are
-not fully counted. Grid scaling covers x/y but not z, and compute models are
-available for only some capabilities. Treat missing peak values or incomplete
-coverage as model limitations. An estimate cannot diagnose actual scheduling,
-cache behavior, or runtime bottlenecks.
+Instead of relying on `Analyzer.estimated_time`, compute explicit algorithmic FLOPs and logical bytes against `do_bench` measurements, or model multi-level traffic, Tensor Core compute, and roofline bounds with [TileFoundry analyze](../../../designing-with-tilefoundry/SKILL.md).
 
-Use compile-only/source inspection when the question is about emitted work,
-then validate the estimate against measurement. Source:
-[Analyzer docs](https://github.com/tile-ai/tilelang/blob/main/docs/tools/analyzer.md).
+## Diagnosing Surprising Measurements
 
-## Unstable or surprising measurements
-
-- Startup in the trace: warm custom and reference paths, including backward
-  when measured. Exclude compilation and library initialization deliberately.
-- Missing device events: verify CUDA profiler support; do not substitute CPU
-  dispatch duration for device execution.
-- High variance: check competing work, measurement duration, synchronization,
-  and state changes. Repeat only enough to answer the comparison reliably.
-- Apparent speedup after changing a trace option: remeasure with the same
-  uninstrumented benchmark harness before claiming an improvement.
+- **Suspiciously sub-microsecond `wall` latency**: `do_bench(..., backend="wall")` was called without `device="cuda"`, timing async host launch instead of GPU execution.
+- **First-sample spike or drift**: verify warmup covered lazy compilation (including backward) and check GPU clock locking / thermal throttling or competing processes.
+- **Atomic/in-place accumulation benchmark drift**: verify repeated benchmark calls are not accumulating `Inf`/`NaN` or skipping a mandatory zeroing step that the reference performs.

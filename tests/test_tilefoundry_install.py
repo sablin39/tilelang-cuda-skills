@@ -25,14 +25,14 @@ class PackageChecks(unittest.TestCase):
         self.source = self.root / "source"
         self.venv = self.root / "venv"
         self.dists, self.specs = {}, {}
-        for name, relative, module, module_dir, group, entry in installer.PACKAGES:
+        for name, relative, module, module_dir, group, entries in installer.PACKAGES:
             project = self.source / relative
             origin = project / module_dir / "__init__.py"
             origin.parent.mkdir(parents=True, exist_ok=True)
             origin.write_text("")
             direct = json.dumps({"url": project.as_uri(), "dir_info": {"editable": True}})
             self.dists[name] = SimpleNamespace(version="1.0", entry_points=[
-                SimpleNamespace(group=group, name=entry)], read_text=lambda _, data=direct: data)
+                SimpleNamespace(group=group, name=entry) for entry in entries], read_text=lambda _, data=direct: data)
             self.specs[module] = SimpleNamespace(origin=str(origin))
         (self.venv / "bin").mkdir(parents=True)
         for name in ("tilefoundry", "cmake", "ninja"):
@@ -135,7 +135,7 @@ class PackageChecks(unittest.TestCase):
 
     def test_failed_cli_registration_does_not_record_success(self):
         with patch.object(installer, "check_source"), \
-             patch.object(installer.subprocess, "check_output", return_value="CpuTarget()\n"):
+             patch.object(installer.subprocess, "check_output", return_value="cpu.Target()\n"):
             with self.assertRaisesRegex(ValueError, "did not register"):
                 installer.verify_install(self.source, "pin-a")
         self.assertFalse((self.venv / installer.RECEIPT).exists())

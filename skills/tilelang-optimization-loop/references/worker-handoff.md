@@ -1,12 +1,11 @@
 # Checkpoint handoffs for lighter workers
 
 Use this pattern when work is delegated, or as a self-check between stages.
-Give a worker one checkpoint plus the existing contract and evidence. The
-coordinator checks the returned artifacts before advancing; a worker's prose
+Give a worker one checkpoint plus the existing contract and evidence. The coordinator checks the returned artifacts before advancing; a worker's prose
 claim that a stage passed is not sufficient. Keep the same task plan, candidate
-history, oracle, workload objective, and environment across checkpoints.
-For unattended runs, enforce resource limits and truthful command status in the
-[execution harness](execution-harness.md), outside the model's task prompt.
+history, oracle, workload objective, and environment across checkpoints. For
+multi-kernel decomposition across parallel subagents from an HIR graph, see
+[codesign-and-subagent-tasks.md](../../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md).
 
 Use the shared [stage report](stage-handoff.md) for each checkpoint. Name the
 specialist and question in the assignment; the return identifies its finding,
