@@ -2,22 +2,24 @@
 
 Copy this file next to your kernel script and adapt the marked sections.
 Run with:  CUDA_VISIBLE_DEVICES=<id> python profile_template.py
-Outputs:   ./trace.json (open in chrome://tracing or https://ui.perfetto.dev/)
-           A summary table is printed to stdout.
+Outputs:   $TMPDIR/tilelang_profile_trace.json (open in https://ui.perfetto.dev/)
+           Aggregated GPU and CPU tables printed to stdout.
 
-For long-running models, replace the simple `with profile(...)` block with the
-scheduled variant in SKILL.md.
+For multi-step training loops, replace the single `with profile(...)` block
+with the `schedule(wait, warmup, active, repeat)` variant in SKILL.md.
 """
 
+from pathlib import Path
+import tempfile
 import torch
-from torch.profiler import profile, ProfilerActivity, record_function
+from torch.profiler import ProfilerActivity, profile, record_function
 
 import tilelang
 import tilelang.language as T
 
 
 # ---------------------------------------------------------------------------
-# 1. Define the kernel under study.  Replace this with your own.
+# 1. Define the kernel under study. Replace this with your own.
 # ---------------------------------------------------------------------------
 @tilelang.jit(out_idx=[-1])
 def matmul(M, N, K, block_M, block_N, block_K, dtype=T.float16, accum_dtype=T.float32):
@@ -33,6 +35,7 @@ def matmul(M, N, K, block_M, block_N, block_K, dtype=T.float16, accum_dtype=T.fl
                 T.copy(B[k * block_K, bx * block_N], B_shared)
                 T.gemm(A_shared, B_shared, C_local)
             T.copy(C_local, C[by * block_M, bx * block_N])
+
     return gemm
 
 
@@ -42,7 +45,8 @@ def main():
     a = torch.randn(M, K, device="cuda", dtype=torch.float16)
     b = torch.randn(K, N, device="cuda", dtype=torch.float16)
 
-    torch.testing.assert_close(kernel(a, b), a @ b, rtol=1e-2, atol=1e-2)
+    ref_fp32 = (a.float() @ b.float()).half()
+    torch.testing.assert_close(kernel(a, b), ref_fp32, rtol=1e-2, atol=1e-2)
 
     # --- Warm both paths before collecting steady-state work ---
     for _ in range(10):
@@ -53,29 +57,29 @@ def main():
     # --- Profile ---
     with profile(
         activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-        record_shapes=False,       # enable only for shape grouping
-        with_stack=False,          # set True if you also want Python stacks (more overhead)
-        profile_memory=False,      # timeline also needs record_shapes and with_stack
+        record_shapes=False,   # enable only for shape grouping
+        with_stack=False,      # enable only for Python stacks or memory timeline
+        profile_memory=False,  # export_memory_timeline also needs record_shapes & with_stack
     ) as prof:
         for _ in range(20):
             with record_function("tilelang_matmul"):
-                c = kernel(a, b)
-            # If comparing to a reference, wrap it in its own record_function:
+                _ = kernel(a, b)
             with record_function("torch_matmul"):
-                ref = a @ b
+                _ = a @ b
         torch.cuda.synchronize()
 
     # --- Aggregated table (sort by GPU self-time) ---
     print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=20))
 
-    # --- Save chrome trace for visual inspection ---
-    prof.export_chrome_trace("trace.json")
-    print("Wrote trace.json (open in chrome://tracing or https://ui.perfetto.dev/)")
+    # --- Save Chrome/Perfetto trace outside git worktrees ---
+    trace_path = Path(tempfile.gettempdir()) / "tilelang_profile_trace.json"
+    prof.export_chrome_trace(str(trace_path))
+    print(f"Wrote {trace_path} (open in https://ui.perfetto.dev/)")
 
-    # --- Derived throughput from attributed GPU time (diagnostic, not a benchmark) ---
-    # Prefer a GPU annotation when available; otherwise use attributed CPU
-    # range totals. Never add the annotation and its nested kernel together.
-    def lookup_gpu_us_per_call(name):
+    # --- Diagnostic TFLOPS from attributed GPU time (use do_bench for headline benchmarks) ---
+    # Prefer a CUDA annotation event when emitted; otherwise read the CPU range's
+    # attributed device_time_total. Never sum an annotation and its child kernel.
+    def lookup_gpu_us_per_call(name: str) -> float | None:
         events = [evt for evt in prof.key_averages() if evt.key == name and evt.count]
         for evt in events:
             if evt.device_type == torch.autograd.DeviceType.CUDA and evt.self_device_time_total > 0:
@@ -85,14 +89,13 @@ def main():
                 return evt.device_time_total / evt.count
         return None
 
-    for label, flops in (("tilelang_matmul", 2 * M * N * K),
-                          ("torch_matmul", 2 * M * N * K)):
+    for label, flops in (("tilelang_matmul", 2 * M * N * K), ("torch_matmul", 2 * M * N * K)):
         us = lookup_gpu_us_per_call(label)
         if us:
             tflops = flops / (us * 1e-6) / 1e12
-            print(f"{label}: {us/1e3:.3f} ms/call, {tflops:.1f} TFLOPS")
+            print(f"{label}: {us / 1e3:.3f} ms/call, {tflops:.1f} TFLOPS (diagnostic)")
         else:
-            print(f"{label}: no attributed GPU timing; inspect CUDA profiler support and trace")
+            print(f"{label}: no attributed GPU timing; check CUDA profiler support and trace.json")
 
 
 if __name__ == "__main__":

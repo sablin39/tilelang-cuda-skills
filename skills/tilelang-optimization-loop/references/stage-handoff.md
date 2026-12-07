@@ -75,12 +75,12 @@ The next stage consumes the finding, not merely the fact that a skill was read:
 
 | Finding | Next action |
 | --- | --- |
-| Wrong output or gradient | Testing/debugging isolates the first mismatch before timing |
-| Intended pipeline absent from emitted code | Debugging inspects the lowering boundary; revise the candidate |
-| Timing dominated by variation/contention | Profiling remeasures under the fixed policy; retain current best |
-| Model predicts less traffic but timing is worse | Inspect actual lowering and residency; revise the explanation |
-| Correct, stable improvement across the objective | Promote, then reproduce the exact source/configuration |
-| Reusable tool/API failure or missing instruction | Prepare a scoped suite update using the maintenance reference |
+| Wrong output or gradient | [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) / [debugging-tilelang-programs](../../tilelang/debugging-tilelang-programs/SKILL.md) (or [cuda](../../cuda_skill/SKILL.md) `compute-sanitizer`) isolates the first mismatch before timing |
+| Intended pipeline absent from emitted code | [debugging-tilelang-programs](../../tilelang/debugging-tilelang-programs/SKILL.md) inspects the lowering boundary; revise with [writing-tilelang-kernels](../../tilelang/writing-tilelang-kernels/SKILL.md) / [optimizing-tilelang-programs](../../tilelang/optimizing-tilelang-programs/SKILL.md) or escalate to [cuda](../../cuda_skill/SKILL.md) |
+| Timing dominated by variation/contention | [profiling-tilelang-programs](../../tilelang/profiling-tilelang-programs/SKILL.md) (or [torch-profiling-tilelang-programs](../../tilelang/torch-profiling-tilelang-programs/SKILL.md)) remeasures under the fixed policy; retain current best |
+| Model predicts less traffic but timing is worse | Reconcile [designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md) assumptions against actual lowering ([debugging-tilelang-programs](../../tilelang/debugging-tilelang-programs/SKILL.md)) and occupancy/warp traces ([profiling-tilelang-programs](../../tilelang/profiling-tilelang-programs/SKILL.md), [cuda](../../cuda_skill/SKILL.md)) |
+| Correct, stable improvement across the objective | Promote, reproduce the exact source/configuration, and package reviewer docs via [writing-tilelang-design-docs](../../tilelang/writing-tilelang-design-docs/SKILL.md) when requested |
+| Reusable tool/API failure or missing instruction | Prepare a scoped suite update using [improving-the-suite.md](improving-the-suite.md) |
 
 Update the shared plan with this decision question and route before starting
 the next experiment. Reports are handovers for the same agent too; they do

@@ -1,70 +1,126 @@
-# Attention as a Multi-Kernel Autograd Workflow
+# Multi-Output Forward, Saved `lse`, and Atomic `float32` Backward
 
-Read this only when the requested operator needs attention-style intermediates
-and scattered gradient accumulation. It illustrates a programming model; it
-does not require every differentiable operator to use the same phases.
+Use this pattern when forward emits an auxiliary backward intermediate (such as
+log-sum-exp `lse`) via multi-output `out_idx=[-2, -1]` while backward scatters
+partial gradients across CTAs into a preallocated `float32` buffer zeroed inside
+`backward()`.
 
-## Forward and saved state
+## Runnable TileLang pattern: scaled row softmax (`Out`, `LSE`) + atomic `dW`
 
-Forward can return `(output, lse)` while the public autograd operation returns
-only `output`. Save inputs and backward intermediates with
-`ctx.save_for_backward`. Record causal mode, scaling, and other non-tensor
-configuration on the context.
-
-The backward must use the exact forward log-sum-exp convention. Natural-log
-and base-two implementations are not interchangeable without scale conversion.
-
-## Backward phases and ownership
-
-| Phase | Purpose | State contract |
-| --- | --- | --- |
-| Preprocess | `Delta = rowsum(output * grad_output)` | Return one value per query row |
-| Main backward | Recompute probabilities and accumulate dQ/dK/dV | Determine which block owns each output tile |
-| Postprocess, if needed | Convert/rearrange accumulation buffers | Match the public gradient dtype/layout |
-
-When blocks partition K/V tiles, each block can own its dK/dV tile while
-contributing partial dQ to multiple query tiles. An atomic dQ buffer must be
-zeroed for every invocation. Other decompositions can change which outputs
-need atomics; derive the ownership from the actual algorithm.
-
-The wrapper can allocate dQ in float32 for accumulation accuracy and dK/dV in
-the working dtype for direct writes. A separate conversion kernel or framework
-conversion is an implementation choice whose cost belongs to the backward
-measurement when it is part of the real path.
-
-## Reference for testing
+Forward computes $P_{mn} = \exp(X_{mn} - \text{LSE}_m)$ and $O_{mn} = P_{mn} W_n$,
+returning `(Out, LSE)` (`out_idx=[-2, -1]`) while the public `Function.forward`
+returns `Out`. Using $\Delta_m = \sum_k O_{mk} dO_{mk}$, backward computes
+$dX_{mn} = P_{mn}(W_n dO_{mn} - \Delta_m)$ per row CTA and accumulates
+$dW_n = \sum_m P_{mn} dO_{mn}$ across row CTAs into a fresh `float32` buffer
+(`out_idx=None`):
 
 ```python
-import math
 import torch
+from torch.autograd.function import once_differentiable
+import tilelang
+import tilelang.language as T
 
-def attention_reference(q, k, v, causal=False):
-    scores = torch.einsum("bhqd,bhkd->bhqk", q, k) / math.sqrt(q.shape[-1])
-    if causal:
-        rows = torch.arange(q.shape[-2], device=q.device)
-        cols = torch.arange(k.shape[-2], device=q.device)
-        mask = rows[:, None] >= cols[None, :]
-        scores = scores.masked_fill(~mask, float("-inf"))
-    return torch.einsum("bhqk,bhkd->bhqd", scores.softmax(-1), v)
+_TL_DTYPE = {torch.float16: T.float16, torch.bfloat16: T.bfloat16, torch.float32: T.float32}
+
+@tilelang.jit(out_idx=[-2, -1])
+def weighted_softmax_fwd(M: int, N: int, block_N: int = 128, dtype=T.float16):
+    assert N <= block_N  # single-tile N illustration; tile across N for wider rows
+    @T.prim_func
+    def kernel(
+        X: T.Tensor((M, N), dtype),
+        W: T.Tensor((N,), dtype),
+        Out: T.Tensor((M, N), dtype),
+        LSE: T.Tensor((M,), T.float32),
+    ):
+        with T.Kernel(M, threads=128) as bx:
+            x_f = T.alloc_fragment((1, block_N), T.float32)
+            exp_f = T.alloc_fragment((1, block_N), T.float32)
+            row_max = T.alloc_fragment((1,), T.float32)
+            row_sum = T.alloc_fragment((1,), T.float32)
+
+            for i, j in T.Parallel(1, block_N):
+                x_f[i, j] = T.if_then_else(j < N, T.cast(X[bx, j], T.float32), -T.infinity(T.float32))
+            T.reduce_max(x_f, row_max, dim=1, clear=True)
+
+            for i, j in T.Parallel(1, block_N):
+                exp_f[i, j] = T.if_then_else(j < N, T.exp(x_f[i, j] - row_max[i]), T.cast(0.0, T.float32))
+            T.reduce_sum(exp_f, row_sum, dim=1, clear=True)
+
+            for i in T.Parallel(1):
+                LSE[bx] = row_max[i] + T.log(row_sum[i])
+            for i, j in T.Parallel(1, block_N):
+                if j < N:
+                    p = exp_f[i, j] / row_sum[i]
+                    Out[bx, j] = T.cast(p * T.cast(W[j], T.float32), dtype)
+    return kernel
+
+@tilelang.jit  # out_idx=None: caller preallocates dX and zeroed float32 dW_accum
+def weighted_softmax_bwd(M: int, N: int, block_N: int = 128, dtype=T.float16):
+    @T.prim_func
+    def kernel(
+        X: T.Tensor((M, N), dtype),
+        W: T.Tensor((N,), dtype),
+        Out: T.Tensor((M, N), dtype),
+        LSE: T.Tensor((M,), T.float32),
+        dOut: T.Tensor((M, N), dtype),
+        dX: T.Tensor((M, N), dtype),
+        dW_accum: T.Tensor((N,), T.float32),
+    ):
+        with T.Kernel(M, threads=128) as bx:
+            prod = T.alloc_fragment((1, block_N), T.float32)
+            delta = T.alloc_fragment((1,), T.float32)
+            for i, j in T.Parallel(1, block_N):
+                prod[i, j] = T.if_then_else(
+                    j < N, T.cast(Out[bx, j], T.float32) * T.cast(dOut[bx, j], T.float32), T.cast(0.0, T.float32)
+                )
+            T.reduce_sum(prod, delta, dim=1, clear=True)
+
+            for i, j in T.Parallel(1, block_N):
+                if j < N:
+                    p = T.exp(T.cast(X[bx, j], T.float32) - LSE[bx])
+                    dout = T.cast(dOut[bx, j], T.float32)
+                    dX[bx, j] = T.cast(p * (dout * T.cast(W[j], T.float32) - delta[i]), dtype)
+                    T.atomic_add(dW_accum[j], p * dout)
+    return kernel
+
+class WeightedSoftmaxFn(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, w):
+        M, N = x.shape
+        block_N = max(32, 1 << (N - 1).bit_length())
+        out, lse = weighted_softmax_fwd(M, N, block_N, _TL_DTYPE[x.dtype])(x, w)
+        ctx.save_for_backward(x, w, out, lse)
+        ctx.block_N = block_N
+        return out
+
+    @staticmethod
+    @once_differentiable
+    def backward(ctx, dout):
+        x, w, out, lse = ctx.saved_tensors
+        M, N = x.shape
+        dout = dout.contiguous()
+        dx = torch.empty_like(x)
+        dw_accum = torch.zeros(N, dtype=torch.float32, device=x.device)  # zeroed every call!
+        weighted_softmax_bwd(M, N, ctx.block_N, _TL_DTYPE[x.dtype])(x, w, out, lse, dout, dx, dw_accum)
+        return (
+            dx if ctx.needs_input_grad[0] else None,
+            dw_accum.to(w.dtype) if ctx.needs_input_grad[1] else None,
+        )
 ```
 
-This reference uses top-left causal alignment. Match the requested operator's
-alignment, precision, mask, and scaling rather than assuming this convention
-applies to every attention variant. Compare forward, lse, Delta, then gradients
-with the same upstream gradient. Test masked tails and repeated backward calls.
+## Multi-kernel online-softmax / FlashAttention backward contract
 
-## Read a matching complete implementation
+Full attention operators split backward across dedicated kernels while obeying
+the exact same saved-`lse` and `float32` atomic ownership rules:
 
-Use source from the installed/matching TileLang checkout, since full attention
-kernels evolve with compiler APIs:
+| Phase | Computation | Buffer & convention contract |
+| --- | --- | --- |
+| Forward (`out_idx` includes `lse`) | `(O, lse)` | Match natural `log` (`T.exp`) vs base-2 `log2 * log2(e)` (`T.exp2`) across fwd and bwd |
+| Preprocess | `Delta = rowsum(O * dO)` | `float32` vector of length `(B, H, Q)` computed before main backward |
+| Main backward | Recompute `P`, write `dK`/`dV`, accumulate `dQ` | KV-partitioned CTAs own `(dK, dV)` directly and `T.atomic_add` into zeroed `float32` `dQ_accum` (use `use_tma=True` on SM90+ tile regions when eligible) |
+| Postprocess | Cast/repack `dQ_accum -> dQ` | Convert `float32` `dQ_accum` to `Q.dtype`; include zeroing + postprocess in total backward timing |
 
-- [Flash attention forward/backward](https://github.com/tile-ai/tilelang/blob/main/examples/flash_attention/example_mha_bwd_bhsd.py)
-  for the preprocess/main/postprocess decomposition.
-- [Linear attention backward](https://github.com/tile-ai/tilelang/blob/main/examples/linear_attention/example_linear_attn_bwd.py)
-  only when the operator actually uses linear attention and recurrent state.
-- [Attention sink backward](https://github.com/tile-ai/tilelang/blob/main/examples/attention_sink/example_mha_sink_bwd_bhsd.py)
-  only when learnable sink parameters require additional gradients.
-
-The general [gradient-testing-patterns.md](gradient-testing-patterns.md) contains
-a small executable matmul example and comparison helper. Keep specialized
-attention source out of an unrelated operator's starting template.
+Consult complete upstream implementations in a matching checkout when building
+attention variants: `examples/flash_attention/example_mha_bwd_bhsd.py`,
+`examples/linear_attention/example_linear_attn_bwd.py`, and
+`examples/attention_sink/example_mha_sink_bwd_bhsd.py`.

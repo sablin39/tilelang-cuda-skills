@@ -1,69 +1,41 @@
 # CUDA Debugging Tools
 
-Keep a small reproducer with a reference, fixed inputs, checked CUDA API
-returns, and a synchronization boundary that exposes asynchronous failures.
-Preserve the failing shape/stride relationship when minimizing it.
+Minimize failing kernels to a deterministic reproducer with fixed inputs, an independent reference, checked CUDA API status codes, and an explicit `cudaDeviceSynchronize()` boundary that surfaces asynchronous device traps.
 
-## Choose the check from the failure
+## Select the Compute Sanitizer subtool
 
-| Tool | Useful for | Limit |
+| Subtool | Catches | Scope limit |
 | --- | --- | --- |
-| `memcheck` | Invalid or misaligned accesses; optional leak detection | Does not validate the mathematical result |
-| `racecheck` | Shared-memory access hazards | Does not establish correctness of every global-memory protocol |
-| `initcheck` | Uninitialized device-memory reads | Passing does not establish correct initialization values |
-| `synccheck` | Invalid synchronization usage | Does not prove an arbitrary producer/consumer protocol correct |
-| `cuda-gdb` | Breakpoints, device state, and backtraces | Debug compilation and stepping can change execution behavior |
+| `memcheck` | Out-of-bounds, unaligned, or illegal global/shared/local accesses; leaks (`--leak-check full`) | Does not check mathematical values |
+| `racecheck` | Shared-memory (`__shared__`) data races (RAW, WAR, WAW) | Does not detect global-memory races across CTAs |
+| `initcheck` | Reads from uninitialized global device memory (`--track-unused-memory`) | Passing only means memory was written before read |
+| `synccheck` | Divergent or illegal `__syncthreads()`, warp-sync, or barrier participation | Does not prove arbitrary custom `mbarrier` phase logic |
+| `cuda-gdb` | Hardware exception coordinates, thread/warp registers, and backtraces | `-G` debug builds alter register allocation and timing |
 
-Run memcheck first for a device-memory failure, then the tool matching the
-remaining symptom. Restrict expensive checks to a reproducer.
-
-```bash
-nvcc -O3 -lineinfo program.cu -o program
-compute-sanitizer --tool memcheck --error-exitcode 1 \
-  --show-backtrace yes --log-file memcheck.log ./program
-compute-sanitizer --tool racecheck --error-exitcode 1 ./program
-compute-sanitizer --tool initcheck --error-exitcode 1 ./program
-compute-sanitizer --tool synccheck --error-exitcode 1 ./program
-```
-
-`--error-exitcode 1` gives automation a failure status when the application
-itself succeeds but the sanitizer finds errors. It does not control whether
-execution continues after an error. Keep the log and application exit status;
-a timeout, missing tool, or failed launch is not a clean sanitizer result.
-
-## Useful options
-
-Check `compute-sanitizer --help` for the installed version. In CUDA 13.0:
-
-| Option | Meaning |
-| --- | --- |
-| `--leak-check full` | Enable memcheck leak reporting |
-| `--print-limit 20` | Limit printed errors; zero means unlimited |
-| `--show-backtrace yes` | Request host and device backtraces; line information improves attribution |
-| `--destroy-on-device-error kernel` | End the affected kernel; `context` destroys the context and is the default |
-| `--track-unused-memory` | An initcheck flag for unused allocations, without a `yes` argument |
-
-Treat the first invalid access as the first investigation target. Correlate its
-source line, block/thread coordinates, address, access size, allocation bounds,
-and index calculation. An out-of-bounds shared write can come from indexing or
-allocation size; the memory space alone does not identify the cause.
-
-## Device stepping and diagnostics
+Compile with `-O3 -lineinfo` so sanitizer backtraces report exact file and line numbers without altering release optimization schedules:
 
 ```bash
-# Separate build for device stepping; do not benchmark this binary.
-nvcc -g -G program.cu -o program_debug
-cuda-gdb -batch -ex run -ex bt -ex 'info cuda threads' ./program_debug
-cuda-gdb -batch -ex 'break myKernel' -ex run \
-  -ex 'info cuda threads' -ex 'info locals' ./program_debug
+nvcc -std=c++17 --expt-relaxed-constexpr -O3 -lineinfo -arch=sm_90a kernel.cu -o repro
+
+compute-sanitizer --tool memcheck  --error-exitcode 1 --show-backtrace yes --print-limit 20 ./repro
+compute-sanitizer --tool racecheck --error-exitcode 1 ./repro
+compute-sanitizer --tool initcheck --error-exitcode 1 ./repro
+compute-sanitizer --tool synccheck --error-exitcode 1 ./repro
 ```
 
-Use bounded `printf` for selected values or write small intermediate buffers
-for comparison with the reference. Synchronize before consuming diagnostics.
-Keep required collective operations outside divergent diagnostic guards.
-Instrumentation can hide timing-sensitive failures: repeat correctness and
-the relevant sanitizer check after removing it.
+Useful flags:
+- `--error-exitcode 1`: Forces a non-zero exit status when errors are detected even if the host binary exits 0.
+- `--destroy-on-device-error kernel`: Terminates only the faulting kernel rather than tearing down the entire CUDA context.
+- Always investigate the **first** reported fault first; cascading errors after a corrupted pointer or barrier trap are usually secondary noise.
 
-For generated TileLang kernels, first inspect host validation, specialized
-TIR, and lowering with [compiler tools](../../tilelang/debugging-tilelang-programs/references/compiler-tools.md).
-Retain the reproducer, failing command, diagnosis, fix, and checks that now pass.
+## Batch `cuda-gdb` inspection and bounded `printf`
+
+```bash
+# Separate debug binary for stepping only — never benchmark a -G binary.
+nvcc -std=c++17 --expt-relaxed-constexpr -g -G -arch=sm_90a kernel.cu -o repro_dbg
+cuda-gdb -batch -ex run -ex bt -ex 'info cuda threads' ./repro_dbg
+```
+
+When using device `printf`, gate it tightly by single thread/block coordinates (`if (blockIdx.x == 0 && threadIdx.x == 0)`), keep all collective barriers/warpgroup ops **outside** the divergent `if`, flush via `cudaDeviceSynchronize()`, and re-run both correctness and `racecheck`/`synccheck` after removing instrumentation.
+
+For TileLang-generated kernels, inspect TIR passes, layout inference, and generated CUDA source via [compiler-tools.md](../../tilelang/debugging-tilelang-programs/references/compiler-tools.md) (setting `PassConfigKey.TL_EMIT_LINE_DIRECTIVES: 2` so `compute-sanitizer` maps straight back to Python lines).

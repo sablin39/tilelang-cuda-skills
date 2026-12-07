@@ -1,223 +1,74 @@
 ---
 name: tilelang-optimization-loop
-description: Run a bounded TileLang implementation and optimization task from a PyTorch reference or existing kernel through baseline analysis, a written plan, candidate edits, lowering inspection, validation, measurement, and promotion. Use for iterative kernel work and reproducible handoffs; use a specialist directly for a single API, debugging, or profiling question.
+description: Run an evidence-driven GPU kernel implementation and optimization loop from a PyTorch reference or existing kernel through baseline inspection, planning, TileLang or pinned CuTe C++ candidate edits, lowering checks, validation, benchmarking, and promotion.
 ---
 
-# TileLang Optimization Loop
+# TileLang & CuTe Kernel Optimization Loop
 
-Follow a repeatable experiment cycle in the **task workspace**. Keep the skill
-suite and its upstream knowledge separate from generated kernels and results.
-Resume from evidence that still matches the source, inputs, and environment.
-This adapts the [KDA workflow](https://github.com/mit-han-lab/kernel-design-agents/blob/4806866492d5c7cad05e07918790bd1e94e976a1/docs/agent-flow.md)
-to the chain from TileLang source through compiler lowering to GPU behavior.
+Execute a repeatable experiment loop in the **task workspace**, keeping generated kernels, logs, and measurements separate from this skill suite. This workflow adapts the [KDA experiment cycle](https://github.com/mit-han-lab/kernel-design-agents) across the full chain: **system/HIR boundary → TileLang or pinned CuTe C++ source → compiler lowering/SASS → GPU validation & profiling**.
 
-## Route by the current decision
+## Route by the active decision question
 
-At each stage, name the question, read the selected specialist's entrypoint,
-and consume its finding in the next decision. A link alone is not a completed
-specialist step. Reuse matching evidence rather than rereading or rerunning
-everything. Use the [stage report](references/stage-handoff.md) for iterative
-tasks and session/worker handoffs; link it from the existing candidate ledger.
+Read only the specialist needed for the current decision and apply its finding to the next step. Use [stage-handoff.md](references/stage-handoff.md) when handing off across iterations or subagents.
 
-| Current question | Skill to read |
+| Active question | Specialist to load |
 | --- | --- |
-| What does the PyTorch baseline execute and allocate? | [Torch profiling](../tilelang/torch-profiling-tilelang-programs/SKILL.md) |
-| Which hardware mechanism or instruction contract informs this choice? | [KernelWiki interface](references/kernelwiki.md), then the installed KernelWiki skill |
-| Does a high-level placement or fusion choice need a semantic/static model? | [TileFoundry design](../designing-with-tilefoundry/SKILL.md) |
-| How should this candidate express the operation? | [Writing kernels](../tilelang/writing-tilelang-kernels/SKILL.md) |
-| Why is output wrong, or why did the intended lowering disappear? | [Debugging](../tilelang/debugging-tilelang-programs/SKILL.md) |
-| Are the gradients and saved-state contract correct? | [Forward/backward testing](../tilelang/testing-fwd-bwd-kernels/SKILL.md) |
-| Is the comparison reliable, and what does the profile show? | [Profiling](../tilelang/profiling-tilelang-programs/SKILL.md) |
-| Which bounded schedule change tests that finding? | [Optimization](../tilelang/optimizing-tilelang-programs/SKILL.md) |
-| How should the supported design be explained? | [Design documents](../tilelang/writing-tilelang-design-docs/SKILL.md) |
-
-Mark a route unused when it does not answer the current question. Record an
-unavailable specialist/tool and the resulting evidence gap; do not substitute
-a prose guess for its check. Native CUDA compilation or sanitizer work can use
-the [CUDA workflow](../cuda_skill/SKILL.md) when that boundary is relevant.
+| How should fusion boundaries, fwd-bwd saved state, comm-comp overlap, or subagent tasks be cut across a composite block/step? | [designing-with-tilefoundry](../designing-with-tilefoundry/SKILL.md) |
+| What does the PyTorch / `torch.compile` baseline execute and allocate? | [torch-profiling-tilelang-programs](../tilelang/torch-profiling-tilelang-programs/SKILL.md) |
+| Which Hopper/Blackwell hardware mechanism or upstream reference kernel informs this design? | [KernelWiki interface](references/kernelwiki.md) → installed `KernelWiki` |
+| How should this kernel be authored in TileLang (`v0.1.16` lazy factory or eager JIT)? | [writing-tilelang-kernels](../tilelang/writing-tilelang-kernels/SKILL.md) |
+| Why did compilation fail, output diverge, or an expected lowering disappear? | [debugging-tilelang-programs](../tilelang/debugging-tilelang-programs/SKILL.md) |
+| Are `autograd.Function` mechanics, saved tensors, and gradients numerically valid? | [testing-fwd-bwd-kernels](../tilelang/testing-fwd-bwd-kernels/SKILL.md) |
+| How should latency (`do_bench`) or warp-level IKET timelines be measured? | [profiling-tilelang-programs](../tilelang/profiling-tilelang-programs/SKILL.md) |
+| Which TileLang schedule/layout/pipeline/autotuning lever tests the bottleneck? | [optimizing-tilelang-programs](../tilelang/optimizing-tilelang-programs/SKILL.md) |
+| Does the kernel need pinned CuTe / CUTLASS C++, `%globaltimer` Perfetto tracing, `compute-sanitizer`, or Nsight (`ncu`/`nsys`)? | [cuda](../cuda_skill/SKILL.md) |
+| How should the validated design be presented to human reviewers? | [writing-tilelang-design-docs](../tilelang/writing-tilelang-design-docs/SKILL.md) |
 
 ## 1. Establish the contract and baseline
 
-Read the reference, current candidate, caller, and harness. Record the following
-in the existing task record, or in `docs/draft.md`:
+Record the operation contract in the task ledger or `docs/draft.md`:
 
-- Operation and input/output structure, shapes, dtypes, strides, accuracy,
-  mutation/aliasing, initialization, stream, and gradient requirements.
-- Supported cases and specialization boundaries. Preserve the supplied
-  reference, validation cases, tolerances, and benchmark scope.
-- Interpreter/environment, TileLang checkout/version, target GPU and execution
-  backend, plus exact validation and benchmark commands.
-- Objective across workload cases, promotion threshold/regression limits, and
-  a finite candidate or time budget. Use the task's objective; if unspecified,
-  choose and record a reasonable one before measuring candidates.
+- **Signature & invariants**: shapes (main + non-divisible tails), dtypes, strides, aliasing/in-place mutation, accumulator zeroing, stream semantics, and tolerances.
+- **Environment & objective**: Python interpreter, TileLang version, GPU SKU/SM capability, exact correctness and benchmark commands, workload objective, regression limits, and candidate/time budget.
+- **Paired forward + backward**: When differentiating, treat forward, backward, and their saved-state tuple `(y, aux)` as **one atomic candidate** using [joint-fwd-bwd.md](references/joint-fwd-bwd.md).
+- **PyTorch baseline**: Measure both eager and warmed `torch.compile` paths outside compilation time and inspect generated Inductor graphs/code via [torch-compile-inspection.md](../tilelang/torch-profiling-tilelang-programs/references/torch-compile-inspection.md).
+- **Composite / multi-kernel scope**: When decisions span cross-op fusion, forward-backward saved-state bytes, `Reshard` collective overlap, or parallel subagent decomposition, model the composite block in [designing-with-tilefoundry](../designing-with-tilefoundry/SKILL.md) first and iteratively swap its opaque `@module` boundaries. Skip TileFoundry when tuning a single kernel with an already-fixed contract.
 
-When forward and backward are both required, treat their implementations,
-saved-state contract, and configurations as one candidate. Use the
-[joint forward/backward workflow](references/joint-fwd-bwd.md) to define the
-combined objective and paired correctness checks before optimizing either side.
+## 2. Write a compact draft and executable plan
 
-For legacy examples, separate migration from tuning: choose one small supported
-case and one configuration before launching an inherited autotuner. Preserve
-the original source, record each failure/fix, and synchronize after execution.
-Compilation or shape checks establish smoke status only. Establish numerical
-correctness of the complete requested operation against an independent
-reference before tuning; then preserve the correct baseline and warmed timings.
+1. **`docs/draft.md`**: Summarize baseline timings, compiled-baseline/profiler evidence, key bottlenecks, and 2–3 ranked candidate mechanisms.
+2. **`docs/plan.md`**: Specify the immediate next experiment — files to edit, concrete hypothesis, expected TIR/CUDA/SASS change, validation + benchmark commands, and promotion criterion.
 
-For a supplied PyTorch baseline, inspect its validated `torch.compile` graph,
-generated code, and warmed profile using [baseline inspection](../tilelang/torch-profiling-tilelang-programs/references/torch-compile-inspection.md).
-Record eager and compiled timings separately, outside compilation cost. Reuse
-existing artifacts when applicable. If compilation is unavailable or fails,
-record the missing evidence and use the validated eager path as described in
-that reference. Keep the mathematical oracle independent of the candidate.
+For large tile/stage configuration spaces, prune provably illegal shapes before spending GPU trials ([constraint-pruning.md](references/constraint-pruning.md)) and use device-matched probes ([cost-model.md](references/cost-model.md), [microbenchmark-calibration.md](../tilelang/profiling-tilelang-programs/references/microbenchmark-calibration.md)) only when amortized over broad search.
 
-When a fusion, ownership or storage-placement decision needs an independent
-semantic/static model, use the [TileFoundry design workflow](../designing-with-tilefoundry/SKILL.md).
-State the decision question and model only the relevant region. Compare logical
-work/traffic and capacity, and use a runtime twin when evaluator agreement
-answers a correctness question. Record target identity, SM capability,
-assumptions and limitations. Do not introduce TileFoundry solely to tune an
-isolated, already-defined `PrimFunc`.
+## 3. Implement and verify lowering (TileLang → CuTe C++ escalation)
 
-Specification rates suffice for a toy/ideal comparison when that is the task;
-calibration is not a prerequisite. Predicted times do not establish achieved
-residency, dependency latency or pipeline overlap. TileLang correctness and
-benchmark gates remain the verdict. An opt-in shared-memory sync plan does not
-mean the backend emitted synchronization; instruction evaluation does not
-establish whole-program CUDA support.
+Give every candidate a unique ID and parent (`c01`, `c02`, ...) and preserve its source/config:
 
-## 2. Write the draft, then an executable plan
-
-Before editing a candidate, write a compact `docs/draft.md`: the selected region,
-baseline findings, unknowns, and a few candidate directions ranked by expected
-benefit and risk. Research only what those decisions need.
-
-Turn it into `docs/plan.md` with the first experiment, files to change, expected
-lowering/runtime effect, commands to run, acceptance rule, and search budget.
-The agent can do this directly. Reuse equivalent existing planning files;
-retain one plan and one result history in the task workspace.
-
-The draft should link the baseline validation, timing, and compiled-baseline
-inspection artifacts, or name the concrete unavailable/failed stage. A plan
-that only describes the original source has not established those results.
-
-Choose the smallest experiment that can test the current explanation. A
-controlled parameter search can cover interacting variables, but give it a
-mechanism, bounded configurations, and a selection rule before launching it.
-
-For a large tiling search, read [constraint pruning](references/constraint-pruning.md)
-before spending the GPU budget. Separate proven template/resource exclusions
-from cost-based deferral, preserve unresolved candidates, and reserve exploration
-across structural choices. Use [matched calibration](../tilelang/profiling-tilelang-programs/references/microbenchmark-calibration.md)
-when empirical rates affect selection; KernelWiki/specification figures alone
-are not calibrated coefficients. Record the filter domain and assumptions.
-
-## 3. Implement and inspect one candidate
-
-Assign an ID and parent (the current best correct candidate); preserve source
-and configuration in a named file or revision so the result can be reproduced.
-Use [writing](../tilelang/writing-tilelang-kernels/SKILL.md) for the implementation
-and [optimization](../tilelang/optimizing-tilelang-programs/SKILL.md) for scheduling
-and autotuning details. Keep required resets, allocations, conversions, and
-launches in the operation's contract.
-
-Inspect the relevant boundary with [compiler tools](../tilelang/debugging-tilelang-programs/references/compiler-tools.md):
-specialized TIR, changed lowering passes, generated host/device code, or layout.
-Record whether the intended change materialized. A stage count or tile size
-in Python is not evidence that the compiler produced the expected schedule.
-Capture artifacts from the exact compiled specialization under investigation;
-record its workload/configuration and emitted launch geometry. A cache file
-from another shape cannot establish what the measured candidate executed.
-
-For a human-facing proposal, implementation explanation, or final review, use
-the [design-document workflow](../tilelang/writing-tilelang-design-docs/SKILL.md)
-to combine a clear overview with the relevant layout, lowering, lifetime, or
-runtime artifact. Keep this document separate from the operational plan and
-candidate record.
-
-When a mechanism needs explanation, use the supplementary
-[KernelWiki interface](references/kernelwiki.md). Retrieve selected pages and
-their concrete sources, check applicability to this target/version, and connect
-them to the actual emitted implementation. Keep the Wiki knowledge upstream.
-For instruction-specific claims, inspect target PTX/SASS or source-correlated
-profiling when needed; generated CUDA alone does not establish the final
-machine instruction sequence.
+- **Default to TileLang**: Draft and schedule with [writing-tilelang-kernels](../tilelang/writing-tilelang-kernels/SKILL.md) and [optimizing-tilelang-programs](../tilelang/optimizing-tilelang-programs/SKILL.md). Inspect specialized `tvm.tirx` IR and generated CUDA source (`get_tir`, `get_kernel_source`, `compile_flags=["--ptxas-options=--verbose"]`) via [compiler-tools.md](../tilelang/debugging-tilelang-programs/references/compiler-tools.md) to confirm that async copies (`cp.async` / TMA), swizzles, MMA atoms (`wgmma` / `tcgen05`), and register budgets actually materialized.
+- **Escalate to pinned CuTe / CUTLASS C++ when justified**: When lowering inspection or warp-timeline profiling proves TileLang's frontend cannot express a required mechanism (bespoke warp-specialized `mbarrier`/`tcgen05`/TMEM/CLC/PDL state machines, ragged MoE TMA descriptors, custom PTX/atomics), lower the boundary directly against `external/TileFoundry/third_party/cutlass/include` using [cute-cutlass-cpp.md](../cuda_skill/references/cute-cutlass-cpp.md) — optionally seeding from `kernel.get_kernel_source()` and `KernelWiki`.
 
 ## 4. Validate, then measure
 
-Run the fixed correctness command on every candidate considered for promotion,
-including relevant tails, repeated calls, and state/gradient cases. Use
-[debugging](../tilelang/debugging-tilelang-programs/SKILL.md) for failures and
-[forward/backward testing](../tilelang/testing-fwd-bwd-kernels/SKILL.md) when needed.
-Record compile, runtime, and numerical failures separately. Failed or untested
-candidates have no eligible performance result.
+1. **Correctness gate (mandatory before timing)**: Run the fixed numerical validation command across main shapes, ragged tails, non-contiguous strides, and repeated calls (plus `@runtime.module` `tilefoundry check` when a TileFoundry model exists). Triage failures with [debugging-tilelang-programs](../tilelang/debugging-tilelang-programs/SKILL.md), [testing-fwd-bwd-kernels](../tilelang/testing-fwd-bwd-kernels/SKILL.md), or `compute-sanitizer` ([debugging-tools.md](../cuda_skill/references/debugging-tools.md)).
+2. **Controlled benchmark**: Measure passing candidates under identical warmup, L2 flush policy, timing backend (`do_bench`), and stream/allocation scope ([profiling-tilelang-programs](../tilelang/profiling-tilelang-programs/SKILL.md)); in `pytest`-gated harnesses, invoke `do_bench` and programmatic HIR checks directly under `pytest -s`. Serialize runs on shared GPUs.
+3. **Diagnostic profiling**: When timing contradicts the hypothesis, inspect internal warp phases with [IKET](../tilelang/profiling-tilelang-programs/references/iket-profiling.md) (TileLang) or [`%globaltimer` Perfetto traces & `ncu`](../cuda_skill/references/profiling-and-globaltimer.md) (CuTe C++ / CUDA), then re-benchmark uninstrumented binaries for promotion.
 
-When a TileFoundry runtime twin exists for the candidate, also run
-`tilefoundry check` against the authored evaluator and keep its JSON report
-with the candidate evidence. It is a second, independent agreement gate; it
-never replaces the fixed correctness command.
+## 5. Record the decision and iterate
 
-For passing candidates, use the fixed [profiling workflow](../tilelang/profiling-tilelang-programs/SKILL.md).
-Warm all compared paths and keep shapes, timing backend, allocation/reset/cache
-policy, and units consistent. Record variation; serialize measurements on a
-shared GPU and report interference. Use traces/NCU for focused diagnostic
-questions, then use the ordinary benchmark to select a winner.
+Log every trial in `candidates.jsonl` (example schema in [experiment-record.md](references/experiment-record.md)) and `benchmark.csv`:
 
-If the observed lowering or timing contradicts the hypothesis, record that
-result and revise the explanation. Avoid repeating an unchanged failing
-command or expanding a search without new evidence.
+- **Identity & Hypothesis**: candidate ID, parent, source hash, config, expected lowering/runtime mechanism, and `KernelWiki` locator if used.
+- **Lowering & Correctness**: observed codegen/register/spill facts and validation status/log.
+- **Measurement & Decision**: per-case latencies, variation, comparison against both baseline and current best, and explicit `promote` / `reject` / `inconclusive` / `blocked` verdict with the next experiment question.
 
-## 5. Record a decision and choose the next experiment
-
-Keep one compact candidate record in `candidates.jsonl` (or the task's format)
-and measurements in `benchmark.csv` or existing structured results:
-
-| Record | Required content |
-| --- | --- |
-| Identity | Candidate ID, parent, source revision/hash/path, configuration, workload cases |
-| Hypothesis | Observed cost, intended change, expected lowering and runtime effect; Wiki/source locator if used |
-| Evidence | Actual lowering artifact/finding; correctness status, command, tolerances, and log |
-| Measurement | Command, scope/backend/units, per-case results, variation and artifacts; when modeled, calibration/regime and separately labeled `measured / ideal_reference` and `measured / predicted_median` |
-| Decision | Promote, reject, inconclusive, or blocked; reason and next experiment if any |
-
-When a model will explain a stage or rank a search, the
-[cost model](references/cost-model.md) separates work, bandwidth, residency,
-and per-access staging with constants measured on the attached device. Record
-prediction intervals, held-out errors and deferred-candidate audits. It never
-replaces the benchmark or turns empirical assumptions into proofs.
-
-Promote only when the candidate satisfies correctness and the recorded workload
-objective/regression limits. Compare with the current best and preserve the
-original baseline for the final comparison. A faster single case does not
-establish a win across the workload; improvement within variation is inconclusive.
-The [worked record](references/experiment-record.md) shows the expected level
-of detail without prescribing a new evaluator.
-
-Update the plan from the evidence and return to step 3. Stop at the objective,
-search budget, or an external blocker that prevents the next useful experiment.
-Retain the best validated candidate if nothing improves it. Explain exactly
-which claims remain unvalidated when execution or tools are unavailable.
+Promote only when all required correctness cases pass and the aggregate workload objective improves beyond measurement noise without violating regression or memory ceilings.
 
 ## 6. Reproduce and hand off
 
-Re-run the selected **exact source/configuration** with the final correctness
-and benchmark commands. A source hash ties the final file to its evidence.
-Check that baseline analysis, changed lowering, validation, measurement, and
-promotion each have an artifact/result or an explicit unresolved status.
-For joint work, this includes the forward/backward pair and saved-state costs.
-Report the selected candidate, baseline comparison, supported cases, rejected
-hypotheses, and remaining limitations; preserve the draft, plan, results, and
-relevant lowering/profile artifacts in the task workspace.
+Re-run the final promoted source/config from scratch with the exact validation and benchmark commands, verify file hashes ([stage-handoff.md](references/stage-handoff.md)), and report:
+- Promoted source/config and speedup over baseline (plus forward/backward breakdown and saved-state bytes for training ops).
+- Supported shape/dtype/stride domain, rejected hypotheses, and remaining hardware headroom (when presenting a reviewer-facing technical writeup or lifetime/pipeline diagrams, format them with [writing-tilelang-design-docs](../tilelang/writing-tilelang-design-docs/SKILL.md)).
+- Any reusable tool/API gap worth folding back into the suite ([improving-the-suite.md](references/improving-the-suite.md)).
 
-Close the learning loop with [suite maintenance](references/improving-the-suite.md):
-record any reusable instruction gap, its scope and reproducer, the owning
-reference, and an affected/nearby-case validation proposal. Apply it when suite
-maintenance is authorized; otherwise hand over the proposal with the task.
-
-Give another worker one bounded stage, the contract, allowed files, active
-environment/device, exact commands, current best/results, and expected outputs.
-Have it return files, commands actually run, evidence, and a decision. Check
-those artifacts before advancing. For lighter workers, use the
-[checkpoint handoff](references/worker-handoff.md) to separate baseline analysis,
-one candidate experiment, and the final audit. A successful timing run does not
-complete missing analysis stages. Use [external tool integration](references/external-tools.md)
-for optional report tools and KDA conventions; the task harness owns execution.
+For delegating bounded stages to lighter workers, use [worker-handoff.md](references/worker-handoff.md); for multi-kernel system decomposition across parallel subagents, use [codesign-and-subagent-tasks.md](../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md).

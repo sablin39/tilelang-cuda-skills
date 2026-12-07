@@ -5,86 +5,82 @@ description: Implement and validate forward and backward TileLang kernels integr
 
 # Testing Forward and Backward Kernels
 
-For performance work on both phases, use the
-[joint optimization loop](../../tilelang-optimization-loop/references/joint-fwd-bwd.md).
-Validate the forward/backward pair and saved-state contract together; select
-using the task's combined objective and record per-phase tradeoffs.
+Wrap forward and backward TileLang kernels cleanly in `torch.autograd.Function`
+and verify every differentiable gradient against a reference. For joint
+forward+backward candidate promotion and combined latency objectives, follow
+[joint-fwd-bwd.md](../../tilelang-optimization-loop/references/joint-fwd-bwd.md).
 
-## Define the contract
+## `torch.autograd.Function` and saved-state hygiene
 
-Identify differentiable inputs, output structure, supported shapes, strides,
-dtypes, and whether higher-order gradients are required. Match the reference's
-precision and mathematical operation, including scaling and masks.
+- **Saved tensors vs scalar metadata:** save tensors strictly through
+  `ctx.save_for_backward(...)` (never assign live tensors to `ctx.foo = tensor`,
+  which bypasses autograd version tracking and leaks memory). Store scalar sizes,
+  scale factors, and boolean flags directly on `ctx`.
+- **Gradient arity, guards, and dtypes:** `backward` must return one entry per
+  `forward` argument (`None` for non-tensor parameters and for any tensor input
+  where `not ctx.needs_input_grad[i]`). Cast `float32`-accumulated gradients back
+  to the corresponding forward input's `dtype` before returning.
+- **Upstream gradient layout:** upstream `dO` may be non-contiguous, transposed,
+  or stride-0 expanded (e.g. after `.sum()` or broadcasting) even when forward
+  inputs were contiguous. Call `dO = dO.contiguous()` unless the backward kernel
+  explicitly declares `T.StridedTensor`.
+- **First-order boundary:** raw TileLang kernel launches do not record a PyTorch
+  autograd graph inside `backward`. Decorate `backward` with
+  `@torch.autograd.function.once_differentiable` unless higher-order derivatives
+  are explicitly implemented with `Function` wrappers.
 
-Keep the wrapper proportional to the operator. Matmul can use two backward
-GEMMs; attention may need preprocess, accumulation, and postprocess kernels.
-Read [gradient-testing-patterns.md](references/gradient-testing-patterns.md) for
-a complete matmul example and reusable comparison helper. Read
-[fwd-bwd-examples.md](references/fwd-bwd-examples.md) only for attention-specific
-intermediates, ownership of gradient tiles, and atomic accumulation.
+## Atomic accumulation and TileLang atomic intrinsics
 
-## Integrate with autograd
+- **Fresh `float32` zeroing on every backward call:** when multiple CTAs scatter
+  partial gradients into a shared buffer, omit that buffer from `out_idx`
+  (`out_idx=None` or return only owned tiles) and allocate/zero a `torch.float32`
+  accumulation tensor **inside `backward()` before every launch**
+  (`torch.zeros(shape, dtype=torch.float32, device=device)`). Reusing an unzeroed
+  workspace across calls silently corrupts gradients on the second invocation.
+- **TileLang CUDA atomic additions:**
+  - `T.atomic_add(dst, value, memory_order=None, return_prev=False, use_tma=False)`:
+    supports both scalar element updates (`T.atomic_add(dW[col], val)`) and
+    tile-region accumulation (`T.atomic_add(dQ[row_start, 0], dQ_tile)`). On
+    SM90+, `use_tma=True` lowers eligible tile-region updates through TMA
+    `cp.reduce`.
+  - `T.atomic_addx2(dst, value, return_prev=False)`: vectorized 2-element atomic
+    add (`float16` pairs; `bfloat16` pairs on SM80+).
+  - `T.atomic_addx4(dst, value, return_prev=False)`: vectorized 4-element
+    `float4` atomic add (SM90+).
 
-- Save tensors needed by backward with `ctx.save_for_backward`; save scalar
-  configuration on `ctx`. Return one gradient per forward input, using `None`
-  for nondifferentiable inputs.
-- Respect the kernel's stride contract. Upstream gradients may be expanded or
-  non-contiguous even when forward inputs were contiguous. Materialize a
-  contiguous gradient if the compiled kernel requires it.
-- Allocate atomic accumulation buffers as zeros **for every invocation**.
-  Preallocated mutable outputs usually omit `out_idx`; returned outputs use it.
-- Use float32 accumulation when the error budget requires it, then convert
-  returned gradients to the intended dtype. Half-precision atomics exist on
-  supported targets; their precision and availability are separate questions.
-- A raw TileLang launch does not build a differentiable backward graph.
-  Implement higher-order derivatives explicitly if required; otherwise document
-  the limitation and consider `once_differentiable` on backward.
+See [gradient-testing-patterns.md](references/gradient-testing-patterns.md) for a
+complete dtype-preserving matmul wrapper and reusable `compare_backward` helper,
+and [fwd-bwd-examples.md](references/fwd-bwd-examples.md) for a runnable
+multi-output forward (`out_idx=[-2, -1]`) + preallocated `float32` atomic
+backward example alongside online-softmax `lse` / `Delta` contracts.
 
-## Validate independently
+## Gradient verification and mismatch localization
 
-1. Run custom and reference paths on detached input clones with matching
-   `requires_grad` flags. Compare forward outputs before gradients.
-2. Use the same random upstream gradient for both paths. `torch.autograd.grad`
-   avoids accumulating into `.grad`; otherwise clear `.grad` between runs.
-   Independent forward graphs do not require `retain_graph=True`.
-3. Compare each differentiable input's gradient, including missing gradients.
-   Report maximum absolute error and tolerances derived from dtype, reduction
-   length, and the operator's accuracy requirements.
-4. Cover rectangular and tail shapes, supported dtypes, masks/causal modes, and
-   supported strides. Include repeated calls to catch stale accumulation state.
-   Avoid exercising unsupported layouts as though the kernel accepts them.
+1. **Detached clones & random upstream gradients:** clone inputs with matching
+   `requires_grad`, compare forward outputs first, and drive both paths with the
+   exact same random upstream `torch.randn_like(out)` (never `out.sum()` alone,
+   which masks permutation and row-scaling bugs).
+2. **Shape, layout, and state coverage:** test nonsquare dimensions (catches
+   transposed axes), non-divisible tail sizes, supported dtypes (`fp16`, `bf16`),
+   partial `requires_grad` combinations (`(True, False)`), non-contiguous
+   upstream `dO`, and back-to-back invocations (catches stale atomic buffers).
+3. **Reference checks vs `gradcheck`:** validate `fp16`/`bf16` Tensor Core
+   kernels against a `float32` PyTorch reference; reserve
+   `torch.autograd.gradcheck` for small `float64`-capable kernels.
+4. **Phase isolation:** for `C = A @ B`, verify `dA = dC @ B^T` and
+   `dB = A^T @ dC` separately. For online-softmax / attention operators, check
+   `out`, saved `lse` (natural `log` vs base-2 `log2` scale), and
+   `Delta = rowsum(O * dO)` in order before debugging `dQ`/`dK`/`dV`.
 
-For fp16/bf16 tensor-core kernels, reference-based gradient comparisons are the
-main check. `gradcheck` is useful for small kernels with a numerically suitable
-precision path, normally float64. Quantization and overly loose tolerances can
-invalidate a finite-difference check; they do not make the tool universally
-ineffective. Use `gradgradcheck` only when higher-order gradients are supported.
+Route compile or memory errors to
+[debugging-tilelang-programs](../debugging-tilelang-programs/SKILL.md) and
+end-to-end backward timing (including buffer zeroing and output casts) to
+[profiling-tilelang-programs](../profiling-tilelang-programs/SKILL.md).
 
-## Localize a mismatch
+## Completion
 
-For `C = A @ B`, check `dA = dC @ B.T` and `dB = A.T @ dC` independently.
-The shared tile shapes must account for each GEMM transpose flag.
+Report wrapper and kernel file paths, supported forward/backward shape, dtype,
+and stride contract, exact test command, checked shapes/layouts/repeated-call
+cases, max errors per output and gradient, and higher-order derivative status.
 
-For attention, validate forward output, the exact log-sum-exp convention, and
-`Delta = rowsum(O * dO)` before dQ/dK/dV. A cosine similarity near one with the
-wrong magnitude suggests a scale error; it does not prove correctness.
-Floating-point atomics can introduce nondeterminism without a data race.
-
-Use [debugging](../debugging-tilelang-programs/SKILL.md) for launch, shape, or
-memory failures. Once gradients pass, use
-[profiling](../profiling-tilelang-programs/SKILL.md) on the complete backward
-path, including zeroing and conversion costs when they occur in production.
-
-## Completion evidence
-
-Return the wrapper/kernel paths, supported forward/backward contract, exact
-comparison command, checked cases, and per-output/gradient results. Include
-repeated-call and upstream-stride checks when those behaviors are supported.
-State higher-order derivative support explicitly. A matching forward result
-does not establish backward correctness.
-
-When this skill supplies an optimization-loop stage, return its bounded finding
-using the shared [stage report](../../tilelang-optimization-loop/references/stage-handoff.md):
-question, matching source/context, checks and artifacts, and the decision that
-consumes the result. Preserve the task's existing ledger; a standalone question
-does not require a report.
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), return a bounded stage report following [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

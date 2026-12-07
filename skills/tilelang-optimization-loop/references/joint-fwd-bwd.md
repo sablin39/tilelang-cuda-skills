@@ -1,83 +1,27 @@
-# Optimize forward and backward as one candidate
+# Optimize Forward and Backward as One Candidate
 
-Use this mode when a training operation or explicit forward/backward pair is
-required. Read the [testing skill](../../tilelang/testing-fwd-bwd-kernels/SKILL.md)
-for gradient comparison mechanics. The loop's candidate identity includes both
-implementations, their configurations, and the saved-state schema.
+Use this mode whenever a differentiable operator or custom forward/backward pair is required. Load [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) for `torch.autograd.Function` mechanics and numerical gradient checks. Here, **one candidate** comprises the forward kernel, all backward kernels, their tile configurations, and the exact saved-state tuple `(outputs, aux)`.
 
-## Fix the paired contract and objective
+## 1. Lock the paired contract and combined objective
 
-Record forward inputs/outputs, every required input/parameter gradient,
-upstream-gradient dtype/stride support, saved tensors, aliases/lifetimes, and
-any recomputation. State whether higher-order derivatives or accumulation into
-existing buffers are required. Preserve the caller's API or autograd adapter.
+- **Interface & state**: Record all forward inputs/outputs, every differentiable input/weight gradient, supported upstream-gradient layouts/strides, saved tensors (`ctx.save_for_backward`), and recomputation rules.
+- **System-level saved-state co-design**: When the operator sits inside a memory-constrained layer stack or distributed step, audit its saved tensors with `tilefoundry autodiff --saved` ([codesign-and-subagent-tasks.md](../../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md)) before tuning kernels — replacing bulky raw intermediates (`T x T` scores, gathered context tensors, `fp32` router temporaries) with compact auxiliary outputs (`lse`, chunk boundary states, `i64` indices, `bf16`/quantized projections) often cuts both HBM traffic and peak activation memory.
+- **Benchmark scope**: Select winners on the **combined forward + backward latency** (including saved-state allocation, contiguous conversions, and per-call zeroing of `float32` atomic gradient buffers), while logging isolated forward and backward timings as diagnostics. Never promote a forward-only speedup that regresses the combined step or blows the saved-memory ceiling.
 
-Measure the operation the caller needs: typically forward plus backward,
-including saved-state allocation, required conversions/resets, and all gradient
-kernels. Use the task's weighted workload objective and any per-phase regression
-or memory limits. Record forward and backward timings as diagnostics alongside
-an actual combined measurement. Their sum alone can miss allocation, replay,
-or state-lifetime effects in the combined path.
+## 2. Joint optimization levers across both phases
 
-Do not promote a forward-only gain when the required combined objective fails.
-A slower forward may be useful if it produces saved state that improves the
-complete training step within the task's constraints.
+- **Saved-state vs recomputation**: Saving a compact scalar/vector summary (`lse`, row norms, chunk states) avoids materializing $O(T^2)$ matrices while keeping backward compute cheap; saving large elementwise intermediates adds HBM writes in forward and HBM reads in backward that often lose to in-register recomputation.
+- **Layout & transpose harmony**: Check whether a layout or pack order chosen for forward forces uncoalesced accesses or extra transpose launches in `dA`/`dB`/`dQ`/`dK`; tune tile shapes independently per backward kernel (`dQ` vs `dK,dV`).
+- **Atomic accumulation elimination or staging**: Where backward reductions contend on global `T.atomic_add`, compare split-K / CTA-owned partition schedules (accumulating in `float32` registers/SMEM/TMEM and writing once) against vectorized `T.atomic_addx2` / `T.atomic_addx4` or SM90+ TMA atomic reductions (`use_tma=True`).
 
-## Establish alignment before tuning
+Inspect lowering and register/spill reports for **both** forward and backward kernels, and query [KernelWiki](kernelwiki.md) when adapting Hopper/Blackwell backward pipelines (such as FlashAttention backward warpgroup/TMEM schedules).
 
-Locate or assemble the caller that connects the complete forward/backward pair,
-including saved intermediates. Component tests help diagnose this path; they
-do not establish whole-operation correctness or performance.
+## 3. Record and promote the pair
 
-Use independent reference inputs/graphs and the **same supplied upstream
-gradient** for reference and candidate. Compare forward outputs and each
-requested gradient. Include nonuniform upstream gradients; a summed loss alone
-can hide transposes and scaling errors. Exercise supported noncontiguous or
-expanded upstream gradients and count required conversion costs.
-
-Check state as well as numbers: interleave two forward calls with different
-inputs, then run backward using each matching context. Repeat backward when
-the contract permits it, verify earlier outputs/gradients remain valid, and
-reset accumulating buffers at the required boundary. Compile success or a
-correct forward does not establish a correct backward.
-
-For nonlinear functions, follow the reference's rounding, masks, scaling,
-accumulation dtype, and derivative convention. A changed forward intermediate
-can change the appropriate saved state and backward computation. Keep all
-changes to that interface in the same candidate.
-
-## Plan an experiment across both phases
-
-Use baseline graph/code/profile findings to choose a joint hypothesis. Examples
-of questions to investigate, rather than mandatory optimizations:
-
-- Would saving an intermediate remove backward work, and what storage/traffic
-  does that add to forward and the complete step?
-- Would recomputation lower saved-state cost enough to offset extra arithmetic?
-- Can forward layout or tiling make the transposed/gradient operations cheaper
-  without adding an expensive conversion?
-- Does fusing a derivative, reduction, or epilogue reduce total launches/traffic,
-  and does it preserve output ownership and synchronization?
-
-Inspect the relevant forward **and** backward lowering. Use the
-[KernelWiki interface](kernelwiki.md) for unfamiliar emitted mechanisms and
-target-specific explanations, then test that explanation on the local pair.
-Configuration search may use different tile sizes for different gradients;
-select the complete pair using the recorded workload objective.
-
-## Record and promote the pair
-
-For each candidate, retain:
-
-| Evidence | Content |
+| Field | Required evidence |
 | --- | --- |
-| Identity | Forward/backward source hashes/configurations and parent candidate |
-| State | Saved tensor shapes/dtypes/bytes, lifetimes, and recomputation policy |
-| Correctness | Forward and every required gradient, matched upstream gradients, state/stride cases |
-| Mechanism | Expected and observed changes in both phases; lowering/profile/source locators |
-| Performance | Forward, backward, and combined per-case timing under stated scopes; combined objective and variation |
-| Decision | Promotion/rejection against the complete objective, phase/memory constraints, and remaining uncertainty |
-
-Validate and remeasure the final exact pair. Report phase tradeoffs explicitly;
-separate numerical success from missing profiling or compiler evidence. Keep
-the best validated pair if the search finds no eligible improvement.
+| **Identity** | Forward + backward source hashes, per-kernel configs, and parent candidate ID |
+| **Saved state** | Exact tensor shapes, dtypes, bytes per token/layer, and recomputation choices |
+| **Correctness** | Passing forward + all input/weight gradients across nonuniform cotangents, non-contiguous upstream grads, interleaved contexts, and repeated calls ([testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md)) |
+| **Performance** | Combined fwd+bwd latency (selection metric) + separate fwd and bwd breakdown + variation |
+| **Decision** | Promote/reject against combined objective and memory budget |

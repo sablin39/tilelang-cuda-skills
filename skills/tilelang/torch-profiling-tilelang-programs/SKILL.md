@@ -5,130 +5,127 @@ description: Inspect a PyTorch baseline with torch.compile graphs/code and torch
 
 # Profiling TileLang Workflows with PyTorch
 
-Use `torch.profiler` to attribute CPU/device work and inspect scheduling,
-copies, allocations, and synchronization. It does not directly establish an
-instruction-level bottleneck. Verify CUDA profiling support in the installed
-build; a CPU-only trace is insufficient for GPU timing.
+Use `torch.profiler` to attribute CPU/GPU operator time, launch gaps, hidden copies, and CUDA allocator growth. Before writing a custom TileLang kernel, inspect the existing PyTorch eager and `torch.compile` baseline via [torch-compile-inspection.md](references/torch-compile-inspection.md) to identify what Inductor already fuses and which region, layout contract, or memory materialization motivates a custom kernel. Report final steady-state latency comparisons using uninstrumented [`do_bench`](../profiling-tilelang-programs/SKILL.md).
 
-## Understand the baseline before drafting
+## Single-Operation Warmed Capture
 
-When a PyTorch implementation is available, start with
-[torch-compile-inspection.md](references/torch-compile-inspection.md). Validate
-its eager/compiled paths, inspect graphs and generated code, and profile the
-warmed operation. Identify a concrete region, layout contract, and cost before
-choosing the custom kernel's scope. Keep eager and compiled timing results
-separate and retain the existing PyTorch implementation as the reference.
-
-## Profile a warmed workflow
-
-Adapt [scripts/profile_template.py](scripts/profile_template.py). It validates
-the example, warms both paths, labels them, and exports a trace. For your own
-operation:
+Adapt [scripts/profile_template.py](scripts/profile_template.py) to validate correctness, warm both paths outside the profiler window, label regions with `record_function`, and export a Chrome/Perfetto trace:
 
 ```python
+from pathlib import Path
+import tempfile
 import torch
-from torch.profiler import profile, ProfilerActivity, record_function
+from torch.profiler import ProfilerActivity, profile, record_function
 
 for _ in range(10):
     custom_call()
     reference_call()
 torch.cuda.synchronize()
 
-with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+with profile(
+    activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+    record_shapes=False,   # enable only when grouping ops by input shape
+    with_stack=False,      # enable only for Python call-stack attribution or memory timelines
+) as prof:
     for _ in range(20):
-        with record_function("custom"):
+        with record_function("tilelang_op"):
             custom_call()
-        with record_function("reference"):
+        with record_function("torch_ref"):
             reference_call()
     torch.cuda.synchronize()
 
 print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=20))
-prof.export_chrome_trace("trace.json")
+print(prof.key_averages().table(sort_by="self_cpu_time_total", row_limit=20))
+trace_path = Path(tempfile.gettempdir()) / "tilelang_profile_trace.json"
+prof.export_chrome_trace(str(trace_path))  # write outside git worktrees; open at https://ui.perfetto.dev
 ```
 
-Open the trace in Perfetto (`https://ui.perfetto.dev`). Read
-[trace-reading-guide.md](references/trace-reading-guide.md) for event
-attribution, overlapping work, and comparison pitfalls. A range and its nested
-kernel can describe the same work; do not add both into an operation total.
+## Multi-Step Training Capture (`schedule`)
 
-Keep `record_shapes` and `with_stack` off unless needed for grouping or memory
-analysis. Final performance comparisons belong in
-[controlled benchmarks](../profiling-tilelang-programs/SKILL.md), because
-profiling changes execution costs.
-
-## Training or multi-step workflows
+For training loops or multi-layer models, skip cold steps and capture a bounded active window without inserting artificial per-op `torch.cuda.synchronize()` calls:
 
 ```python
-from torch.profiler import schedule
+from pathlib import Path
+import tempfile
+from torch.profiler import ProfilerActivity, profile, record_function, schedule
 
+trace_dir = Path(tempfile.mkdtemp(prefix="torch_prof_"))
 with profile(
     activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
     schedule=schedule(wait=1, warmup=1, active=3, repeat=1),
-    on_trace_ready=lambda p: p.export_chrome_trace("training_trace.json"),
+    on_trace_ready=lambda p: p.export_chrome_trace(str(trace_dir / f"train_step_{p.step_num}.json")),
 ) as prof:
-    for step in range(5):
-        train_step()
+    for _ in range(5):
+        with record_function("forward"):
+            loss = model(x)
+        with record_function("backward"):
+            loss.backward()
+        with record_function("optimizer"):
+            opt.step()
+            opt.zero_grad(set_to_none=True)
         prof.step()
 ```
 
-Place `record_function` ranges around forward, backward, and optimizer work
-when comparing their contribution. Keep synchronization representative of the
-real workflow; do not insert a device-wide sync after every operation merely
-to simplify attribution.
+## Reading `key_averages()` and Perfetto Timelines
 
-## Allocation inspection
+| Column / attribute | Meaning |
+| --- | --- |
+| `Self CPU` (`self_cpu_time_total`) | Host dispatch/framework time excluding nested child operators (`us`) |
+| `CPU total` (`cpu_time_total`) | Total host wall span of the range including children—**not** GPU execution duration |
+| `Self CUDA` / `Self device` (`self_device_time_total`) | GPU execution time directly on that event excluding nested device events (`us`) |
+| `CUDA total` / `Device total` (`device_time_total`) | Attributed GPU duration including child launches (`us`) |
+| ` Number of Calls` (`count`) | Event invocations aggregated into the row |
 
-For a profiler memory timeline, all three options are required:
+### Critical Non-Additive Timing Rules
+
+1. **Never sum parent annotations and child kernels**: a `record_function` range (and any matching `DeviceType.CUDA` annotation row) wraps the underlying GPU kernel(s) and describes the **same** device work. Count either the enclosing range or its leaf device kernels—never both.
+2. **Never sum overlapped multi-stream kernels as wall latency**: when compute and NCCL/copy streams overlap, workflow latency is the critical-path elapsed span in Perfetto, not the sum of individual `self_device_time_total` rows. Note that Perfetto stream IDs are trace-local labels; do not assume a fixed integer is the default CUDA stream.
+3. **Verify CUDA event presence**: if `self_device_time_total` is zero across GPU ops, CUPTI/CUDA profiling failed to attach—never divide `cpu_time_total` into FLOPs as GPU throughput.
+4. **Keep raw traces out of git and bucket unattributed launches**: always export `.json` traces and `.pickle` allocator snapshots to `$TMPDIR` (`tempfile.gettempdir()` / `tempfile.mkdtemp()`), never inside a tracked repository worktree. When writing custom JSON trace parsers, expect Triton JIT kernels, CUDA driver launches (`cuLaunchKernel`), and stream-wait primitives to lack `cudaLaunchKernel` CPU correlation IDs—report an explicit `unattributed` device-time bucket rather than asserting zero unattributed kernels.
+
+## Trace Symptom -> Next Action
+
+| Trace symptom | Next check | Candidate action / experiment |
+| --- | --- | --- |
+| First call takes seconds; later calls are fast | Check JIT compile, `torch.compile`, cuBLAS init, or caching allocator growth | Separate cold-start cost; warm >= 10 steps before steady-state profiling |
+| GPU stream has idle gaps while CPU thread is busy | Sort by `self_cpu_time_total`; inspect Python overhead or host `.item()` / `nonzero` syncs | Hoist metadata setup out of the loop, remove host syncs, or capture a CUDA graph |
+| Chain of many short (< 10 us) dependent GPU launches | Inspect operator boundaries and `torch.compile` `ir_post_fusion.txt` | Fuse elementwise/reduction prologue or epilogue into the TileLang kernel |
+| Unexpected `aten::copy_`, `aten::to`, or `contiguous` | Check tensor dtypes/strides and TileLang `kernel.get_host_source()` | Align layout/stride contracts across op boundaries or fuse cast into writeback |
+| One TileLang device kernel dominates GPU time | Inspect `get_tir(...)`, `get_kernel_source()`, PTXAS spills, and `ncu` counters | Tune tiling, `num_stages`, swizzling, or WGMMA/TMA schedule via [profiling-and-globaltimer.md](../../cuda_skill/references/profiling-and-globaltimer.md) |
+| Backward region dominated by prep or helper kernels | Check `grad.zero_()`, dtype casts, `contiguous()`, and saved-activation reloads | Fuse grad zeroing/casting or redesign saved intermediates ([testing-fwd-bwd-kernels](../testing-fwd-bwd-kernels/SKILL.md)) |
+| Step-over-step CUDA memory climb or workspace spike | Capture CUDA allocator snapshot (`_record_memory_history`) | Free retained references, reuse workspace buffers, or avoid materializing `[B, H, S, S]` intermediates |
+
+When one TileLang CUDA kernel dominates and needs intra-kernel warp phase breakdown, see [iket-profiling.md](../profiling-tilelang-programs/references/iket-profiling.md).
+
+## CUDA Allocator History and Memory Timelines
+
+Prefer PyTorch's low-overhead CUDA caching-allocator flight recorder to inspect tensor allocation lifetimes and peak spikes at `https://pytorch.org/memory_viz` (note: tracks PyTorch's caching allocator only, excluding raw driver/`cudaMalloc` allocations):
 
 ```python
-with profile(
-    activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
-    profile_memory=True, record_shapes=True, with_stack=True,
-) as prof:
-    forward_pass()
-    torch.cuda.synchronize()
-prof.export_memory_timeline("memory.json", device="cuda:0")
-```
+from pathlib import Path
+import tempfile
 
-JSON export needs no plotting library; HTML export additionally uses Matplotlib.
-Timeline export is deprecated in the inspected PyTorch build. For allocator
-history, use the API actually present in the selected environment:
-
-```python
 torch.cuda.memory._record_memory_history(max_entries=100_000)
 try:
-    forward_pass()
+    train_or_forward_step()
     torch.cuda.synchronize()
-    torch.cuda.memory._dump_snapshot("snapshot.pickle")
+    torch.cuda.memory._dump_snapshot(str(Path(tempfile.gettempdir()) / "memory_snapshot.pickle"))
 finally:
     torch.cuda.memory._record_memory_history(enabled=None)
 ```
 
-These are private APIs; inspect their signatures when changing PyTorch versions.
-View snapshots at `https://pytorch.org/memory_viz`. They describe the PyTorch
-allocator, so external allocations may be absent. Limiting allocator capacity
-does not freeze allocation behavior or replace warmup.
+When correlating allocations directly with `torch.profiler` operator ranges (`export_memory_timeline`), all three flags (`profile_memory=True, record_shapes=True, with_stack=True`) must be enabled together:
 
-## Move from observation to a change
+```python
+with profile(
+    activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+    profile_memory=True,
+    record_shapes=True,
+    with_stack=True,
+) as prof:
+    forward_pass()
+    torch.cuda.synchronize()
+prof.export_memory_timeline(str(Path(tempfile.gettempdir()) / "memory_timeline.json"), device="cuda:0")
+```
 
-Use [bottleneck-classification.md](references/bottleneck-classification.md) to
-turn trace observations into hypotheses and a controlled experiment. Follow
-unexpected launches or copies back to host/device source and lowering traces.
-Use nsys for a broader system timeline or ncu for a selected kernel's diagnostic
-sections. Optional in-kernel instrumentation is described in TileLang's
-[IKET workflow](../profiling-tilelang-programs/references/iket-profiling.md); it
-requires an external runtime and should only be used when ordinary traces cannot
-answer the question.
-
-## Completion evidence
-
-Return the trace/snapshot path, capture command and scope, selected ranges and
-device events, and the observation that motivates the next experiment. If GPU
-events are absent, report the missing attribution. Remeasure a proposed change
-with the same controlled benchmark before claiming a performance improvement.
-
-When this skill supplies an optimization-loop stage, return its bounded finding
-using the shared [stage report](../../tilelang-optimization-loop/references/stage-handoff.md):
-question, matching source/context, checks and artifacts, and the decision that
-consumes the result. Preserve the task's existing ledger; a standalone question
-does not require a report.
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

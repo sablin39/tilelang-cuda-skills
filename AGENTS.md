@@ -88,67 +88,63 @@ copy.
 
 ## Updating the TileFoundry pin (the ritual)
 
-Current pin: `3a6a4c0` (audited 2026-11-02). Run every step; skip nothing.
+Current TileFoundry pin: `611492138ccd` (audited 2026-12-07; nested
+`third_party/cutlass` at `e406c186`, `v4.5.0`).
+Current TileLang baseline: `v0.1.16` stable (`640fdcae`, bundled TVM
+`0.25.dev0` with `tvm.tirx` / `tvm.s_tir`). Run every step; skip nothing.
 
 1. **Survey the delta.** `git -C external/TileFoundry fetch origin`, then
    `git log --oneline <old>..<new>` and `git diff <old>..<new> -- pyproject.toml
-   .gitmodules` for dependency/submodule changes. Check what happened to the
-   tracked upstream issues/PRs. At this pin #260 closes MLA/layout gaps;
-   #265/#268 split core/vendor packages; #269 changes CLI/finalize loading;
-   #271/#273/#277 fix launch sizing, full windows and ring bindings;
-   #279 changes AMX/facts contracts; #280/#282 centralize emission decisions;
-   #283 adds opt-in sync planning, without CUDA synchronization emission.
-   #249 (WGMMA emission), #278 (all-Broadcast normalization), and our #284
-   (FSDP/HSDP HIR modeling) remain open. Do not teach #284 as pinned main.
+   .gitmodules targets/` for dependency/submodule/entry-point changes.
+   At `611492138ccd` (45 commits past `3a6a4c0`):
+   - Reverse-mode autodiff (`tilefoundry autodiff` CLI, `dsl.differentiate`,
+     `passes.transforms.differentiate.saved_values`, `--recompute` selectors in
+     `#355`/`#362`), per-field `TupleGetItem` saving (`#381`), loop-stacked
+     `ShardTensor` `eval_slice` (`#382`), and `@autodiff.register(Module)` (`#383`)
+     are landed.
+   - Runtime twin decorators are `@runtime.module` and `@runtime.func` (replacing
+     `runtime_module` / `runtime_func`), with automatic `ShardTensor` `to_local` /
+     `from_local` projection.
+   - Normative `terms.md` (`#349`), class-level `mesh = Mesh(...)` with unmarked
+     `Broadcast` defaults (`#360`), sliced sub-meshes (`#293`, `#356`), and full
+     FSDP/HSDP/CP/EP/PP distributed modeling (`#284`, `#366`, `#373`, `#374`) are
+     landed.
+   - `tilefoundry-apple` registers `amx`, `ane`, and `metal` (`#354`, `#361`), and
+     `tilefoundry target list` prints `cpu.Target`, `cuda.Target`, `amx.Target`,
+     `ane.Target`, and `metal.Target` (verified by `scripts/install_tilefoundry.py`).
+   - **Suite architectural boundary:** `skills/designing-with-tilefoundry`
+     intentionally drops TileFoundry's internal `schedule` / `finalize` TIR
+     lowering; agents act as the executable lowering glue using TileLang `0.1.16`
+     or pinned CuTe / CUTLASS C++ (`external/TileFoundry/third_party/cutlass/include`).
 
 2. **Checkout the new SHA** (detached) in `external/TileFoundry`, then
    `git -C external/TileFoundry submodule update --init --recursive
-   third_party/cutlass` so the CUDA backend has its headers.
-3. **Probe harness:** `./evals/tilefoundry-capability-map/run_probes.sh` →
-   expect `12/12 PASS` (exits non-zero on any DIFF). If a DIFF is an upstream
-   *improvement* (e.g. better error text), read the new output, update the
-   fingerprint in `evals/tilefoundry-capability-map/probes/expected/`, rerun.
-   Never edit fingerprints to silence a regression. On API changes first
-   migrate local fixtures with backups. The current compiler probe loads a
-   freshly finalized Module; the obsolete bare-PrimFunction error is no longer
-   useful. It now reaches an unsupported TupleGetItem index expression.
-   Numerical cost fingerprints remain unchanged.
-4. **Pin ritual** (proves the user-facing workflow still works):
-   - Extract the tutorial programs with the awk block from
-     `external/TileFoundry/docs/tutorial/optimize.md`, then
-     `tilefoundry analyze rms_norm_quant.py:Fused out.txt --compute-cost
-     --memory --roofline` → expect `ideal-ns=3755` (the tutorial now runs 132
-     CTAs; the old 13 was the pre-#258 costing).
-   - One runtime-twin check, e.g. from
-     `evals/tilefoundry-coldstart-20261019/cases/scan_occupancy`:
-     `tilefoundry check hir/twin_tilelang.py:FastTileLang --dim C=40
-     --inputs files:refdata/in0.pt,refdata/in1.pt --expected refdata/expected0.pt
-     --expected refdata/expected1.pt --out 'output[0]' --fn allclose --atol 0.01
-     --rtol 0.0078 --out 'output[1]' --fn allclose --atol 0.01 --rtol 0.0078`
-     → PASS both outputs.
-   - One upstream test:
-     `PATH=$PWD/.venv/bin:$PATH .venv/bin/python -m pytest
-     external/TileFoundry/tests/nvidia/cuda/ops/tir/test_copy.py -x -q`
-     (cmake/ninja live in `.venv/bin`; without them on PATH the test fails with
-     `link_modules: 'cmake' not on PATH`).
-5. **Trust-table spot checks** (re-derive after any costing change; at
-   `3a6a4c0` both are unchanged): scan fused (`scan_variants.py:ScanFused`,
-   `--dim C=40`, `--performance`) → `ideal-ns=125063`; GEMM scheduled
-   (`gemm_compute/hir/scheduled.py:GEMM_4096X4096X4096_OPTIMAL`) →
-   `ideal-ns=143256 bound-by=compute`.
-6. **Sweep the skills for staleness.** `grep -rn <old-sha> skills/`; also hunt
-   behavioral claims the release changed (error texts, emitter status, CLI
-   flags). Skills state current behavior only: rewrite the claim and drop any
-   commit hash, PR number, or bump paragraph. The pin and its verification
-   dates live in this file and the local eval records; the delta belongs in
-   the commit message.
-7. **Refresh the eval docs** (untracked local records):
-   `evals/tilefoundry-capability-map/{ISSUES,REPRO,CAPABILITIES}.md` headers —
-   what got fixed, what still reproduces, at which SHA, on what date.
-8. **Commit** the gitlink + skill docs. The commit message is the changelog:
-   upstream delta (commits, merged PRs), what changed in behavior, what still
-   reproduces (issue numbers), and the verification evidence (probe count,
-   ritual results, trust-table numbers).
+   third_party/cutlass` so pinned CuTe / CUTLASS C++ headers are present.
+3. **Installer & unit tests:** Run `python3 -m unittest discover -s tests -v`
+   and `./scripts/install-skills.sh --scope project` (or `--python <venv>/bin/python`)
+   followed by `--check-only` to verify editable installs, entry points (`cuda`,
+   `amx`, `ane`, `metal`), receipt binding, and `tilefoundry target list`.
+4. **Pin ritual** (proves the user-facing co-design + twin workflow works):
+   - Verify CLI surface: `tilefoundry spec`, `tilefoundry analyze --help`,
+     `tilefoundry autodiff --help`, `tilefoundry check --help`.
+   - Static cost & roofline probe on an authored Module:
+     `tilefoundry analyze <model.py:Root> out.txt --compute-cost --memory --roofline --performance`.
+   - Autodiff & saved-state probe on a composite Module wrapping a
+     `@autodiff.register(ChildModule)` opaque boundary and explicit `Reshard`:
+     verify `tilefoundry autodiff --wrt ... --saved` / `saved_values`
+     prunes unread tuple fields and `evaluator.evaluate` agrees with
+     `torch.autograd.grad`.
+   - Runtime-twin check (`@runtime.module` + `@runtime.func`) via
+     `tilefoundry check` with per-output `--out 'output[i]' --fn ...` predicates.
+5. **Sweep the skills for staleness.** `grep -rn <old-sha> skills/`; also hunt
+   behavioral claims the release changed (decorator names, CLI flags, target list
+   strings). Skills state current behavior only: rewrite the claim and drop any
+   commit hash, PR number, date stamp, or bump paragraph. The pin and its
+   verification dates live in this file and local eval records; the delta belongs
+   in the commit message.
+6. **Refresh local eval docs** (when present in untracked `evals/`), then
+   **commit** the gitlink + skill/installer updates with a descriptive changelog
+   commit message.
 
 ## Suite validation and stage evidence
 
@@ -273,13 +269,15 @@ survive a take-over:
 - **Commands are the contract.** Captured output in docs/READMEs/examples
   drifts between releases; rerun at the pinned checkout and read what it
   actually prints.
-- **TileFoundry `compile()` is not a measured floor.** Current tutorial
-  finalization succeeds, but compilation reaches an unsupported TupleGetItem
-  index expression. Other emitter gaps remain; `sync` plans ordering without
-  emitting CUDA waits/barriers. Copy/launch GPU tests do not prove an entire
-  program correct. Keep HIR, finalization, runtime correctness and timing as
-  distinct evidence gates.
-- **The TileLang runtime-twin pattern** (equal/allclose predicates per output;
-  `--fn ulp --max 1` for bf16 reduction-order disagreement) is the correctness
-  gate for optimization candidates — keep `tilefoundry check` green after each
-  edit.
+- **Agent-as-glue lowering replaces TileFoundry `schedule` / `finalize`.**
+  TileFoundry owns authored HIR semantics, opaque `@module` +
+  `@autodiff.register(Module)` saved-state accounting, explicit `Reshard`
+  collective modeling, static cost analysis, and `@runtime.module` checking.
+  Executable GPU kernels are authored in TileLang (`v0.1.16`) or pinned CuTe /
+  CUTLASS C++ (`external/TileFoundry/third_party/cutlass/include`) and verified
+  on hardware.
+- **The `@runtime.module` / `@runtime.func` twin pattern** (`equal`/`allclose`
+  predicates per output; `--fn ulp --max 1` for single-landing bf16
+  reduction-order disagreement; `differentiate` + `evaluator.evaluate` vs
+  `torch.autograd.grad` for paired training modules) is the semantic correctness
+  gate for kernel swaps — keep `tilefoundry check` green after each edit.

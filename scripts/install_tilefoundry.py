@@ -15,9 +15,9 @@ from urllib.parse import unquote, urlsplit
 
 
 PACKAGES = (
-    ("tilefoundry", "", "tilefoundry", "src/tilefoundry", "console_scripts", "tilefoundry"),
-    ("tilefoundry-nvidia", "targets/nvidia", "tilefoundry_nvidia", "tilefoundry_nvidia", "tilefoundry.targets", "cuda"),
-    ("tilefoundry-apple", "targets/apple", "tilefoundry_apple", "tilefoundry_apple", "tilefoundry.targets", "amx"),
+    ("tilefoundry", "", "tilefoundry", "src/tilefoundry", "console_scripts", ("tilefoundry",)),
+    ("tilefoundry-nvidia", "targets/nvidia", "tilefoundry_nvidia", "tilefoundry_nvidia", "tilefoundry.targets", ("cuda",)),
+    ("tilefoundry-apple", "targets/apple", "tilefoundry_apple", "tilefoundry_apple", "tilefoundry.targets", ("amx", "ane", "metal")),
 )
 RECEIPT = ".tilefoundry-install.json"
 
@@ -35,7 +35,7 @@ def check_source(source, pin):
 def inspect_packages(source):
     """Read metadata and module locations without importing target packages."""
     versions = {}
-    for name, relative, module, module_dir, group, entry in PACKAGES:
+    for name, relative, module, module_dir, group, entries in PACKAGES:
         project = source / relative
         dist = metadata.distribution(name)
         direct = json.loads(dist.read_text("direct_url.json") or "{}")
@@ -48,8 +48,9 @@ def inspect_packages(source):
         expected = (project / module_dir).resolve()
         if spec is None or spec.origin is None or Path(spec.origin).resolve().parent != expected:
             raise ValueError(f"{module} imports from a different checkout; check PYTHONPATH")
-        if not any(ep.group == group and ep.name == entry for ep in dist.entry_points):
-            raise ValueError(f"{name} is missing its {entry} entry point")
+        for entry in entries:
+            if not any(ep.group == group and ep.name == entry for ep in dist.entry_points):
+                raise ValueError(f"{name} is missing its {entry} entry point")
         versions[name] = dist.version
     if len(set(versions.values())) != 1:
         raise ValueError(f"TileFoundry core/vendor versions disagree: {versions}")
@@ -113,7 +114,8 @@ def verify_install(source, pin):
     with tempfile.TemporaryDirectory(prefix="tilefoundry-smoke-") as tmp:
         output = subprocess.check_output([sys.executable, str(cli), "target", "list"],
                                          cwd=tmp, env=env, text=True)
-    if not all(name in output for name in ("CpuTarget", "CudaTarget", "AmxTarget")):
+    expected_targets = ("cpu.Target", "cuda.Target", "amx.Target", "ane.Target", "metal.Target")
+    if not all(name in output for name in expected_targets):
         raise ValueError(f"TileFoundry CLI did not register all bundled targets:\n{output}")
     with tempfile.NamedTemporaryFile(mode="w", dir=sys.prefix, delete=False) as tmp:
         json.dump(record(source, pin, versions), tmp, indent=2)

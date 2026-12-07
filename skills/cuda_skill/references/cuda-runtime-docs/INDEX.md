@@ -42,10 +42,6 @@
 - [6.7. Execution Control](modules/group__cudart__execution.md)
 - [6.8. Execution Control [DEPRECATED]](modules/group__cudart__execution__deprecated.md)
 - [6.9. Occupancy](modules/group__cudart__occupancy.md)
-- [Data types used by CUDA Runtime](modules/group__cudart__types.md)
-- [Error Log Management Functions](modules/group__cudart__logs.md)
-- [Next >](modules/group__cudart__device.md)
-- [Stream Management](modules/group__cudart__stream.md)
 
 ## Data Structures
 

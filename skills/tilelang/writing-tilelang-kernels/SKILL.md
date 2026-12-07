@@ -5,106 +5,94 @@ description: Draft TileLang operators using JIT, tensor contracts, tiled computa
 
 # Writing TileLang Kernels
 
-Identify the input/output contract: mathematical operation, shapes, dtypes,
-strides, device, mutation, and accuracy. Use the user's active environment and
-inspect the installed TileLang version before selecting newer APIs.
+Lock down the operator contract before coding: math definition, tensor shapes,
+dtypes, strides, device, in-place mutation, and numerical tolerances.
 
-For a supplied PyTorch baseline, first use
-[baseline inspection](../torch-profiling-tilelang-programs/references/torch-compile-inspection.md)
-to connect its source, compiled lowering, and profile to the region being
-implemented. Reuse its reference and measurements when drafting.
-
-The default draft path stays PyTorch reference → baseline inspection → TileLang
-draft (a Triton reference works too when one exists). Reach for a TileFoundry
-HIR first only when the decomposition itself is undecided — rival fusion
-boundaries or placements worth pricing statically before any kernel exists —
-or when an independent semantic oracle is wanted for a tricky rounding chain;
-see [designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md).
-For a single focused kernel whose decomposition is obvious, authoring HIR is
-overhead.
+When starting from a PyTorch baseline, inspect its lowering and timeline first
+with [torch-compile-inspection.md](../torch-profiling-tilelang-programs/references/torch-compile-inspection.md)
+and reuse that reference for validation. Reach for
+[designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md) beforehand
+only when fusion boundaries, memory placement, or rounding semantics need static
+modeling across competing decompositions.
 
 ## Choose the programming model
 
-| Style | Define | Invoke |
+| Style | Define & outputs | Inspect / compile | Launch |
+| --- | --- | --- | --- |
+| PrimFunc factory (lazy) | Outer function takes hashable specialization args and returns `@T.prim_func`; `@tilelang.jit(out_idx=[-1])` allocates returned outputs (omit `out_idx` for caller-allocated outputs or when returning `T.empty` inside `@T.prim_func`) | `factory.get_tir(N, block=128)` / `kernel = factory(N, block=128)` | `out = kernel(a, b)` |
+| Eager `@tilelang.jit` | `@tilelang.jit` function binds dims with `T.const("M, N")` or `T.dynamic("M")`, annotates `A: T.Tensor((M, N), dtype)`, allocates outputs with `T.empty`, and returns them (never pass `out_idx`) | `fn.get_tir(a, b)` or `fn.get_tir(M=128, N=256)` / `kernel = fn.compile(a, b)` | `out = fn(a, b)` |
+
+Keep the existing style when extending a working codebase. See
+[language-docs.md](references/language-docs.md) for runnable examples of both
+modes, `T.const` vs `T.dynamic` binding rules, function-level pass/compiler
+annotations, and headless `compile_only` workflows.
+
+## Core authoring contracts
+
+- **File-backed Python source required:** `@tilelang.jit` parses the kernel's
+  AST via `inspect.getsourcelines(func)` and therefore must reside in a real
+  `.py` file on disk. Defining `@tilelang.jit` functions inside `python -c`,
+  `<stdin>`, or `exec()` raises `OSError: could not get source code`.
+- **Loop reductions default to `clear=True`:** `T.reduce_sum`, `T.reduce_max`,
+  and `T.reduce_min` overwrite their destination buffer unless `clear=False` is
+  passed. Initialize accumulators once before the loop (`T.clear(sum_acc)` or
+  `T.fill(max_acc, -T.infinity(accum_dtype))`), then call
+  `T.reduce_*(tile, acc, dim=..., clear=False)` on every iteration.
+- **Mask reduction tails with the algebraic identity:** hardware safe-memory
+  guards pad out-of-bounds loads with `0`, which corrupts `reduce_max`,
+  `reduce_min`, and `exp` in partial tiles. Apply explicit masks such as
+  `T.if_then_else(col < N, val, -T.infinity(dtype))` before `reduce_max` and
+  `0` before `reduce_sum`.
+- **Hashable compile-time arguments:** every non-tensor JIT argument and its
+  default value must be hashable and immutable (`int`, `str`, `bool`, `tuple`).
+  Passing a `list` or `dict` raises `TypeError` on cache-key construction.
+- **Pin CUDA architecture when headless or cross-compiling:** bare
+  `target="cuda"` (or `"auto"`) probes a live GPU and raises `ValueError` when
+  no device is visible. Pass an explicit target dict such as
+  `target={"kind": "cuda", "arch": "sm_90a"}` or set
+  `TILELANG_DEFAULT_TARGET='{"kind": "cuda", "arch": "sm_90a"}'`.
+- **Direct `T.Parallel` vs staged shared memory:** write pure elementwise ops
+  directly over global tensors in `T.Parallel` with bounds guards. Stage through
+  `T.alloc_shared` only when threads cooperate, transpose layouts, or feed
+  `T.gemm` / tile reductions.
+- **Synchronous `T.copy` vs explicit async:** `T.copy` has synchronous semantics
+  even when lowered to `cp.async` or TMA. Use inferred
+  `T.Pipelined(..., num_stages=N)` first; explicit `T.async_copy`,
+  `T.wgmma_gemm`, or `T.tcgen05_gemm` require manual completion waits (see
+  [pipeline-and-layouts.md](../optimizing-tilelang-programs/references/pipeline-and-layouts.md)).
+
+## Templates, references, and lowering inspection
+
+Start from the closest runnable pattern in
+[kernel-templates.md](references/kernel-templates.md) and check DSL signatures
+in [api-quick-reference.md](references/api-quick-reference.md):
+
+| Operator class | Starting pattern / upstream checkout reference | Critical contract |
 | --- | --- | --- |
-| PrimFunc factory (lazy) | Outer Python function returns `@T.prim_func`; `@tilelang.jit` compiles it | `kernel = factory(shape, config)` then `out = kernel(inputs)` |
-| Eager JIT | `@tilelang.jit` function annotates inputs, uses `T.empty`, and returns output buffers | `out = operator(inputs, config)` |
+| Elementwise (1D / 2D) | Templates 1–2 (`T.Parallel`), `docs/deeplearning_operators/elementwise.md` | Direct global `T.Parallel` with bounds guard; no shared-memory staging |
+| Row / tile reduction | Template 3, `examples/norm/`, `examples/online_softmax/` | `clear=False` inside tile loops; `-T.infinity(dtype)` / `0` tail masks |
+| Dense & fused GEMM | Templates 4–5 & 7, `docs/deeplearning_operators/{matmul,gemv}.md`, `examples/gemm/` | `(a.float() @ b.float()).to(c.dtype)` reference; operand transpose flags |
+| Dynamic-shape kernels | Template 6 (`T.dynamic`), [language-docs.md](references/language-docs.md) | Explicit `input_tensors=[...]` in `Profiler`; separate stride contract |
+| Flash / linear attention | `examples/flash_attention/`, `examples/linear_attention/` | Online `lse` base convention, causal mask alignment, atomic backward zeroing |
+| Warp-specialized SM90/SM100 | `examples/aws/`, [KernelWiki](../../tilelang-optimization-loop/references/kernelwiki.md) | `PersistentTileScheduler` / `WSSchedule`, `mbar` completion on `tcgen05` |
 
-In the factory style, `out_idx=[-1]` allocates and returns the last buffer;
-omit that output argument at launch. Without `out_idx`, pass every buffer,
-including preallocated mutable outputs. In eager style, declare outputs with
-`T.empty` and return them; do not supply `out_idx`.
+Browse upstream [examples](https://github.com/tile-ai/tilelang/tree/main/examples)
+and [operator guides](https://github.com/tile-ai/tilelang/tree/main/docs/deeplearning_operators)
+when adapting larger kernels. Inspect generated code before adding schedule
+complexity:
 
-Read [language-docs.md](references/language-docs.md) for runnable versions of
-both models, symbolic dimensions, explicit targets, and inspection APIs. Keep
-the existing style when extending a working kernel unless changing it helps
-the task.
+- `fn.get_tir(...)`: specialized `tvm.tirx.PrimFunc` prior to lowering.
+- `kernel.get_kernel_source()` / `kernel.get_host_source()`: emitted CUDA and host launch checks.
+- `tilelang.tools.compile_only`: headless CUDA/C source emission without a GPU.
 
-## Draft the computation
+## Specialist routing
 
-1. Reuse the supplied PyTorch reference and its contract; create a reference
-   only when none is available.
-2. Use the baseline findings to select the closest pattern from
-   [kernel-templates.md](references/kernel-templates.md): vector scale, stable
-   softplus, row reduction, GEMM, fused GEMM, dynamic GEMM, or transposed GEMM.
-3. Define the grid with `T.Kernel`, tile bounds, and memory scopes. Fragments
-   distribute logical tile elements across threads; local buffers are private
-   to each thread. Shared buffers support cooperation/reuse when needed.
-4. Use `T.copy`, `T.Parallel`, and tile reductions/GEMM for the main algorithm.
-   Clear accumulators before accumulation and write every required output.
-5. Validate a small case, representative sizes, tails, and supported strides.
-   For exp/log and normalization, include extreme finite inputs and masks.
+Route failures and pass traces to [debugging-tilelang-programs](../debugging-tilelang-programs/SKILL.md) ([compiler-tools.md](../debugging-tilelang-programs/references/compiler-tools.md)), latency baselines to [profiling-tilelang-programs](../profiling-tilelang-programs/SKILL.md), bottleneck-driven tuning to [optimizing-tilelang-programs](../optimizing-tilelang-programs/SKILL.md), autograd wrappers to [testing-fwd-bwd-kernels](../testing-fwd-bwd-kernels/SKILL.md), and reviewer-facing explanations to [writing-tilelang-design-docs](../writing-tilelang-design-docs/SKILL.md).
 
-Automatic safe-memory lowering handles many ordinary out-of-bounds accesses.
-Algorithmic masks still matter: padding with zero is unsuitable for max or
-softmax when excluded elements must contribute negative infinity. Test the
-actual reduction identity and tail behavior.
+## Completion
 
-`T.copy` has synchronous semantics even when lowered using asynchronous
-instructions. Prefer inferred `T.Pipelined` scheduling for copy/compute loops.
-Explicit async operations require their documented completion and visibility
-protocol; see the optimization skill's
-[pipeline guide](../optimizing-tilelang-programs/references/pipeline-and-layouts.md).
+Report the kernel and reference file paths, exact validation command, supported
+shape/dtype/stride contract, and tested cases (including non-divisible tails,
+supported strides, and extreme finite inputs for exponentials/normalizations).
 
-## Inspect before adding complexity
-
-For an unfamiliar implementation pattern, use the supplementary
-[KernelWiki interface](../../tilelang-optimization-loop/references/kernelwiki.md). Query the operation or
-emitted mechanism, check target/version requirements, and connect the proposed
-TileLang design to its actual lowering before claiming a hardware benefit.
-
-- `factory.get_tir(...)`: inspect specialized TIR without device compilation.
-- `kernel.get_kernel_source()`: inspect generated device code.
-- `kernel.get_host_source()`: inspect generated argument checks and launch code.
-- Compile-only and lowering traces: use the debugging skill's
-  [compiler tools](../debugging-tilelang-programs/references/compiler-tools.md).
-
-When the implementation needs a human-facing proposal or implementation
-explanation, use the
-[design-document skill](../writing-tilelang-design-docs/SKILL.md). Tie its
-diagrams to the specialized TIR or generated artifacts and label conceptual
-views separately from compiler-derived or measured evidence.
-
-See [api-quick-reference.md](references/api-quick-reference.md) for core DSL
-operations and [tilelang-examples.md](references/tilelang-examples.md) for
-additional algorithm patterns. Load only the relevant example.
-
-Use [debugging](../debugging-tilelang-programs/SKILL.md) for failures,
-[profiling](../profiling-tilelang-programs/SKILL.md) to establish a baseline,
-and [optimization](../optimizing-tilelang-programs/SKILL.md) for measured
-improvements. Differentiable operators also need
-[forward/backward validation](../testing-fwd-bwd-kernels/SKILL.md).
-
-## Completion evidence
-
-Return the kernel and reference paths, exact validation command, supported
-input/output contract, and cases actually checked. Distinguish emitted source,
-successful compilation, and validated execution. Carry this evidence into
-profiling; use the suite's [workflow](../../tilelang-optimization-loop/SKILL.md) when
-continuing through optimization or handing off the implementation.
-
-When this skill supplies an optimization-loop stage, return its bounded finding
-using the shared [stage report](../../tilelang-optimization-loop/references/stage-handoff.md):
-question, matching source/context, checks and artifacts, and the decision that
-consumes the result. Preserve the task's existing ledger; a standalone question
-does not require a report.
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), return a bounded stage report following [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

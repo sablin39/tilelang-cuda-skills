@@ -5,137 +5,102 @@ description: Measure TileLang kernel and workflow performance, choose benchmark 
 
 # Profiling TileLang Programs
 
-Define what is being measured: an isolated launch, an operation including output
-allocation, a graph replay, or a complete forward/backward pipeline. Validate
-correctness before interpreting speed. Record shapes, dtypes, strides, selected
-device, versions, warmup, repetition settings, and cache policy.
+Fix the measurement scope before timing (isolated kernel launch, full operator with output allocation/zeroing, CUDA graph replay, or end-to-end forward+backward), validate numerical correctness first, and record shapes, dtypes, strides, device SKU, `backend`, `cache_size`, and `return_mode`.
 
-## Choose the measurement
+## Tool Selection
 
-| Question | Tool | Meaning |
+| Goal | Tool | What it measures and when to use it |
 | --- | --- | --- |
-| How long does this callable take on the device? | `do_bench(backend="event")` | Event timing; may include gaps between GPU work |
-| What is replay performance? | `do_bench(backend="cudagraph")` | CUDA graph replay; requires capture-compatible work |
-| Which operators, launches, or copies consume time? | `torch.profiler` or `nsys` | Timeline and attribution; instrumentation adds overhead |
-| Which phases execute inside a CUDA kernel? | IKET markers/ranges | Experimental warp-level events; requires the external IKET runtime |
-| Which kernel deserves deeper inspection? | `ncu` filtered to that kernel | Selected diagnostic sections; separate from baseline timing |
-| What work does this TIR express? | `tilelang.tools.Analyzer` | Static estimate with limited operator coverage |
-| Which rates can a cost model use for this kernel family? | [Matched microbenchmarks](references/microbenchmark-calibration.md) | Conditional latency/throughput data with coverage and uncertainty |
+| Steady-state device kernel latency | `do_bench(..., backend="event", return_mode="median")` | CUDA event elapsed time (`ms`) with 256 MB L2 flush between samples by default |
+| Launch-free replay floor | `do_bench(..., backend="cudagraph", return_mode="median")` | CUDA graph replay (`ms`) for capture-safe callables without dynamic host sync |
+| Host + launch + sync latency (or MPS wall time) | `do_bench(..., backend="wall", device="cuda", return_mode="median")` | Synchronized host wall-clock (`ms`) per sample without L2 flushing |
+| PyTorch op attribution, gaps, & memory | [`torch.profiler`](../torch-profiling-tilelang-programs/SKILL.md) | CPU/GPU timeline, `torch.compile` baseline correlation, and CUDA allocator snapshots |
+| Intra-kernel warp phase latency | [IKET](references/iket-profiling.md) (`tilelang.tools.cuda.iket`) | Named warp-level ranges, markers, and 32-bit payloads exported to Perfetto |
+| Multi-stream system timeline or hardware counters | [`nsys` / `ncu`](../../cuda_skill/references/profiling-and-globaltimer.md) | System-wide stream/NVTX timeline (`nsys`) and per-kernel stall/memory/pipe counters (`ncu`) |
+| Cold- vs. hot-L2 & cost-model rates | [Microbenchmark calibration](references/microbenchmark-calibration.md) | Matched bandwidth/MMA/latency probes for [cost-model](../../tilelang-optimization-loop/references/cost-model.md) ranking |
 
-Use [torch-profiling-tilelang-programs](../torch-profiling-tilelang-programs/SKILL.md)
-for a ready-to-run timeline and allocation workflow. `do_bench(backend="cupti")`
-uses profiler infrastructure but returns a timing result; use a trace to inspect
-individual kernels.
+For compiler-derived buffer liveness and PTXAS register/spill counts, see [buffer-lifetime-analysis.md](../debugging-tilelang-programs/references/buffer-lifetime-analysis.md). For TFLOPS, effective GB/s, and why `tilelang.tools.Analyzer` under-models Hopper/Blackwell, read [metrics-reference.md](references/metrics-reference.md).
 
-For compiler-derived fragment/local, shared, or global access spans, use the
-debugging skill's
-[buffer-lifetime workflow](../debugging-tilelang-programs/references/buffer-lifetime-analysis.md).
-Those intervals use compiler event order; use a runtime trace when elapsed time
-or overlap on the GPU is the question.
+## Benchmarking with `tilelang.profiler.do_bench`
 
-For named markers, ranges, and optional scalar payloads inside one CUDA kernel,
-read [iket-profiling.md](references/iket-profiling.md). Use an ordinary system
-timeline first when launch, copy, CPU/GPU overlap, or cross-kernel attribution
-can answer the question.
+### Critical `do_bench` Contracts and Traps
 
-Before choosing IKET, run the dependency gate in that reference. The external
-IKET profiler is not installed by TileLang. If a required component is missing,
-identify the active Python environment and ask the user whether to install it
-there; do not modify the environment without their approval. PyTorch is needed
-only by examples or harnesses that import it.
+| Parameter | Default | Behavior and pitfall |
+| --- | --- | --- |
+| `backend` | `"event"` | `"event"`, `"cupti"`, `"cudagraph"`, `"wall"`, `"msprof"`, `"msprof_detail"`; never mix across one table |
+| `device` | `None` | **Required on `backend="wall"`** (`device="cuda"` / `device=0` / `"mps:0"`); `None` times async host launch only! |
+| `cache_size` | `256` (MB) | Flushes L2 before every `"event"` / `"cupti"` / `"cudagraph"` sample; set `0` on standalone `do_bench` for hot L2 (`"wall"` never flushes; `Profiler.do_bench` omits `cache_size`) |
+| `return_mode` | `"mean"` | Defaults to `"mean"` on both `do_bench` and `Profiler.do_bench`; pass `return_mode="median"` explicitly |
+| `quantiles` | `None` | Pass `quantiles=[0.2, 0.5, 0.8]` to inspect p20/p50/p80 spread when comparing close candidates |
+| `warmup`, `rep` | `25`, `100` | Time budgets in **milliseconds** (not iteration counts) |
+| `_n_warmup`, `_n_repeat` | `0`, `0` | Iteration overrides on standalone `do_bench` (spelled `n_warmup`, `n_repeat` on `Profiler.do_bench`) |
+| `early_stop_baseline` | `None` | Skips full `rep` timing and returns early if the 5-run initial estimate (`ms`) exceeds this threshold |
 
-## Benchmark a compiled factory-style kernel
+When benchmarking on multi-GPU hosts, pass `device=gpu_idx` (or run under `CUDA_VISIBLE_DEVICES=<id>`) so events, streams, and L2 flush buffers stay bound to the target device. In `pytest`-gated agent harnesses where arbitrary standalone Python scripts are restricted, invoke `do_bench` directly inside `pytest -s` test functions.
+
+### Lazy `JITKernel` vs. Eager `@tilelang.jit` Benchmarking
+
+Warm **both** the TileLang callable and the reference implementation before timing so JIT compilation, cuBLAS handle init, and allocator growth stay out of measurements:
 
 ```python
-# kernel is compiled; a and b are inputs; output is returned via out_idx.
-from tilelang.profiler import do_bench
 import torch
+from tilelang.profiler import do_bench
 
+# 1. Lazy @tilelang.jit: factory(...) returns a compiled JITKernel
+kernel = matmul_factory(M, N, K, 128, 128, 32)
 ref = lambda: a @ b
 torch.testing.assert_close(kernel(a, b), ref(), rtol=1e-2, atol=1e-2)
+
 for _ in range(10):
     kernel(a, b)
     ref()
 torch.cuda.synchronize()
 
-latency_ms = do_bench(lambda: kernel(a, b), warmup=25, rep=100,
-                     backend="event", return_mode="median")
-reference_ms = do_bench(ref, warmup=25, rep=100,
-                       backend="event", return_mode="median")
-print(latency_ms, reference_ms, reference_ms / latency_ms)
+tl_ms = do_bench(lambda: kernel(a, b), warmup=25, rep=100, backend="event", return_mode="median")
+ref_ms = do_bench(ref, warmup=25, rep=100, backend="event", return_mode="median")
+wall_ms = do_bench(lambda: kernel(a, b), backend="wall", device="cuda", return_mode="median")
+print(f"event: {tl_ms:.3f} ms vs ref {ref_ms:.3f} ms ({ref_ms / tl_ms:.2f}x) | wall: {wall_ms:.3f} ms")
 ```
 
-The tolerances above illustrate fp16 GEMM; choose tolerances for the actual
-operator. Warm **both** implementations so JIT and reference-library startup
-stay outside the measurement.
-
-`warmup` and `rep` are time budgets in milliseconds. The profiler object's
-`do_bench` accepts `n_warmup` / `n_repeat` for iteration overrides; standalone
-`do_bench` uses `_n_warmup` / `_n_repeat` in the inspected version. Check the
-signature before supplying version-dependent keywords.
-
-Backend selection (v0.1.15): `event` (CUDA events, default), `cupti`,
-`cudagraph`, and `wall` — host wall-clock per sample including launch and
-synchronization overhead. Use `wall` when event timing is distorted (e.g.
-under MPS) or when the launch path is part of what you are measuring; keep
-kernel-only comparisons on `event` and never mix backends within one table.
-
-The current benchmark implementation flushes a cache buffer between samples.
-This is a measurement policy, not a requirement for every workload. Compare
-implementations under the same policy and separately measure realistic reuse
-when it matters. Keep allocation and preallocated-output choices comparable.
-
-## Profiler inputs and dynamic shapes
+For **eager** `@tilelang.jit` functions (where `eager_fn(a, b)` dispatches on tensor shapes and launches directly) or `Profiler` helpers with dynamic symbolic shapes:
 
 ```python
-profiler = kernel.get_profiler()
-latency_ms = profiler.do_bench(input_tensors=[a, b], return_mode="median")
-# Alternatively, for symbolic kernels with generated inputs:
-latency_ms = profiler.do_bench(
-    dynamic_symbolic_constraints={"M": M, "N": N, "K": K})
+# Eager @tilelang.jit — warm once to populate the in-memory dispatch cache, then benchmark:
+_ = eager_fn(a, b)
+torch.cuda.synchronize()
+eager_ms = do_bench(lambda: eager_fn(a, b), warmup=25, rep=100, return_mode="median")
+
+# Obtain a JITKernel from eager @tilelang.jit via .compile(...) when using get_profiler():
+profiler = eager_fn.compile(a, b).get_profiler()
+prof_ms = profiler.do_bench(input_tensors=[a, b], return_mode="median")
+
+# Symbolic-shape lazy kernel with auto-supplied tensors:
+sym_ms = sym_kernel.get_profiler().do_bench(
+    dynamic_symbolic_constraints={"M": M, "N": N, "K": K},
+    return_mode="median",
+)
 ```
 
-Use the symbolic names actually declared by the kernel. For mutable/atomic
-outputs, ensure each iteration starts from the required state; include reset
-cost if it belongs to the operation, or explicitly separate it in the harness.
+If the kernel mutates or atomically accumulates into an output tensor, zero/reset that buffer appropriately for correctness checks and state explicitly whether reset cost is inside or outside the timed callable:
 
-For independent static workload estimates and formulas, read
-[metrics-reference.md](references/metrics-reference.md). Estimates cannot
-replace measured performance.
+```python
+# Operator-scope timing when prologue zeroing belongs to the user-visible op:
+def atomic_splitk_op():
+    out.zero_()
+    splitk_kernel(a, b, out)
 
-## Trace and inspect a focused region
-
-```bash
-nsys profile --trace=cuda,nvtx -o timeline python script.py
-nsys stats --report cuda_gpu_kern_sum timeline.nsys-rep
-ncu --list-sets
-ncu --list-sections
-ncu --kernel-name 'regex:.*kernel.*' --launch-skip 10 --launch-count 1 \
-    --set basic -o kernel_report python script.py
+p20_ms, p50_ms, p80_ms = do_bench(
+    atomic_splitk_op,
+    warmup=25,
+    rep=100,
+    backend="event",
+    quantiles=[0.2, 0.5, 0.8],
+)
 ```
 
-Adapt the filter and skip count to the actual trace. Use
-[ncu-bottleneck-guide.md](references/ncu-bottleneck-guide.md) for the collection
-workflow. Inspect the selected kernel's generated source or lowering trace to
-connect the measurement to a concrete change; remeasure after validation.
+## Deeper Attribution: In-Kernel Phases and Hardware Counters
 
-For a hardware explanation of a measured symptom, query through the
-[KernelWiki interface](../../tilelang-optimization-loop/references/kernelwiki.md). Match the selected
-kernel's generated mechanism and target to the cited source, then state a
-testable hypothesis. A matching pattern or counter alone does not establish
-the cause.
+- **Warp-level phase timing inside a TileLang CUDA kernel**: use `iket.session`, `iket.range`, and `iket.mark` in [iket-profiling.md](references/iket-profiling.md) (collect baseline latencies separately without instrumentation).
+- **Nsight Systems (`nsys`), Nsight Compute (`ncu`), and `%globaltimer` traces**: follow the canonical collection commands, section filters, and stall-counter interpretation in [profiling-and-globaltimer.md](../../cuda_skill/references/profiling-and-globaltimer.md), and cross-check Hopper/Blackwell hardware mechanisms via [kernelwiki.md](../../tilelang-optimization-loop/references/kernelwiki.md).
 
-## Completion evidence
-
-Return the benchmark command, source/configuration, input cases, measurement
-scope/backend, units, reset/allocation policy, and comparison results. Include
-observed variation when selecting between close candidates. For a trace,
-identify the relevant region/kernel and artifact path; distinguish the observed
-event from a proposed explanation. Hand optimization a specific measurable
-hypothesis, not an unsupported bottleneck label.
-
-When this skill supplies an optimization-loop stage, return its bounded finding
-using the shared [stage report](../../tilelang-optimization-loop/references/stage-handoff.md):
-question, matching source/context, checks and artifacts, and the decision that
-consumes the result. Preserve the task's existing ledger; a standalone question
-does not require a report.
+When participating in [tilelang-optimization-loop](../../tilelang-optimization-loop/SKILL.md), record findings using [stage-handoff.md](../../tilelang-optimization-loop/references/stage-handoff.md).

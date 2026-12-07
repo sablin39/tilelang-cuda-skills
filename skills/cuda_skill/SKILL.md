@@ -1,101 +1,58 @@
 ---
 name: cuda
-description: Draft, debug, and measure native CUDA C++ kernels and host launch workflows. Use for nvcc compilation, launch contracts, compute-sanitizer, Nsight timelines, focused kernel profiling, and generated-code inspection of hand-written CUDA; for TileLang programs use the TileLang debugging/profiling skills instead.
+description: Draft, compile, debug, and profile native CUDA and pinned CuTe/CUTLASS C++ kernels. Use for nvcc/Ninja/PyTorch C++ builds against TileFoundry's vendored CUTLASS headers, Hopper/Blackwell launch contracts, compute-sanitizer, Nsight Compute/Systems, and zero-dependency %globaltimer in-kernel Perfetto tracing.
 ---
 
-# CUDA Development Workflow
+# CUDA and Pinned CuTe / CUTLASS C++ Workflow
 
-Record the active toolchain and the operation's shapes, dtypes, strides,
-ownership, stream, and output initialization contract. Choose the compilation
-target for the deployment environment. Start with a reference and a small
-reproducer that checks results and CUDA API errors.
+Use this skill when writing or tuning native CUDA C++ and **CuTe / CUTLASS C++** kernels — including lowering an opaque [TileFoundry](../designing-with-tilefoundry/SKILL.md) `@module` boundary directly against the suite's vendored `external/TileFoundry/third_party/cutlass/include` headers, or escalating a bottleneck from [TileLang](../tilelang/optimizing-tilelang-programs/SKILL.md) (`kernel.get_kernel_source()`) when custom warp specialization, `mbarrier` / `tcgen05` / TMEM / CLC / PDL state machines, ragged TMA descriptors, or inline PTX are required.
 
-## Draft and validate
+## 1. Record the contract and build cleanly
 
-Separate host setup/allocation from the kernel's indexing and computation.
-Make bounds, output ownership, and synchronization explicit. An asynchronous
-launch returning successfully does not establish that execution succeeded;
-synchronize at a meaningful validation boundary and check its error.
+State the operation's shapes, dtypes, strides, alignment, stream, and output-initialization contract before compiling.
 
 ```bash
-# Build with source correlation for profiling and sanitizer reports.
-nvcc -O3 -lineinfo program.cu -o program
-# Use device debug compilation only when stepping through device code.
-nvcc -g -G program.cu -o program_debug
+# Always pass architecture-accelerated targets (-arch=sm_90a / -arch=sm_100a)
+# for wgmma, tcgen05, TMEM, TMA multicast, and cluster instructions; include
+# -lineinfo for NCU/sanitizer line attribution and -Xptxas -v for register/spill counts.
+CUTLASS_ROOT="<suite>/external/TileFoundry/third_party/cutlass"
+nvcc -std=c++17 --expt-relaxed-constexpr -O3 -lineinfo -Xptxas -v \
+  -arch=sm_90a \
+  -I"$CUTLASS_ROOT/include" -I"$CUTLASS_ROOT/tools/util/include" \
+  kernel.cu -lcuda -o kernel_bench
 ```
 
-Validate tails and repeated calls as well as the main shape. Confirm resets for
-outputs that accumulate. Use representative precision and tolerances.
+- **Architecture suffix trap**: Plain `-arch=sm_90` or `-arch=sm_100` (without trailing `a`) disables architecture-accelerated MMA (`wgmma`, `tcgen05`), TMEM, and cluster PTX features.
+- **Dynamic shared memory > 48 KB**: Opt in explicitly via `cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_bytes)` before launch.
+- **PyTorch / `@runtime.module` integration**: Wrap kernels with `torch.utils.cpp_extension.load_inline` (see [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md)) so the exact same binary runs under PyTorch autograd, `tilefoundry check`, and `do_bench`.
+- **Generated SASS / PTX inspection**: Run `cuobjdump --dump-sass` or `nvdisasm` on the compiled binary/object to verify actual MMA, TMA, vector load/store (`LDG.E.128`), and spill (`STL`/`LDL`) instructions.
 
-## Debug the failing layer
+## 2. Validate and debug with Compute Sanitizer
+
+Synchronize explicitly and check `cudaGetLastError()` / `cudaStreamSynchronize(stream)` at validation boundaries; an asynchronous launch return does not prove execution succeeded. Validate non-divisible tails and repeated invocations (catching missing accumulator zeroing or barrier phase parity bugs).
 
 ```bash
-compute-sanitizer --tool memcheck ./program
-compute-sanitizer --tool racecheck ./program
-compute-sanitizer --tool initcheck ./program
-compute-sanitizer --tool synccheck ./program
-cuda-gdb -batch -ex run -ex bt ./program_debug
+compute-sanitizer --tool memcheck  --error-exitcode 1 --show-backtrace yes ./kernel_bench
+compute-sanitizer --tool racecheck --error-exitcode 1 ./kernel_bench
+compute-sanitizer --tool initcheck --error-exitcode 1 ./kernel_bench
+compute-sanitizer --tool synccheck --error-exitcode 1 ./kernel_bench
 ```
 
-Select the tool that matches the symptom. Memcheck reports accesses, initcheck
-uninitialized reads, racecheck shared-memory hazards, and synccheck invalid
-synchronization. Racecheck is not a general proof that all global-memory
-communication is correct. Bounded device `printf` can help inspect values;
-flush it through synchronization before reading the output. Instrumentation
-can change timing, so rerun without it after fixing the problem.
+See [debugging-tools.md](references/debugging-tools.md) for sanitizer options and `cuda-gdb` batch recipes. For TileLang-generated kernels, inspect TIR and lowering first via [compiler-tools.md](../tilelang/debugging-tilelang-programs/references/compiler-tools.md).
 
-For tool options, see [debugging-tools.md](references/debugging-tools.md).
-For generated TileLang code, use the TileLang debugging skill's
-[lowering inspection workflow](../tilelang/debugging-tilelang-programs/references/compiler-tools.md).
+## 3. Profile: kernel latency, `%globaltimer` warp timelines, and Nsight
 
-## Measure before and after a change
+Keep baseline latency benchmarks uninstrumented, warmed, and isolated on an idle GPU:
 
-Warm all compared paths, keep initialization and allocation costs consistent,
-and distinguish kernel timing from complete operation latency. Use CUDA events
-for stream timing and synchronized wall time for the full host/device workflow.
+- **In-kernel warp/pipeline timeline (Perfetto)**: NVIDIA ships no public C++ IKET header in CUTLASS. Use the zero-dependency `#ifdef ENABLE_KERNEL_TRACE` **`%globaltimer` + `%smid` leader-lane ring buffer** in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md) to export per-SM, per-warp producer/consumer spans directly to Chrome Trace / Perfetto `.json`.
+- **Hardware counters & warp stalls (`ncu`)**: Filter to a single warmed invocation (`--kernel-name 'regex:...' --launch-skip 10 --launch-count 1`) and inspect SM/DRAM/L2 throughput, stall reasons, register counts, and shared bank conflicts in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md). Never use NCU replay duration as the kernel's benchmark latency.
+- **Multi-kernel & comm-comp stream overlap (`nsys` + NVTX 3)**: Capture `nsys profile --trace=cuda,nvtx` with header-only `<nvtx3/nvToolsExt.h>` ranges to verify concurrent collective and compute streams.
 
-```bash
-nsys profile --trace=cuda,nvtx -o timeline ./program
-nsys stats --report cuda_gpu_kern_sum timeline.nsys-rep
-ncu --list-sets
-ncu --list-sections
-ncu --kernel-name 'regex:.*myKernel.*' --launch-skip 10 --launch-count 1 \
-    --set basic -o kernel_report ./program
-```
+## 4. Local CUDA & PTX documentation snapshots
 
-Use nsys to select the important region and ncu to inspect a filtered kernel.
-Profiler collection overhead is not the baseline latency. Use available
-section identifiers from the installed version; see
-[ncu-guide.md](references/ncu-guide.md) and [nsys-guide.md](references/nsys-guide.md).
+- [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md): Pinned CUTLASS/CuTe C++ build flags, launch contracts, layout/MMA patterns, and PyTorch `load_inline` harness.
+- [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md): Zero-dependency `%globaltimer` → Perfetto JSON in-kernel tracer, key NCU counters, `nsys`, and NVTX 3 RAII patterns.
+- [debugging-tools.md](references/debugging-tools.md): `compute-sanitizer` subtools (`memcheck`, `racecheck`, `initcheck`, `synccheck`) and `cuda-gdb`.
+- [ptx-isa.md](references/ptx-isa.md), [cuda-runtime.md](references/cuda-runtime.md), and [cuda-driver.md](references/cuda-driver.md): Local offline snapshots of PTX ISA 9.1 and CUDA 13.1 Runtime/Driver APIs (confirm availability in the active host toolkit when using newest entries). For Hopper/Blackwell kernel design patterns and upstream CUTLASS/FlashAttention PRs, query `KernelWiki` ([kernelwiki.md](../tilelang-optimization-loop/references/kernelwiki.md)).
 
-Label host regions with NVTX when they help connect application work to the
-timeline. NVTX 3 uses `#include <nvtx3/nvToolsExt.h>` and is header-only; ensure
-the headers and platform linker dependencies are available. See
-[nvtx-patterns.md](references/nvtx-patterns.md).
-
-Form a hypothesis from the trace or source, change the relevant code, validate
-outputs, and repeat the same measurement. Keep configuration and results with
-the experiment. Architecture and instruction-level tuning are separate,
-optional follow-up work.
-
-## Versioned documentation snapshots
-
-[references/cuda-driver.md](references/cuda-driver.md),
-[references/cuda-runtime.md](references/cuda-runtime.md), and
-[references/ptx-isa.md](references/ptx-isa.md) index local snapshots of the
-CUDA 13.1 driver/runtime APIs and PTX ISA 9.1. They are newer than the reviewed
-CUDA 13.0 toolkit: confirm an API or instruction exists in the installed
-toolchain before relying on a snapshot-only entry.
-
-## Completion evidence
-
-Return source/build commands, launch and input/output contracts, reference
-comparison results, and any sanitizer logs. For performance changes, retain
-the correct baseline and record timing scope, conditions, and before/after
-results. For a task involving TileLang, carry those artifacts into the suite's
-[optimization loop](../tilelang-optimization-loop/SKILL.md).
-
-When used in an optimization-loop stage, return the finding and its evidence
-through the [stage report](../tilelang-optimization-loop/references/stage-handoff.md).
-Keep compilation, launch, synchronization, correctness and timing results
-separate, and name the next decision this result supports.
+When participating in [tilelang-optimization-loop](../tilelang-optimization-loop/SKILL.md), return source/build commands, sanitizer verdicts, reference comparisons, and uninstrumented before/after timings via [stage-handoff.md](../tilelang-optimization-loop/references/stage-handoff.md).

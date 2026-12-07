@@ -1,12 +1,11 @@
 # Checkpoint handoffs for lighter workers
 
 Use this pattern when work is delegated, or as a self-check between stages.
-Give a worker one checkpoint plus the existing contract and evidence. The
-coordinator checks the returned artifacts before advancing; a worker's prose
+Give a worker one checkpoint plus the existing contract and evidence. The coordinator checks the returned artifacts before advancing; a worker's prose
 claim that a stage passed is not sufficient. Keep the same task plan, candidate
-history, oracle, workload objective, and environment across checkpoints.
-For unattended runs, enforce resource limits and truthful command status in the
-[execution harness](execution-harness.md), outside the model's task prompt.
+history, oracle, workload objective, and environment across checkpoints. For
+multi-kernel decomposition across parallel subagents from an HIR graph, see
+[codesign-and-subagent-tasks.md](../../designing-with-tilefoundry/references/codesign-and-subagent-tasks.md).
 
 Use the shared [stage report](stage-handoff.md) for each checkpoint. Name the
 specialist and question in the assignment; the return identifies its finding,
@@ -26,7 +25,7 @@ Do not edit a candidate during this checkpoint. Report unavailable/failed
 inspection with its command and result instead of describing it as complete.
 ```
 
-Accept a concrete plan supported by evidence, or explicitly decide whether
+Accept a concrete plan supported by evidence (routing baseline timelines/graphs through [torch-profiling-tilelang-programs](../../tilelang/torch-profiling-tilelang-programs/SKILL.md), controlled timings through [profiling-tilelang-programs](../../tilelang/profiling-tilelang-programs/SKILL.md), and composite HIR cuts through [designing-with-tilefoundry](../../designing-with-tilefoundry/SKILL.md)), or explicitly decide whether
 the available evidence is sufficient to proceed despite a missing tool/stage.
 
 ## Candidate checkpoint
@@ -41,7 +40,7 @@ For joint work include both phases, all gradients, and saved-state costs.
 Record the result before starting another experiment.
 ```
 
-Accept promotion only when the evidence supports the contract and objective.
+Accept promotion only when the evidence supports the contract and objective (using [writing-tilelang-kernels](../../tilelang/writing-tilelang-kernels/SKILL.md) / [optimizing-tilelang-programs](../../tilelang/optimizing-tilelang-programs/SKILL.md) or [cuda](../../cuda_skill/SKILL.md) for implementation, [debugging-tilelang-programs](../../tilelang/debugging-tilelang-programs/SKILL.md) for lowering evidence, [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) for gradient checks, and [profiling-tilelang-programs](../../tilelang/profiling-tilelang-programs/SKILL.md) for timing).
 If measurements are dominated by contention or variation, retain the current
 best and label the comparison inconclusive. A slower sample alone does not
 establish a cause such as occupancy, memory traffic, or launch overhead.
@@ -68,6 +67,6 @@ evidence matrix. Do not start a new optimization search during this checkpoint.
 | Decision | Final reproduction and supported promotion/retention; unresolved claims identified |
 
 The audit may confirm correct kernels while leaving a performance mechanism
-or baseline analysis unresolved. Report these statuses separately. Keep
+or baseline analysis unresolved. Report these statuses separately (and format human-facing summaries or diagrams with [writing-tilelang-design-docs](../../tilelang/writing-tilelang-design-docs/SKILL.md) and reusable skill gaps with [improving-the-suite.md](improving-the-suite.md)). Keep
 unavailable evidence visible in the handoff instead of inferring it from a
 candidate's source or a timing improvement.

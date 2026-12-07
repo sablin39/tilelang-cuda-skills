@@ -1,103 +1,75 @@
-# Inspect the Existing PyTorch Baseline Before Drafting
+# Inspecting a PyTorch Baseline with `torch.compile`
 
-Start from the supplied PyTorch implementation and representative inputs.
-Keep eager execution as the correctness reference. Inspect compiled execution
-to understand its fusion, temporary storage, layout assumptions, and launch
-structure before choosing what to implement in TileLang or CUDA.
+Before drafting a custom TileLang kernel, validate both eager PyTorch and `torch.compile(backend="inductor")` on representative shapes. Keep eager execution as the numerical reference, and inspect Inductor's graphs and generated code so your TileLang kernel targets real unfused traffic or suboptimal schedules rather than work Inductor already fuses.
 
-## Compile and validate the baseline
-
-Extend the existing harness. For a stateless forward callable, with
-`torch_baseline`, `args`, `rtol`, and `atol` supplied by that harness:
+## 1. Validate and Warm Both Baselines
 
 ```python
 import torch
 
-compiled_baseline = torch.compile(torch_baseline, backend="inductor")
-expected = torch_baseline(*args)
-actual = compiled_baseline(*args)  # First invocation triggers compilation.
-torch.testing.assert_close(actual, expected, rtol=rtol, atol=atol)
+compiled_fn = torch.compile(eager_fn, backend="inductor")
+ref_out = eager_fn(*args)
+comp_out = compiled_fn(*args)  # triggers forward compilation
+torch.testing.assert_close(comp_out, ref_out, rtol=rtol, atol=atol)
 
 for _ in range(10):
-    torch_baseline(*args)
-    compiled_baseline(*args)
+    eager_fn(*args)
+    compiled_fn(*args)
 torch.cuda.synchronize()
 ```
 
-Preserve existing compile settings when they are part of the workload; record
-backend, mode, dynamic/fullgraph options, and shape cases. Do not silently
-turn a partially compiled workflow into a different operation by changing
-`fullgraph` or suppressing errors. For mutation, RNG, or saved state, restore
-equivalent state and use independent inputs for each path. For training, also
-validate and warm backward with matching upstream gradients: backward can
-compile lazily on its first execution.
+- Record `backend`, `mode`, `fullgraph`, and `dynamic` settings; do not alter `fullgraph=True` or silence graph breaks if they are part of the user's contract.
+- Clone mutable inputs and reset RNG state between paths when ops mutate tensors in place or use dropout.
+- **Training / differentiable ops**: run and warm `.backward(grad_out)` explicitly—AOTAutograd compiles the backward graph lazily on its first backward execution.
 
-## Capture graphs, lowering artifacts, and generated code
+## 2. Dump Graphs, Fusion Decisions, and Generated Code
 
-Run the harness in the selected environment:
+Run in a fresh process with a dedicated `TORCHINDUCTOR_CACHE_DIR` so cache hits do not skip artifact emission (never delete a shared user cache):
 
 ```bash
-TORCH_LOGS="graph_code,graph_breaks,output_code" \
+TORCHINDUCTOR_CACHE_DIR=/tmp/inductor-inspect-cache \
+  TORCH_LOGS="+graph_breaks,aot_graphs,inductor,output_code,guards" \
   TORCH_COMPILE_DEBUG=1 TORCH_COMPILE_DEBUG_DIR=/tmp/baseline-debug \
   python inspect_baseline.py 2> /tmp/baseline-compile.log
 ```
 
-Use a fresh process. If a cache hit omits the needed compiler artifacts, give
-the inspection run a fresh `TORCHINDUCTOR_CACHE_DIR`; do not delete a shared
-cache. Bound compilation workers with `TORCHINDUCTOR_COMPILE_THREADS` when
-resources are shared. Follow the artifact paths printed by the installed
-version rather than hardcoding its run-directory naming convention.
+Use `TORCHINDUCTOR_COMPILE_THREADS=4` on shared hosts to cap compile workers, and run `TORCH_LOGS=help python -c "import torch"` to list log components available in the installed PyTorch build.
 
-| Evidence | Inspect for |
+| Artifact / log section | What to extract for kernel design |
 | --- | --- |
-| `graph_code` / FX graph | Captured operators, dimensions, dtypes, reductions, and graph boundaries |
-| `graph_breaks` | Eager regions and host boundaries that affect actual execution |
-| `fx_graph_transformed.py` | Graph after compiler transformations/decompositions |
-| `ir_pre_fusion.txt`, `ir_post_fusion.txt` | Inductor's buffer dependencies and fusion groups |
-| `output_code.py` or emitted source | Actual launches/library calls, intermediates, allocation, strides, and indexing |
-| `guards`, `recompiles` logs | Shape/stride/scalar assumptions and specialization changes |
+| `graph_breaks` | Python/host fallbacks splitting execution into separate compiled regions |
+| `aot_graphs` (`fw_graph`, `bw_graph`) | Joint forward/backward primal decompositions, saved-for-backward tensors, and dtype promotions |
+| `fx_graph_transformed.py` / `fx_graph_runnable.py` | Post-decomposition ATen ops and standalone runnable FX reproducer |
+| `ir_pre_fusion.txt` vs. `ir_post_fusion.txt` | Which pointwise/reduction buffers Inductor fused vs. materialized to global DRAM |
+| `output_code.py` | Actual Triton kernels and `extern_kernels` (cuBLAS/cuDNN) calls, grid/tile launch configs, and scratch allocations |
+| `guards` (and `TORCH_LOGS="guards,recompiles"`) | Static shape, stride-order, alignment, and scalar specialization assumptions |
 
-The debug directory can include `fx_graph_runnable.py` for reproducing a graph.
-Artifact availability and names depend on the version, backend, and cache.
-For a focused question, add only the relevant logs, for example
-`TORCH_LOGS="guards,recompiles"` while exercising the intended shape cases.
-Inspect available names with `TORCH_LOGS=help python -c 'import torch'`.
+## 3. Correlate Artifacts with Timeline and `do_bench`
 
-These artifacts show selected compiler boundaries, not every lowering pass.
-Generated code may call external libraries or emit Triton kernels. Read it to
-explain dataflow, fusion, and launch structure; choose the custom TileLang/CUDA
-schedule based on the requested contract and measurements.
+1. **Attribute kernels per path**: wrap `eager_fn(*args)` and `compiled_fn(*args)` in distinct `record_function("baseline.eager")` and `record_function("baseline.compiled")` blocks using the [warmed `torch.profiler` recipe](../SKILL.md) (with `TORCH_LOGS` and `TORCH_COMPILE_DEBUG` unset). Map the dominant GPU kernels in `baseline.compiled` directly to `output_code.py` functions:
 
-## Correlate with the warmed execution profile
+```python
+from torch.profiler import ProfilerActivity, profile, record_function
+from tilelang.profiler import do_bench
 
-Use the [torch profiling workflow](../SKILL.md) with distinct
-`baseline.eager` and `baseline.compiled` ranges. Capture after compilation and
-warmup, and inspect which device kernels/copies belong to each range. Keep a
-separate uninstrumented [benchmark](../../profiling-tilelang-programs/SKILL.md)
-for comparable latency. Re-run it without compiler-debug logging when timing.
+# Run WITHOUT TORCH_LOGS / TORCH_COMPILE_DEBUG after warming both callables:
+with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+    for _ in range(10):
+        with record_function("baseline.eager"):
+            eager_fn(*args)
+        with record_function("baseline.compiled"):
+            compiled_fn(*args)
+    torch.cuda.synchronize()
 
-Connect an expensive region to its graph operators and generated calls.
-Check whether a temporary/copy actually survives lowering and whether a fused
-region already avoids the launches seen in eager execution. For backward,
-include required zeroing/conversion and all gradient kernels in the scope.
-Graph breaks, library calls, and host work can matter as much as generated
-kernel count; do not infer operation latency by counting source operators.
+print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=20))
+eager_ms = do_bench(lambda: eager_fn(*args), backend="event", return_mode="median")
+comp_ms  = do_bench(lambda: compiled_fn(*args), backend="event", return_mode="median")
+print(f"eager: {eager_ms:.3f} ms | torch.compile: {comp_ms:.3f} ms ({eager_ms / comp_ms:.2f}x)")
+```
+2. **Benchmark cleanly**: measure uninstrumented median latency for both `eager_fn` and `compiled_fn` with [`do_bench(..., return_mode="median")`](../../profiling-tilelang-programs/SKILL.md) so speedups are reported against **both** eager PyTorch and `torch.compile`.
+3. **Define the TileLang kernel contract**:
+   - Exact operator subgraph boundary to replace (and whether backward must be custom too).
+   - Required input/output shapes, strides, accumulation dtypes, and saved-tensor contract.
+   - Specific bottleneck observed in `compiled_fn` (e.g., unfused `[B, H, S, S]` materialization, extra layout transpose, split reduction launches, or suboptimal tile/MMA schedule).
 
-## Output for the draft stage
-
-Carry forward the baseline entrypoint and invocation, input/output contract,
-validated eager/compiled outputs, compile settings, separate baseline timings,
-and paths to the relevant graph/code/profile artifacts. State:
-
-- Which operator or region the custom kernel will replace, including boundaries.
-- Which intermediates, layout conversions, reductions, and state must be preserved.
-- Which observed cost motivates the implementation and how improvement will be measured.
-
-If compilation fails or the backend is unavailable, retain the validated eager
-baseline and profile it. Record the compiler failure and missing evidence;
-do not report an eager fallback as a compiled baseline. Continue drafting from
-the available source/profile evidence when that is sufficient for the task.
-
-The inspected PyTorch implementation exposes these controls in
-`torch/_logging/_registrations.py`, `torch/_inductor/debug.py`, and
-`torch/_dynamo/config.py`. Check the active installation when upgrading.
+If `torch.compile` fails on the baseline, record the exact compiler error, keep the validated eager baseline as the reference, and proceed from eager `torch.profiler` attribution.

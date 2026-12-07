@@ -12,7 +12,7 @@ retain this section order.
 
 > **Status:** Proposed | In implementation | Implemented | Validated<br>
 > **Scope:** <supported operation, shapes, dtypes, forward/backward><br>
-> **Target:** <GPU architecture, TileLang version, backend><br>
+> **Target:** <GPU architecture, TileLang or CuTe C++ stack, backend><br>
 > **Evidence date:** <YYYY-MM-DD>
 
 ## Overview
@@ -53,7 +53,7 @@ roles are not obvious.>
 
 | Tensor/buffer | Shape and dtype | Scope | Producer → consumer | Reason |
 | --- | --- | --- | --- | --- |
-| <name> | <tile shape, dtype> | <global/shared/fragment/local> | <stages> | <reuse/layout/accumulation> |
+| <name> | <tile shape, dtype> | <global/shared.dyn/shared.tmem/local.fragment/local.var> | <stages> | <reuse/layout/accumulation> |
 
 <Add a memory-flow or lifetime figure when reuse, aliasing, or asynchronous
 completion is central to the design.>
