@@ -1,82 +1,12 @@
 # 6.4. Coredump Attributes Control API
 
-**Source:** group__CUDA__COREDUMP.html
-
-
-#  6.4. Coredump Attributes Control API
+**Source:** [group__CUDA__COREDUMP.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__COREDUMP.html)
 
 This section describes the coredump attribute control functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUCoredumpGenerationFlags
-
-
-Flags for controlling coredump contents.
-
-CUcoredumpSettings
-
-
-Flags for choosing a coredump attribute to get/set.
-
-Functions
-
-CUresult cuCoredumpDeregisterCompleteCallback(CUcoredumpCallbackHandle callback)
-
-
-Deregister a previously registered coredump complete callback.
-
-CUresult cuCoredumpDeregisterStartCallback(CUcoredumpCallbackHandle callback)
-
-
-Deregister a previously registered coredump start callback.
-
-CUresult cuCoredumpGetAttribute(CUcoredumpSettings attrib, void *value, size_t *size)
-
-
-Allows caller to fetch a coredump attribute value for the current context.
-
-CUresult cuCoredumpGetAttributeGlobal(CUcoredumpSettings attrib, void *value, size_t *size)
-
-
-Allows caller to fetch a coredump attribute value for the entire application.
-
-CUresult cuCoredumpRegisterCompleteCallback(CUcoredumpStatusCallback callback, void *userData, CUcoredumpCallbackHandle *callbackOut)
-
-
-Register a callback to be invoked when a GPU coredump completes.
-
-CUresult cuCoredumpRegisterStartCallback(CUcoredumpStatusCallback callback, void *userData, CUcoredumpCallbackHandle *callbackOut)
-
-
-Register a callback to be invoked when a GPU coredump begins.
-
-CUresult cuCoredumpSetAttribute(CUcoredumpSettings attrib, void *value, size_t *size)
-
-
-Allows caller to set a coredump attribute value for the current context.
-
-CUresult cuCoredumpSetAttributeGlobal(CUcoredumpSettings attrib, void *value, size_t *size)
-
-
-Allows caller to set a coredump attribute value globally.
-
-Typedefs
-
-CUcoredumpCallbackHandle
-
-
-Opaque handle representing a registered coredump status callback.
-
-CUcoredumpStatusCallback
-
-
-Callback function prototype for GPU coredump status notifications.
 
 ##  6.4.1. Enumerations
 
 enum CUCoredumpGenerationFlags
-
 
 
 Flags for controlling coredump contents.
@@ -86,57 +16,43 @@ _Values:_
 enumerator CU_COREDUMP_DEFAULT_FLAGS = 0
 
 
-
 enumerator CU_COREDUMP_SKIP_NONRELOCATED_ELF_IMAGES = (1 << 0)
-
 
 
 enumerator CU_COREDUMP_SKIP_GLOBAL_MEMORY = (1 << 1)
 
 
-
 enumerator CU_COREDUMP_SKIP_SHARED_MEMORY = (1 << 2)
-
 
 
 enumerator CU_COREDUMP_SKIP_LOCAL_MEMORY = (1 << 3)
 
 
-
 enumerator CU_COREDUMP_SKIP_ABORT = (1 << 4)
-
 
 
 enumerator CU_COREDUMP_SKIP_CONSTBANK_MEMORY = (1 << 5)
 
 
-
 enumerator CU_COREDUMP_GZIP_COMPRESS = (1 << 6)
-
 
 
 enumerator CU_COREDUMP_FAULTED_CONTEXTS_ONLY = (1 << 7)
 
 
-
 enumerator CU_COREDUMP_SKIP_TENSOR_MEMORY = (1 << 8)
-
 
 
 enumerator CU_COREDUMP_NO_ERRBAR_AT_EXIT = (1 << 30)
 
 
-
 enumerator CU_COREDUMP_LOG_ONLY = (1 << 31)
-
 
 
 enumerator CU_COREDUMP_LIGHTWEIGHT_FLAGS = CU_COREDUMP_SKIP_NONRELOCATED_ELF_IMAGES | CU_COREDUMP_SKIP_GLOBAL_MEMORY | CU_COREDUMP_SKIP_SHARED_MEMORY | CU_COREDUMP_SKIP_LOCAL_MEMORY | CU_COREDUMP_SKIP_CONSTBANK_MEMORY | CU_COREDUMP_SKIP_TENSOR_MEMORY
 
 
-
 enum CUcoredumpSettings
-
 
 
 Flags for choosing a coredump attribute to get/set.
@@ -146,39 +62,30 @@ _Values:_
 enumerator CU_COREDUMP_ENABLE_ON_EXCEPTION = 1
 
 
-
 enumerator CU_COREDUMP_TRIGGER_HOST
-
 
 
 enumerator CU_COREDUMP_LIGHTWEIGHT
 
 
-
 enumerator CU_COREDUMP_ENABLE_USER_TRIGGER
-
 
 
 enumerator CU_COREDUMP_FILE
 
 
-
 enumerator CU_COREDUMP_PIPE
-
 
 
 enumerator CU_COREDUMP_GENERATION_FLAGS
 
 
-
 enumerator CU_COREDUMP_MAX
-
 
 
 ##  6.4.2. Functions
 
 CUresult cuCoredumpDeregisterCompleteCallback(CUcoredumpCallbackHandle callback)
-
 
 
 Deregister a previously registered coredump complete callback.
@@ -206,7 +113,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED
 CUresult cuCoredumpDeregisterStartCallback(CUcoredumpCallbackHandle callback)
 
 
-
 Deregister a previously registered coredump start callback.
 
 This function removes a callback that was registered with cuCoredumpRegisterStartCallback. The callback handle becomes invalid after this call.
@@ -230,7 +136,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED
 
 CUresult cuCoredumpGetAttribute(CUcoredumpSettings attrib, void *value, size_t *size)
-
 
 
 Allows caller to fetch a coredump attribute value for the current context.
@@ -304,7 +209,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_DEI
 CUresult cuCoredumpGetAttributeGlobal(CUcoredumpSettings attrib, void *value, size_t *size)
 
 
-
 Allows caller to fetch a coredump attribute value for the entire application.
 
 Returns in `*value` the requested value specified by `attrib`. It is up to the caller to ensure that the data type and size of `*value` matches the request.
@@ -376,7 +280,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuCoredumpRegisterCompleteCallback(CUcoredumpStatusCallback callback, void *userData, CUcoredumpCallbackHandle *callbackOut)
 
 
-
 Register a callback to be invoked when a GPU coredump completes.
 
 This function registers a callback that will be called when a GPU coredump has been fully collected and written to disk. Callbacks are executed in the order they were registered. The same callback function can be registered multiple times with different userData, and each registration will receive a unique handle.
@@ -407,7 +310,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_OUT
 CUresult cuCoredumpRegisterStartCallback(CUcoredumpStatusCallback callback, void *userData, CUcoredumpCallbackHandle *callbackOut)
 
 
-
 Register a callback to be invoked when a GPU coredump begins.
 
 This function registers a callback that will be called when a GPU coredump is initiated, before any coredump data is collected. Callbacks are executed in the order they were registered. The same callback function can be registered multiple times with different userData, and each registration will receive a unique handle.
@@ -436,7 +338,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuCoredumpSetAttribute(CUcoredumpSettings attrib, void *value, size_t *size)
-
 
 
 Allows caller to set a coredump attribute value for the current context.
@@ -516,7 +417,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_CONTEXT_IS_DESTROYED, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuCoredumpSetAttributeGlobal(CUcoredumpSettings attrib, void *value, size_t *size)
-
 
 
 Allows caller to set a coredump attribute value globally.
@@ -600,13 +500,11 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED
 typedef struct CUcoredumpCallbackEntry_st *CUcoredumpCallbackHandle
 
 
-
 Opaque handle representing a registered coredump status callback.
 
 This handle is returned when registering a callback and must be provided when deregistering the callback.
 
 typedef void (*CUcoredumpStatusCallback)(void *userData, int pid, CUdevice dev)
-
 
 
 Callback function prototype for GPU coredump status notifications.

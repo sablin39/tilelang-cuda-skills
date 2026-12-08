@@ -1,23 +1,12 @@
 # 6.11. Driver Entry Point Access
 
-**Source:** group__CUDA__DRIVER__ENTRY__POINT.html
-
-
-#  6.11. Driver Entry Point Access
+**Source:** [group__CUDA__DRIVER__ENTRY__POINT.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DRIVER__ENTRY__POINT.html)
 
 This section describes the driver entry point access functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuGetProcAddress(const char *symbol, void **pfn, int cudaVersion, cuuint64_t flags, CUdriverProcAddressQueryResult *symbolStatus)
-
-
-Returns the requested driver API function pointer.
 
 ##  6.11.1. Functions
 
 CUresult cuGetProcAddress(const char *symbol, void **pfn, int cudaVersion, cuuint64_t flags, CUdriverProcAddressQueryResult *symbolStatus)
-
 
 
 Returns the requested driver API function pointer.

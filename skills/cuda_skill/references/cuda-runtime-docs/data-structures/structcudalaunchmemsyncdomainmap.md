@@ -1,12 +1,8 @@
 # 7.45. cudaLaunchMemSyncDomainMap
 
-**Source:** structcudaLaunchMemSyncDomainMap.html
-
-
-#  7.45. cudaLaunchMemSyncDomainMap
+**Source:** [structcudaLaunchMemSyncDomainMap.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaLaunchMemSyncDomainMap.html)
 
 struct cudaLaunchMemSyncDomainMap
-
 
 
 Memory Synchronization Domain map.
@@ -22,11 +18,9 @@ Public Members
 unsigned char default_
 
 
-
 The default domain ID to use for designated kernels.
 
 unsigned char remote
-
 
 
 The remote domain ID to use for designated kernels.

@@ -1,195 +1,14 @@
 # 6.3. Device Management
 
-**Source:** group__CUDART__DEVICE.html
-
-
-#  6.3. Device Management
+**Source:** [group__CUDART__DEVICE.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__DEVICE.html)
 
 impl_private
 
 This section describes the device management functions of the CUDA runtime application programming interface.
 
-Functions
-
-__host__ cudaError_t cudaChooseDevice(int *device, const struct cudaDeviceProp *prop)
-
-
-Select compute-device which best matches criteria.
-
-__host__ cudaError_t cudaDeviceFlushGPUDirectRDMAWrites(enum cudaFlushGPUDirectRDMAWritesTarget target, enum cudaFlushGPUDirectRDMAWritesScope scope)
-
-
-Blocks until remote writes are visible to the specified scope.
-
-__host__ cudaError_t cudaDeviceGetAttribute(int *value, enum cudaDeviceAttr attr, int device)
-
-
-Returns information about the device.
-
-__host__ cudaError_t cudaDeviceGetByPCIBusId(int *device, const char *pciBusId)
-
-
-Returns a handle to a compute device.
-
-__host__ cudaError_t cudaDeviceGetCacheConfig(enum cudaFuncCache *pCacheConfig)
-
-
-Returns the preferred cache configuration for the current device.
-
-__host__ cudaError_t cudaDeviceGetDefaultMemPool(cudaMemPool_t *memPool, int device)
-
-
-Returns the default mempool of a device.
-
-__host__ cudaError_t cudaDeviceGetHostAtomicCapabilities(unsigned int *capabilities, const enum cudaAtomicOperation *operations, unsigned int count, int device)
-
-
-Queries details about atomic operations supported between the device and host.
-
-__host__ cudaError_t cudaDeviceGetLimit(size_t *pValue, enum cudaLimit limit)
-
-
-Return resource limits.
-
-__host__ cudaError_t cudaDeviceGetMemPool(cudaMemPool_t *memPool, int device)
-
-
-Gets the current mempool for a device.
-
-__host__ cudaError_t cudaDeviceGetNvSciSyncAttributes(void *nvSciSyncAttrList, int device, int flags)
-
-
-Return NvSciSync attributes that this device can support.
-
-__host__ cudaError_t cudaDeviceGetP2PAtomicCapabilities(unsigned int *capabilities, const enum cudaAtomicOperation *operations, unsigned int count, int srcDevice, int dstDevice)
-
-
-Queries details about atomic operations supported between two devices.
-
-__host__ cudaError_t cudaDeviceGetP2PAttribute(int *value, enum cudaDeviceP2PAttr attr, int srcDevice, int dstDevice)
-
-
-Queries attributes of the link between two devices.
-
-__host__ cudaError_t cudaDeviceGetPCIBusId(char *pciBusId, int len, int device)
-
-
-Returns a PCI Bus Id string for the device.
-
-__host__ cudaError_t cudaDeviceGetStreamPriorityRange(int *leastPriority, int *greatestPriority)
-
-
-Returns numerical values that correspond to the least and greatest stream priorities.
-
-__host__ cudaError_t cudaDeviceGetTexture1DLinearMaxWidth(size_t *maxWidthInElements, const struct cudaChannelFormatDesc *fmtDesc, int device)
-
-
-Returns the maximum number of elements allocatable in a 1D linear texture for a given element size.
-
-__host__ cudaError_t cudaDeviceRegisterAsyncNotification(int device, cudaAsyncCallback callbackFunc, void *userData, cudaAsyncCallbackHandle_t *callback)
-
-
-Registers a callback function to receive async notifications.
-
-__host__ cudaError_t cudaDeviceReset(void)
-
-
-Destroy all allocations and reset all state on the current device in the current process.
-
-__host__ cudaError_t cudaDeviceSetCacheConfig(enum cudaFuncCache cacheConfig)
-
-
-Sets the preferred cache configuration for the current device.
-
-__host__ cudaError_t cudaDeviceSetLimit(enum cudaLimit limit, size_t value)
-
-
-Set resource limits.
-
-__host__ cudaError_t cudaDeviceSetMemPool(int device, cudaMemPool_t memPool)
-
-
-Sets the current memory pool of a device.
-
-__host__ cudaError_t cudaDeviceSynchronize(void)
-
-
-Wait for compute device to finish.
-
-__host__ cudaError_t cudaDeviceUnregisterAsyncNotification(int device, cudaAsyncCallbackHandle_t callback)
-
-
-Unregisters an async notification callback.
-
-__host__ cudaError_t cudaGetDevice(int *device)
-
-
-Returns which device is currently being used.
-
-__host__ cudaError_t cudaGetDeviceCount(int *count)
-
-
-Returns the number of compute-capable devices.
-
-__host__ cudaError_t cudaGetDeviceFlags(unsigned int *flags)
-
-
-Gets the flags for the current device.
-
-__host__ cudaError_t cudaGetDeviceProperties(struct cudaDeviceProp *prop, int device)
-
-
-Returns information about the compute-device.
-
-__host__ cudaError_t cudaInitDevice(int device, unsigned int deviceFlags, unsigned int flags)
-
-
-Initialize device to be used for GPU executions.
-
-__host__ cudaError_t cudaIpcCloseMemHandle(void *devPtr)
-
-
-Attempts to close memory mapped with cudaIpcOpenMemHandle.
-
-__host__ cudaError_t cudaIpcGetEventHandle(cudaIpcEventHandle_t *handle, cudaEvent_t event)
-
-
-Gets an interprocess handle for a previously allocated event.
-
-__host__ cudaError_t cudaIpcGetMemHandle(cudaIpcMemHandle_t *handle, void *devPtr)
-
-
-Gets an interprocess memory handle for an existing device memory allocation.
-
-__host__ cudaError_t cudaIpcOpenEventHandle(cudaEvent_t *event, cudaIpcEventHandle_t handle)
-
-
-Opens an interprocess event handle for use in the current process.
-
-__host__ cudaError_t cudaIpcOpenMemHandle(void **devPtr, cudaIpcMemHandle_t handle, unsigned int flags)
-
-
-Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
-
-__host__ cudaError_t cudaSetDevice(int device)
-
-
-Set device to be used for GPU executions.
-
-__host__ cudaError_t cudaSetDeviceFlags(unsigned int flags)
-
-
-Sets flags to be used for device executions.
-
-__host__ cudaError_t cudaSetValidDevices(int *device_arr, int len)
-
-
-Set a list of devices that can be used for CUDA.
-
 ##  6.3.1. Functions
 
 __host__ cudaError_t cudaChooseDevice(int *device, const struct cudaDeviceProp *prop)
-
 
 
 Select compute-device which best matches criteria.
@@ -202,7 +21,7 @@ cudaGetDeviceCount, cudaGetDevice, cudaSetDevice, cudaGetDeviceProperties, cudaI
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -228,7 +47,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceFlushGPUDirectRDMAWrites(enum cudaFlushGPUDirectRDMAWritesTarget target, enum cudaFlushGPUDirectRDMAWritesScope scope)
 
 
-
 Blocks until remote writes are visible to the specified scope.
 
 Blocks until remote writes to the target context via mappings created through GPUDirect RDMA APIs, like nvidia_p2p_get_pages (see <https://docs.nvidia.com/cuda/gpudirect-rdma> for more information), are visible to the specified scope.
@@ -243,7 +61,7 @@ See also
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -264,10 +82,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorNotSupported
+cudaSuccess, cudaErrorNotSupported,
 
 __host__ cudaError_t cudaDeviceGetAttribute(int *value, enum cudaDeviceAttr attr, int device)
-
 
 
 Returns information about the device.
@@ -280,7 +97,7 @@ cudaGetDeviceCount, cudaGetDevice, cudaSetDevice, cudaChooseDevice, cudaGetDevic
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -308,7 +125,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceGetByPCIBusId(int *device, const char *pciBusId)
 
 
-
 Returns a handle to a compute device.
 
 Returns in `*device` a device ordinal given a PCI bus ID string.
@@ -321,7 +137,7 @@ cudaDeviceGetPCIBusId, ::cuDeviceGetByPCIBusId
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -347,7 +163,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDevice
 __host__ cudaError_t cudaDeviceGetCacheConfig(enum cudaFuncCache *pCacheConfig)
 
 
-
 Returns the preferred cache configuration for the current device.
 
 On devices where the L1 cache and shared memory use the same hardware resources, this returns through `pCacheConfig` the preferred cache configuration for the current device. This is only a preference. The runtime will use the requested configuration if possible, but it is free to choose a different configuration if required to execute functions.
@@ -371,7 +186,7 @@ cudaDeviceSetCacheConfig, cudaFuncSetCacheConfig (C API), cudaFuncSetCacheConfig
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -394,7 +209,6 @@ cudaSuccess
 __host__ cudaError_t cudaDeviceGetDefaultMemPool(cudaMemPool_t *memPool, int device)
 
 
-
 Returns the default mempool of a device.
 
 The default mempool of a device contains device memory from that device.
@@ -405,7 +219,7 @@ See also
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -423,7 +237,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue cudaErrorNotSupported
 __host__ cudaError_t cudaDeviceGetHostAtomicCapabilities(unsigned int *capabilities, const enum cudaAtomicOperation *operations, unsigned int count, int device)
 
 
-
 Queries details about atomic operations supported between the device and host.
 
 Returns in `*capabilities` the details about requested atomic `*operations` over the the link between `dev` and the host. The allocated size of `*operations` and `*capabilities` must be `count`.
@@ -439,6 +252,8 @@ See also
 cudaDeviceGetAttribute, cudaDeviceGetP2PAtomicCapabilities, ::cuDeviceGeHostAtomicCapabilities
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -458,7 +273,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaDeviceGetLimit(size_t *pValue, enum cudaLimit limit)
-
 
 
 Return resource limits.
@@ -486,7 +300,7 @@ cudaDeviceSetLimit, ::cuCtxGetLimit
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -512,7 +326,6 @@ cudaSuccess, cudaErrorUnsupportedLimit, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceGetMemPool(cudaMemPool_t *memPool, int device)
 
 
-
 Gets the current mempool for a device.
 
 Returns the last pool provided to cudaDeviceSetMemPool for this device or the device’s default memory pool if cudaDeviceSetMemPool has never been called. By default the current mempool is the default mempool for a device, otherwise the returned pool must have been set with ::cuDeviceSetMemPool or cudaDeviceSetMemPool.
@@ -523,7 +336,7 @@ See also
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -539,7 +352,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue cudaErrorNotSupported
 
 __host__ cudaError_t cudaDeviceGetNvSciSyncAttributes(void *nvSciSyncAttrList, int device, int flags)
-
 
 
 Return NvSciSync attributes that this device can support.
@@ -596,7 +408,6 @@ Returns
 __host__ cudaError_t cudaDeviceGetP2PAtomicCapabilities(unsigned int *capabilities, const enum cudaAtomicOperation *operations, unsigned int count, int srcDevice, int dstDevice)
 
 
-
 Queries details about atomic operations supported between two devices.
 
 Returns in `*capabilities` the details about requested atomic `*operations` over the the link between `srcDevice` and `dstDevice`. The allocated size of `*operations` and `*capabilities` must be `count`.
@@ -612,6 +423,8 @@ See also
 cudaDeviceGetP2PAttribute, ::cuDeviceGetP2PAttribute, ::cuDeviceGetP2PAtomicCapabilities
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -633,7 +446,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaDeviceGetP2PAttribute(int *value, enum cudaDeviceP2PAttr attr, int srcDevice, int dstDevice)
-
 
 
 Queries attributes of the link between two devices.
@@ -661,7 +473,7 @@ cudaDeviceEnablePeerAccess, cudaDeviceDisablePeerAccess, cudaDeviceCanAccessPeer
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -691,7 +503,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceGetPCIBusId(char *pciBusId, int len, int device)
 
 
-
 Returns a PCI Bus Id string for the device.
 
 Returns an ASCII string identifying the device `dev` in the NULL-terminated string pointed to by `pciBusId`. `len` specifies the maximum length of the string that may be returned.
@@ -704,7 +515,7 @@ cudaDeviceGetByPCIBusId, ::cuDeviceGetPCIBusId
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -732,7 +543,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDevice
 __host__ cudaError_t cudaDeviceGetStreamPriorityRange(int *leastPriority, int *greatestPriority)
 
 
-
 Returns numerical values that correspond to the least and greatest stream priorities.
 
 Returns in `*leastPriority` and `*greatestPriority` the numerical values that correspond to the least and greatest stream priorities respectively. Stream priorities follow a convention where lower numbers imply greater priorities. The range of meaningful stream priorities is given by [`*greatestPriority`, `*leastPriority`]. If the user attempts to create a stream with a priority value that is outside the the meaningful range as specified by this API, the priority is automatically clamped down or up to either `*leastPriority` or `*greatestPriority` respectively. See cudaStreamCreateWithPriority for details on creating a priority stream. A NULL may be passed in for `*leastPriority` or `*greatestPriority` if the value is not desired.
@@ -745,7 +555,7 @@ cudaStreamCreateWithPriority, cudaStreamGetPriority, ::cuCtxGetStreamPriorityRan
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -771,7 +581,6 @@ cudaSuccess
 __host__ cudaError_t cudaDeviceGetTexture1DLinearMaxWidth(size_t *maxWidthInElements, const struct cudaChannelFormatDesc *fmtDesc, int device)
 
 
-
 Returns the maximum number of elements allocatable in a 1D linear texture for a given element size.
 
 Returns in `maxWidthInElements` the maximum number of elements allocatable in a 1D linear texture for given format descriptor `fmtDesc`.
@@ -782,7 +591,7 @@ See also
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -808,7 +617,6 @@ cudaSuccess, cudaErrorUnsupportedLimit, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceRegisterAsyncNotification(int device, cudaAsyncCallback callbackFunc, void *userData, cudaAsyncCallbackHandle_t *callback)
 
 
-
 Registers a callback function to receive async notifications.
 
 Registers `callbackFunc` to receive async notifications.
@@ -826,6 +634,8 @@ See also
 cudaDeviceUnregisterAsyncNotification
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -845,7 +655,6 @@ Returns
 cudaSuccess cudaErrorNotSupported cudaErrorInvalidDevice cudaErrorInvalidValue cudaErrorNotPermitted cudaErrorUnknown
 
 __host__ cudaError_t cudaDeviceReset(void)
-
 
 
 Destroy all allocations and reset all state on the current device in the current process.
@@ -868,7 +677,7 @@ If a non-primary ::CUcontext is current to the thread, cudaDeviceReset() will de
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -884,7 +693,6 @@ Returns
 cudaSuccess
 
 __host__ cudaError_t cudaDeviceSetCacheConfig(enum cudaFuncCache cacheConfig)
-
 
 
 Sets the preferred cache configuration for the current device.
@@ -912,7 +720,7 @@ cudaDeviceGetCacheConfig, cudaFuncSetCacheConfig (C API), cudaFuncSetCacheConfig
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -933,7 +741,6 @@ Returns
 cudaSuccess
 
 __host__ cudaError_t cudaDeviceSetLimit(enum cudaLimit limit, size_t value)
-
 
 
 Set resource limits.
@@ -963,7 +770,7 @@ cudaDeviceGetLimit, ::cuCtxSetLimit
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -989,7 +796,6 @@ cudaSuccess, cudaErrorUnsupportedLimit, cudaErrorInvalidValue, cudaErrorMemoryAl
 __host__ cudaError_t cudaDeviceSetMemPool(int device, cudaMemPool_t memPool)
 
 
-
 Sets the current memory pool of a device.
 
 The memory pool must be local to the specified device. Unless a mempool is specified in the cudaMallocAsync call, cudaMallocAsync allocates from the current mempool of the provided stream’s device. By default, a device’s current memory pool is its default memory pool.
@@ -1004,7 +810,7 @@ Use cudaMallocFromPoolAsync to specify asynchronous allocations from a device di
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1016,7 +822,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue cudaErrorInvalidDevice cudaErrorNotSupported
 
 __host__ cudaError_t cudaDeviceSynchronize(void)
-
 
 
 Wait for compute device to finish.
@@ -1033,7 +838,7 @@ Use of cudaDeviceSynchronize in device code was deprecated in CUDA 11.6 and remo
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1051,7 +856,6 @@ cudaSuccess, cudaErrorStreamCaptureUnsupported
 __host__ cudaError_t cudaDeviceUnregisterAsyncNotification(int device, cudaAsyncCallbackHandle_t callback)
 
 
-
 Unregisters an async notification callback.
 
 Unregisters `callback` so that the corresponding callback function will stop receiving async notifications.
@@ -1061,6 +865,8 @@ See also
 cudaDeviceRegisterAsyncNotification
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1078,7 +884,6 @@ cudaSuccess cudaErrorNotSupported cudaErrorInvalidDevice cudaErrorInvalidValue c
 __host__ cudaError_t cudaGetDevice(int *device)
 
 
-
 Returns which device is currently being used.
 
 Returns in `*device` the current device for the calling host thread.
@@ -1089,7 +894,7 @@ cudaGetDeviceCount, cudaSetDevice, cudaGetDeviceProperties, cudaChooseDevice, ::
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1107,10 +912,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, ::cudaErrorDeviceUnavailable
+cudaSuccess, cudaErrorInvalidValue, ::cudaErrorDeviceUnavailable,
 
 __host__ cudaError_t cudaGetDeviceCount(int *count)
-
 
 
 Returns the number of compute-capable devices.
@@ -1123,7 +927,7 @@ cudaGetDevice, cudaSetDevice, cudaGetDeviceProperties, cudaChooseDevice, cudaIni
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1146,7 +950,6 @@ cudaSuccess
 __host__ cudaError_t cudaGetDeviceFlags(unsigned int *flags)
 
 
-
 Gets the flags for the current device.
 
 Returns in `flags` the flags for the current device. If there is a current device for the calling thread, the flags for the device are returned. If there is no current device, the flags for the first device are returned, which may be the default flags. Compare to the behavior of cudaSetDeviceFlags.
@@ -1163,7 +966,7 @@ cudaGetDevice, cudaGetDeviceProperties, cudaSetDevice, cudaSetDeviceFlags, cudaI
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1186,7 +989,6 @@ cudaSuccess, cudaErrorInvalidDevice
 __host__ cudaError_t cudaGetDeviceProperties(struct cudaDeviceProp *prop, int device)
 
 
-
 Returns information about the compute-device.
 
 Returns in `*prop` the properties of device `dev`.
@@ -1197,7 +999,7 @@ cudaGetDeviceCount, cudaGetDevice, cudaSetDevice, cudaChooseDevice, cudaDeviceGe
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1223,7 +1025,6 @@ cudaSuccess, cudaErrorInvalidDevice
 __host__ cudaError_t cudaInitDevice(int device, unsigned int deviceFlags, unsigned int flags)
 
 
-
 Initialize device to be used for GPU executions.
 
 This function will initialize the CUDA Runtime structures and primary context on `device` when called, but the context will not be made current to `device`.
@@ -1238,7 +1039,7 @@ cudaGetDeviceCount, cudaGetDevice, cudaGetDeviceProperties, cudaChooseDevice, cu
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1261,10 +1062,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidDevice
+cudaSuccess, cudaErrorInvalidDevice,
 
 __host__ cudaError_t cudaIpcCloseMemHandle(void *devPtr)
-
 
 
 Attempts to close memory mapped with cudaIpcOpenMemHandle.
@@ -1298,7 +1098,6 @@ Returns
 cudaSuccess, cudaErrorMapBufferObjectFailed, cudaErrorNotSupported, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaIpcGetEventHandle(cudaIpcEventHandle_t *handle, cudaEvent_t event)
-
 
 
 Gets an interprocess handle for a previously allocated event.
@@ -1337,7 +1136,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorMemoryAllocation, cudaErro
 __host__ cudaError_t cudaIpcGetMemHandle(cudaIpcMemHandle_t *handle, void *devPtr)
 
 
-
 Gets an interprocess memory handle for an existing device memory allocation.
 
 Takes a pointer to the base of an existing device memory allocation created with cudaMalloc and exports it for use in another process. This is a lightweight operation and may be called multiple times on an allocation without adverse effects.
@@ -1374,7 +1172,6 @@ cudaSuccess, cudaErrorMemoryAllocation, cudaErrorMapBufferObjectFailed, cudaErro
 __host__ cudaError_t cudaIpcOpenEventHandle(cudaEvent_t *event, cudaIpcEventHandle_t handle)
 
 
-
 Opens an interprocess event handle for use in the current process.
 
 Opens an interprocess event handle exported from another process with cudaIpcGetEventHandle. This function returns a cudaEvent_t that behaves like a locally created event with the cudaEventDisableTiming flag specified. This event must be freed with cudaEventDestroy.
@@ -1409,7 +1206,6 @@ Returns
 cudaSuccess, cudaErrorMapBufferObjectFailed, cudaErrorNotSupported, cudaErrorInvalidValue, cudaErrorDeviceUninitialized
 
 __host__ cudaError_t cudaIpcOpenMemHandle(void **devPtr, cudaIpcMemHandle_t handle, unsigned int flags)
-
 
 
 Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
@@ -1468,7 +1264,6 @@ cudaSuccess, cudaErrorMapBufferObjectFailed, cudaErrorInvalidResourceHandle, cud
 __host__ cudaError_t cudaSetDevice(int device)
 
 
-
 Set device to be used for GPU executions.
 
 Sets `device` as the current device for the calling host thread. Valid device id’s are 0 to (cudaGetDeviceCount() \- 1).
@@ -1485,7 +1280,7 @@ cudaGetDeviceCount, cudaGetDevice, cudaGetDeviceProperties, cudaChooseDevice, cu
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1503,10 +1298,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidDevice, ::cudaErrorDeviceUnavailable
+cudaSuccess, cudaErrorInvalidDevice, ::cudaErrorDeviceUnavailable,
 
 __host__ cudaError_t cudaSetDeviceFlags(unsigned int flags)
-
 
 
 Sets flags to be used for device executions.
@@ -1538,7 +1332,7 @@ cudaGetDeviceFlags, cudaGetDeviceCount, cudaGetDevice, cudaGetDeviceProperties, 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1561,7 +1355,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaSetValidDevices(int *device_arr, int len)
 
 
-
 Set a list of devices that can be used for CUDA.
 
 Sets a list of devices for CUDA execution in priority order using `device_arr`. The parameter `len` specifies the number of elements in the list. CUDA will try devices from the list sequentially until it finds one that works. If this function is not called, or if it is called with a `len` of 0, then CUDA will go back to its default behavior of trying devices sequentially from a default list containing all of the available CUDA devices in the system. If a specified device ID in the list does not exist, this function will return cudaErrorInvalidDevice. If `len` is not 0 and `device_arr` is NULL or if `len` exceeds the number of devices in the system, then cudaErrorInvalidValue is returned.
@@ -1572,7 +1365,7 @@ cudaGetDeviceCount, cudaSetDevice, cudaGetDeviceProperties, cudaSetDeviceFlags, 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

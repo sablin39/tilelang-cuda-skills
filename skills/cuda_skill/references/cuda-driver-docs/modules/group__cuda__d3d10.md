@@ -1,41 +1,14 @@
 # 6.8. Direct3D 10 Interoperability
 
-**Source:** group__CUDA__D3D10.html
-
-
-#  6.8. Direct3D 10 Interoperability
+**Source:** [group__CUDA__D3D10.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D10.html)
 
 This section describes the Direct3D 10 interoperability functions of the low-level CUDA driver application programming interface.
 
 Note that mapping of Direct3D 10 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interoperability.
 
-Enumerations
-
-CUd3d10DeviceList
-
-
-CUDA devices corresponding to a D3D10 device.
-
-Functions
-
-CUresult cuD3D10GetDevice(CUdevice *pCudaDevice, IDXGIAdapter *pAdapter)
-
-
-Gets the CUDA device corresponding to a display adapter.
-
-CUresult cuD3D10GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, ID3D10Device *pD3D10Device, CUd3d10DeviceList deviceList)
-
-
-Gets the CUDA devices corresponding to a Direct3D 10 device.
-
-CUresult cuGraphicsD3D10RegisterResource(CUgraphicsResource *pCudaResource, ID3D10Resource *pD3DResource, unsigned int Flags)
-
-
-Register a Direct3D 10 resource for access by CUDA.
-
 APIs
 
-[Direct3D 10 Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D10__DEPRECATED.html#group__cuda__d3d10__deprecated)
+Direct3D 10 Interoperability [DEPRECATED]
 
 
 This section describes deprecated Direct3D 10 interoperability functionality.
@@ -45,7 +18,6 @@ This section describes deprecated Direct3D 10 interoperability functionality.
 enum CUd3d10DeviceList
 
 
-
 CUDA devices corresponding to a D3D10 device.
 
 _Values:_
@@ -53,11 +25,9 @@ _Values:_
 enumerator CU_D3D10_DEVICE_LIST_ALL = 0x01
 
 
-
 The CUDA devices for all GPUs used by a D3D10 device.
 
 enumerator CU_D3D10_DEVICE_LIST_CURRENT_FRAME = 0x02
-
 
 
 The CUDA devices for the GPUs used by a D3D10 device in its currently rendering frame.
@@ -65,13 +35,11 @@ The CUDA devices for the GPUs used by a D3D10 device in its currently rendering 
 enumerator CU_D3D10_DEVICE_LIST_NEXT_FRAME = 0x03
 
 
-
 The CUDA devices for the GPUs to be used by a D3D10 device in the next frame.
 
 ##  6.8.3. Functions
 
 CUresult cuD3D10GetDevice(CUdevice *pCudaDevice, IDXGIAdapter *pAdapter)
-
 
 
 Gets the CUDA device corresponding to a display adapter.
@@ -85,6 +53,8 @@ See also
 cuD3D10GetDevices, ::cudaD3D10GetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -102,7 +72,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuD3D10GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, ID3D10Device *pD3D10Device, CUd3d10DeviceList deviceList)
 
 
-
 Gets the CUDA devices corresponding to a Direct3D 10 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible device corresponding to the Direct3D 10 device `pD3D10Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the CUDA-compatible devices corresponding to the Direct3D 10 device `pD3D10Device`.
@@ -114,6 +83,8 @@ See also
 cuD3D10GetDevice, ::cudaD3D10GetDevices
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -135,7 +106,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NO_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_FOUND, CUDA_ERROR_UNKNOWN
 
 CUresult cuGraphicsD3D10RegisterResource(CUgraphicsResource *pCudaResource, ID3D10Resource *pD3DResource, unsigned int Flags)
-
 
 
 Register a Direct3D 10 resource for access by CUDA.
@@ -211,6 +181,8 @@ See also
 cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsSubResourceGetMappedArray, cuGraphicsResourceGetMappedPointer, ::cudaGraphicsD3D10RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,9 +1,6 @@
 # 6.22. Interactions with the CUDA Driver API
 
-**Source:** group__CUDART__DRIVER.html
-
-
-#  6.22. Interactions with the CUDA Driver API
+**Source:** [group__CUDART__DRIVER.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__DRIVER.html)
 
 This section describes the interactions between the CUDA Driver API and the CUDA Runtime API.
 
@@ -104,22 +101,9 @@ The types ::CUkernel and cudaKernel_t represent the same data type and may be us
 
 In order to use a cudaKernel_t in a CUDA Driver API function which takes a ::CUkernel, it is necessary to explicitly cast the cudaKernel_t to a ::CUkernel.
 
-Functions
-
-__host__ cudaError_t cudaGetFuncBySymbol(cudaFunction_t *functionPtr, const void *symbolPtr)
-
-
-Get pointer to device entry function that matches entry function `symbolPtr` .
-
-__host__ cudaError_t cudaGetKernel(cudaKernel_t *kernelPtr, const void *entryFuncAddr)
-
-
-Get pointer to device kernel that matches entry function `entryFuncAddr` .
-
 ##  6.22.13. Functions
 
 __host__ cudaError_t cudaGetFuncBySymbol(cudaFunction_t *functionPtr, const void *symbolPtr)
-
 
 
 Get pointer to device entry function that matches entry function `symbolPtr`.
@@ -140,7 +124,6 @@ Returns
 cudaSuccess
 
 __host__ cudaError_t cudaGetKernel(cudaKernel_t *kernelPtr, const void *entryFuncAddr)
-
 
 
 Get pointer to device kernel that matches entry function `entryFuncAddr`.

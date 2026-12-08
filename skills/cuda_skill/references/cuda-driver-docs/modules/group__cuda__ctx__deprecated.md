@@ -1,38 +1,12 @@
 # 6.3. Context Management [DEPRECATED]
 
-**Source:** group__CUDA__CTX__DEPRECATED.html
-
-
-#  6.3. Context Management [DEPRECATED]
+**Source:** [group__CUDA__CTX__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__CTX__DEPRECATED.html)
 
 This section describes the deprecated context management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuCtxAttach(CUcontext *pctx, unsigned int flags)
-
-
-Increment a context's usage-count.
-
-CUresult cuCtxDetach(CUcontext ctx)
-
-
-Decrement a context's usage-count.
-
-CUresult cuCtxGetSharedMemConfig(CUsharedconfig *pConfig)
-
-
-Returns the current shared memory configuration for the current context.
-
-CUresult cuCtxSetSharedMemConfig(CUsharedconfig config)
-
-
-Sets the shared memory configuration for the current context.
 
 ##  6.3.1. Functions
 
 CUresult cuCtxAttach(CUcontext *pctx, unsigned int flags)
-
 
 
 Increment a context’s usage-count.
@@ -52,6 +26,8 @@ cuCtxCreate, cuCtxDestroy, cuCtxDetach, cuCtxGetApiVersion, cuCtxGetCacheConfig,
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -66,7 +42,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuCtxDetach(CUcontext ctx)
-
 
 
 Decrement a context’s usage-count.
@@ -84,6 +59,8 @@ cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevi
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -95,7 +72,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuCtxGetSharedMemConfig(CUsharedconfig *pConfig)
-
 
 
 Returns the current shared memory configuration for the current context.
@@ -118,6 +94,8 @@ cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevi
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -129,7 +107,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuCtxSetSharedMemConfig(CUsharedconfig config)
-
 
 
 Sets the shared memory configuration for the current context.
@@ -159,6 +136,8 @@ See also
 cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetLimit, cuCtxSynchronize, cuCtxGetSharedMemConfig, cuFuncSetCacheConfig, ::cudaDeviceSetSharedMemConfig
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

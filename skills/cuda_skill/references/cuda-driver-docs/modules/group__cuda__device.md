@@ -1,104 +1,25 @@
 # 6.6. Device Management
 
-**Source:** group__CUDA__DEVICE.html
-
-
-#  6.6. Device Management
+**Source:** [group__CUDA__DEVICE.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE.html)
 
 This section describes the device management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuDeviceGet(CUdevice *device, int ordinal)
-
-
-Returns a handle to a compute device.
-
-CUresult cuDeviceGetAttribute(int *pi, CUdevice_attribute attrib, CUdevice dev)
-
-
-Returns information about the device.
-
-CUresult cuDeviceGetCount(int *count)
-
-
-Returns the number of compute-capable devices.
-
-CUresult cuDeviceGetDefaultMemPool(CUmemoryPool *pool_out, CUdevice dev)
-
-
-Returns the default mempool of a device.
-
-CUresult cuDeviceGetExecAffinitySupport(int *pi, CUexecAffinityType type, CUdevice dev)
-
-
-Returns information about the execution affinity support of the device.
-
-CUresult cuDeviceGetHostAtomicCapabilities(unsigned int *capabilities, const CUatomicOperation *operations, unsigned int count, CUdevice dev)
-
-
-Queries details about atomic operations supported between the device and host.
-
-CUresult cuDeviceGetLuid(char *luid, unsigned int *deviceNodeMask, CUdevice dev)
-
-
-Return an LUID and device node mask for the device.
-
-CUresult cuDeviceGetMemPool(CUmemoryPool *pool, CUdevice dev)
-
-
-Gets the current mempool for a device.
-
-CUresult cuDeviceGetName(char *name, int len, CUdevice dev)
-
-
-Returns an identifier string for the device.
-
-CUresult cuDeviceGetNvSciSyncAttributes(void *nvSciSyncAttrList, CUdevice dev, int flags)
-
-
-Return NvSciSync attributes that this device can support.
-
-CUresult cuDeviceGetTexture1DLinearMaxWidth(size_t *maxWidthInElements, CUarray_format format, unsigned numChannels, CUdevice dev)
-
-
-Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
-
-CUresult cuDeviceGetUuid(CUuuid *uuid, CUdevice dev)
-
-
-Return an UUID for the device.
-
-CUresult cuDeviceSetMemPool(CUdevice dev, CUmemoryPool pool)
-
-
-Sets the current memory pool of a device.
-
-CUresult cuDeviceTotalMem(size_t *bytes, CUdevice dev)
-
-
-Returns the total amount of memory on the device.
-
-CUresult cuFlushGPUDirectRDMAWrites(CUflushGPUDirectRDMAWritesTarget target, CUflushGPUDirectRDMAWritesScope scope)
-
-
-Blocks until remote writes are visible to the specified scope.
 
 ##  6.6.1. Functions
 
 CUresult cuDeviceGet(CUdevice *device, int ordinal)
 
 
-
 Returns a handle to a compute device.
 
-Returns in `*device` a device handle given an ordinal in the range **0,[ cuDeviceGetCount()-1]**.
+Returns in `*device` a device handle given an ordinal in the range **[0, cuDeviceGetCount()-1]**.
 
 See also
 
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGetLuid, cuDeviceTotalMem, cuDeviceGetExecAffinitySupport
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -116,7 +37,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetAttribute(int *pi, CUdevice_attribute attrib, CUdevice dev)
 
 
-
 Returns information about the device.
 
 Returns in `*pi` the integer value of the attribute `attrib` on device `dev`.
@@ -126,6 +46,8 @@ See also
 cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGet, cuDeviceTotalMem, cuDeviceGetExecAffinitySupport, ::cudaDeviceGetAttribute, ::cudaGetDeviceProperties
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -145,7 +67,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetCount(int *count)
 
 
-
 Returns the number of compute-capable devices.
 
 Returns in `*count` the number of devices with compute capability greater than or equal to 2.0 that are available for execution. If there is no such device, cuDeviceGetCount() returns 0.
@@ -155,6 +76,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGetLuid, cuDeviceGet, cuDeviceTotalMem, cuDeviceGetExecAffinitySupport, ::cudaGetDeviceCount
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -169,7 +92,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetDefaultMemPool(CUmemoryPool *pool_out, CUdevice dev)
 
 
-
 Returns the default mempool of a device.
 
 The default mempool of a device contains device memory from that device.
@@ -180,13 +102,14 @@ cuMemAllocAsync, cuMemPoolTrimTo, cuMemPoolGetAttribute, cuMemPoolSetAttribute, 
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Returns
 
 
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuDeviceGetExecAffinitySupport(int *pi, CUexecAffinityType type, CUdevice dev)
-
 
 
 Returns information about the execution affinity support of the device.
@@ -201,6 +124,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGet, cuDeviceTotalMem
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -220,7 +145,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetHostAtomicCapabilities(unsigned int *capabilities, const CUatomicOperation *operations, unsigned int count, CUdevice dev)
 
 
-
 Queries details about atomic operations supported between the device and host.
 
 Returns in `*capabilities` the details about requested atomic `*operations` over the the link between `dev` and the host. The allocated size of `*operations` and `*capabilities` must be `count`.
@@ -236,6 +160,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetP2PAtomicCapabilities, ::cudaDeviceGeHostAtomicCapabilities
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -257,7 +183,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE
 CUresult cuDeviceGetLuid(char *luid, unsigned int *deviceNodeMask, CUdevice dev)
 
 
-
 Return an LUID and device node mask for the device.
 
 Return identifying information (`luid` and `deviceNodeMask`) to allow matching device with graphics APIs.
@@ -267,6 +192,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGet, cuDeviceTotalMem, cuDeviceGetExecAffinitySupport, ::cudaGetDeviceProperties
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -286,7 +213,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetMemPool(CUmemoryPool *pool, CUdevice dev)
 
 
-
 Gets the current mempool for a device.
 
 Returns the last pool provided to cuDeviceSetMemPool for this device or the device’s default memory pool if cuDeviceSetMemPool has never been called. By default the current mempool is the default mempool for a device. Otherwise the returned pool must have been set with cuDeviceSetMemPool.
@@ -303,7 +229,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuDeviceGetName(char *name, int len, CUdevice dev)
 
 
-
 Returns an identifier string for the device.
 
 Returns an ASCII string identifying the device `dev` in the NULL-terminated string pointed to by `name`. `len` specifies the maximum length of the string that may be returned. `name` is shortened to the specified `len`, if `len` is less than the device name
@@ -313,6 +238,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetUuid, cuDeviceGetLuid, cuDeviceGetCount, cuDeviceGet, cuDeviceTotalMem, cuDeviceGetExecAffinitySupport, ::cudaGetDeviceProperties
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -330,7 +257,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuDeviceGetNvSciSyncAttributes(void *nvSciSyncAttrList, CUdevice dev, int flags)
-
 
 
 Return NvSciSync attributes that this device can support.
@@ -387,7 +313,6 @@ Returns
 CUresult cuDeviceGetTexture1DLinearMaxWidth(size_t *maxWidthInElements, CUarray_format format, unsigned numChannels, CUdevice dev)
 
 
-
 Returns the maximum number of elements allocatable in a 1D linear texture for a given texture element size.
 
 Returns in `maxWidthInElements` the maximum number of texture elements allocatable in a 1D linear texture for given `format` and `numChannels`.
@@ -397,6 +322,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGet, ::cudaMemGetInfo, cuDeviceTotalMem
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -418,7 +345,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetUuid(CUuuid *uuid, CUdevice dev)
 
 
-
 Return an UUID for the device.
 
 Returns 16-octets identifying the device `dev` in the structure pointed by the `uuid`. If the device is in MIG mode, returns its MIG UUID which uniquely identifies the subscribed MIG compute instance.
@@ -428,6 +354,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetLuid, cuDeviceGet, cuDeviceTotalMem, ::cudaGetDeviceProperties
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -443,7 +371,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuDeviceSetMemPool(CUdevice dev, CUmemoryPool pool)
-
 
 
 Sets the current memory pool of a device.
@@ -466,7 +393,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuDeviceTotalMem(size_t *bytes, CUdevice dev)
 
 
-
 Returns the total amount of memory on the device.
 
 Returns in `*bytes` the total amount of memory available on the device `dev` in bytes.
@@ -476,6 +402,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGet, cuDeviceGetExecAffinitySupport, ::cudaMemGetInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -493,7 +421,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuFlushGPUDirectRDMAWrites(CUflushGPUDirectRDMAWritesTarget target, CUflushGPUDirectRDMAWritesScope scope)
 
 
-
 Blocks until remote writes are visible to the specified scope.
 
 Blocks until GPUDirect RDMA writes to the target context via mappings created through APIs like nvidia_p2p_get_pages (see <https://docs.nvidia.com/cuda/gpudirect-rdma> for more information), are visible to the specified scope.
@@ -506,7 +433,7 @@ Users may query support for this API via ::CU_DEVICE_ATTRIBUTE_FLUSH_FLUSH_GPU_D
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -519,4 +446,4 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE,

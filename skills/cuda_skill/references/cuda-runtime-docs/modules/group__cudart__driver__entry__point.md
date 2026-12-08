@@ -1,28 +1,12 @@
 # 6.11. Driver Entry Point Access
 
-**Source:** group__CUDART__DRIVER__ENTRY__POINT.html
-
-
-#  6.11. Driver Entry Point Access
+**Source:** [group__CUDART__DRIVER__ENTRY__POINT.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__DRIVER__ENTRY__POINT.html)
 
 This section describes the driver entry point access functions of CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaGetDriverEntryPoint(const char *symbol, void **funcPtr, unsigned long long flags, enum cudaDriverEntryPointQueryResult *driverStatus=NULL)
-
-
-Returns the requested driver API function pointer.
-
-__host__ cudaError_t cudaGetDriverEntryPointByVersion(const char *symbol, void **funcPtr, unsigned int cudaVersion, unsigned long long flags, enum cudaDriverEntryPointQueryResult *driverStatus=NULL)
-
-
-Returns the requested driver API function pointer by CUDA version.
 
 ##  6.11.1. Functions
 
 __host__ cudaError_t cudaGetDriverEntryPoint(const char *symbol, void **funcPtr, unsigned long long flags, enum cudaDriverEntryPointQueryResult *driverStatus = NULL)
-
 
 
 Returns the requested driver API function pointer.
@@ -98,7 +82,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 
 __host__ cudaError_t cudaGetDriverEntryPointByVersion(const char *symbol, void **funcPtr, unsigned int cudaVersion, unsigned long long flags, enum cudaDriverEntryPointQueryResult *driverStatus = NULL)
-
 
 
 Returns the requested driver API function pointer by CUDA version.

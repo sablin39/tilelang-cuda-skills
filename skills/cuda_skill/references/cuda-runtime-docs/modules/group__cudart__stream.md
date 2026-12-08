@@ -1,138 +1,8 @@
 # 6.32. Stream Management
 
-**Source:** group__CUDART__STREAM.html
-
-
-#  6.32. Stream Management
+**Source:** [group__CUDART__STREAM.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__STREAM.html)
 
 This section describes the stream management functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaCtxResetPersistingL2Cache(void)
-
-
-Resets all persisting lines in cache to normal status.
-
-__host__ cudaError_t cudaStreamAddCallback(cudaStream_t stream, cudaStreamCallback_t callback, void *userData, unsigned int flags)
-
-
-Add a callback to a compute stream.
-
-__host__ cudaError_t cudaStreamAttachMemAsync(cudaStream_t stream, void *devPtr, size_t length=0, unsigned int flags=0x04)
-
-
-Attach memory to a stream asynchronously.
-
-__host__ cudaError_t cudaStreamBeginCapture(cudaStream_t stream, enum cudaStreamCaptureMode mode)
-
-
-Begins graph capture on a stream.
-
-__host__ cudaError_t cudaStreamBeginCaptureToGraph(cudaStream_t stream, cudaGraph_t graph, const cudaGraphNode_t *dependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, enum cudaStreamCaptureMode mode)
-
-
-Begins graph capture on a stream to an existing graph.
-
-__host__ cudaError_t cudaStreamBeginRecaptureToGraph(cudaStream_t stream, enum cudaStreamCaptureMode mode, cudaGraph_t graph, struct cudaGraphRecaptureCallbackData *callbackData=0)
-
-
-Begin graph capture on a stream to an existing graph.
-
-__host__ cudaError_t cudaStreamCopyAttributes(cudaStream_t dst, cudaStream_t src)
-
-
-Copies attributes from source stream to destination stream.
-
-__host__ cudaError_t cudaStreamCreate(cudaStream_t *pStream)
-
-
-Create an asynchronous stream.
-
-__host__ cudaError_t cudaStreamCreateWithFlags(cudaStream_t *pStream, unsigned int flags)
-
-
-Create an asynchronous stream.
-
-__host__ cudaError_t cudaStreamCreateWithPriority(cudaStream_t *pStream, unsigned int flags, int priority)
-
-
-Create an asynchronous stream with the specified priority.
-
-__host__ cudaError_t cudaStreamDestroy(cudaStream_t stream)
-
-
-Destroys and cleans up an asynchronous stream.
-
-__host__ cudaError_t cudaStreamEndCapture(cudaStream_t stream, cudaGraph_t *pGraph)
-
-
-Ends capture on a stream, returning the captured graph.
-
-__host__ cudaError_t cudaStreamGetAttribute(cudaStream_t hStream, cudaLaunchAttributeID attr, cudaLaunchAttributeValue *value_out)
-
-
-Queries stream attribute.
-
-__host__ cudaError_t cudaStreamGetCaptureInfo(cudaStream_t stream, enum cudaStreamCaptureStatus *captureStatus_out, unsigned long long *id_out=0, cudaGraph_t *graph_out=0, const cudaGraphNode_t **dependencies_out=0, const cudaGraphEdgeData **edgeData_out=0, size_t *numDependencies_out=0)
-
-
-Query a stream's capture state.
-
-__host__ cudaError_t cudaStreamGetDevice(cudaStream_t hStream, int *device)
-
-
-Query the device of a stream.
-
-__host__ cudaError_t cudaStreamGetFlags(cudaStream_t hStream, unsigned int *flags)
-
-
-Query the flags of a stream.
-
-__host__ cudaError_t cudaStreamGetId(cudaStream_t hStream, unsigned long long *streamId)
-
-
-Query the Id of a stream.
-
-__host__ cudaError_t cudaStreamGetPriority(cudaStream_t hStream, int *priority)
-
-
-Query the priority of a stream.
-
-__host__ cudaError_t cudaStreamIsCapturing(cudaStream_t stream, enum cudaStreamCaptureStatus *pCaptureStatus)
-
-
-Returns a stream's capture status.
-
-__host__ cudaError_t cudaStreamQuery(cudaStream_t stream)
-
-
-Queries an asynchronous stream for completion status.
-
-__host__ cudaError_t cudaStreamSetAttribute(cudaStream_t hStream, cudaLaunchAttributeID attr, const cudaLaunchAttributeValue *value)
-
-
-Sets stream attribute.
-
-__host__ cudaError_t cudaStreamSynchronize(cudaStream_t stream)
-
-
-Waits for stream tasks to complete.
-
-__host__ cudaError_t cudaStreamUpdateCaptureDependencies(cudaStream_t stream, cudaGraphNode_t *dependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, unsigned int flags=0)
-
-
-Update the set of dependencies in a capturing stream.
-
-__host__ cudaError_t cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t event, unsigned int flags=0)
-
-
-Make a compute stream wait on an event.
-
-__host__ cudaError_t cudaThreadExchangeStreamCaptureMode(enum cudaStreamCaptureMode *mode)
-
-
-Swaps the stream capture interaction mode for a thread.
 
 Structs
 
@@ -141,22 +11,9 @@ cudaGraphRecaptureCallbackData
 
 Struct of user callback data that is invoked when node parameter mismatches are detected while recapturing to an existing graph.
 
-Typedefs
-
-cudaGraphRecaptureCallback_t
-
-
-Callback function invoked when node parameter mismatches are detected while recapturing to an existing graph.
-
-cudaStreamCallback_t
-
-
-Type of stream callback functions.
-
 ##  6.32.1. Functions
 
 __host__ cudaError_t cudaCtxResetPersistingL2Cache(void)
-
 
 
 Resets all persisting lines in cache to normal status.
@@ -169,13 +26,14 @@ cudaAccessPolicyWindow
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Returns
 
 
-cudaSuccess
+cudaSuccess,
 
 __host__ cudaError_t cudaStreamAddCallback(cudaStream_t stream, cudaStreamCallback_t callback, void *userData, unsigned int flags)
-
 
 
 Add a callback to a compute stream.
@@ -211,7 +69,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -239,7 +97,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorInvalidValue, cudaErrorNotSupported
 
 __host__ cudaError_t cudaStreamAttachMemAsync(cudaStream_t stream, void *devPtr, size_t length = 0, unsigned int flags = 0x04)
-
 
 
 Attach memory to a stream asynchronously.
@@ -273,7 +130,7 @@ cudaStreamCreate, cudaStreamCreateWithFlags, cudaStreamWaitEvent, cudaStreamSync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -305,7 +162,6 @@ cudaSuccess, cudaErrorNotReady, cudaErrorInvalidValue, cudaErrorInvalidResourceH
 __host__ cudaError_t cudaStreamBeginCapture(cudaStream_t stream, enum cudaStreamCaptureMode mode)
 
 
-
 Begins graph capture on a stream.
 
 Begin graph capture on `stream`. When a stream is in capture mode, all operations pushed into the stream will not be executed, but will instead be captured into a graph, which will be returned via cudaStreamEndCapture. Capture may not be initiated if `stream` is cudaStreamLegacy. Capture must be ended on the same stream in which it was initiated, and it may only be initiated if the stream is not already in capture mode. The capture mode may be queried via cudaStreamIsCapturing. A unique id representing the capture sequence may be queried via cudaStreamGetCaptureInfo.
@@ -322,6 +178,8 @@ Kernels captured using this API must not use texture and surface references. Rea
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -336,7 +194,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaStreamBeginCaptureToGraph(cudaStream_t stream, cudaGraph_t graph, const cudaGraphNode_t *dependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, enum cudaStreamCaptureMode mode)
-
 
 
 Begins graph capture on a stream to an existing graph.
@@ -356,6 +213,8 @@ Note
 Kernels captured using this API must not use texture and surface references. Reading or writing through any texture or surface reference is undefined behavior. This restriction does not apply to texture and surface objects.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -379,7 +238,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaStreamBeginRecaptureToGraph(cudaStream_t stream, enum cudaStreamCaptureMode mode, cudaGraph_t graph, struct cudaGraphRecaptureCallbackData *callbackData = 0)
-
 
 
 Begin graph capture on a stream to an existing graph.
@@ -407,6 +265,8 @@ Any user objects associated with `graph` will be released prior to the recapture
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -422,10 +282,9 @@ Parameters
 Returns
 
 
-cudaSuccess, ::cudaErrorDeinitialized, ::cudaErrorNotInitialized, cudaErrorInvalidValue
+cudaSuccess, ::cudaErrorDeinitialized, ::cudaErrorNotInitialized, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaStreamCopyAttributes(cudaStream_t dst, cudaStream_t src)
-
 
 
 Copies attributes from source stream to destination stream.
@@ -437,6 +296,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -454,7 +315,6 @@ cudaSuccess, cudaErrorNotSupported
 __host__ cudaError_t cudaStreamCreate(cudaStream_t *pStream)
 
 
-
 Create an asynchronous stream.
 
 Creates a new asynchronous stream on the context that is current to the calling host thread. If no context is current to the calling host thread, then the primary context for a device is selected, made current to the calling thread, and initialized before creating a stream on it.
@@ -465,7 +325,7 @@ cudaStreamCreateWithPriority, cudaStreamCreateWithFlags, cudaStreamGetPriority, 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -488,7 +348,6 @@ cudaSuccess, cudaErrorInvalidValue cudaErrorExternalDevice
 __host__ cudaError_t cudaStreamCreateWithFlags(cudaStream_t *pStream, unsigned int flags)
 
 
-
 Create an asynchronous stream.
 
 Creates a new asynchronous stream on the context that is current to the calling host thread. If no context is current to the calling host thread, then the primary context for a device is selected, made current to the calling thread, and initialized before creating a stream on it. The `flags` argument determines the behaviors of the stream. Valid values for `flags` are
@@ -504,7 +363,7 @@ cudaStreamCreate, cudaStreamCreateWithPriority, cudaStreamGetFlags, cudaStreamGe
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -530,7 +389,6 @@ cudaSuccess, cudaErrorInvalidValue cudaErrorExternalDevice
 __host__ cudaError_t cudaStreamCreateWithPriority(cudaStream_t *pStream, unsigned int flags, int priority)
 
 
-
 Create an asynchronous stream with the specified priority.
 
 Creates a stream with the specified priority and returns a handle in `pStream`. The stream is created on the context that is current to the calling host thread. If no context is current to the calling host thread, then the primary context for a device is selected, made current to the calling thread, and initialized before creating a stream on it. This affects the scheduling priority of work in the stream. Priorities provide a hint to preferentially run work with higher priority when possible, but do not preempt already-running work or provide any other functional guarantee on execution order.
@@ -543,7 +401,7 @@ cudaStreamCreate, cudaStreamCreateWithFlags, cudaDeviceGetStreamPriorityRange, c
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -579,7 +437,6 @@ cudaSuccess, cudaErrorInvalidValue cudaErrorExternalDevice
 __host__ cudaError_t cudaStreamDestroy(cudaStream_t stream)
 
 
-
 Destroys and cleans up an asynchronous stream.
 
 Destroys and cleans up the asynchronous stream specified by `stream`.
@@ -596,7 +453,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -623,7 +480,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamEndCapture(cudaStream_t stream, cudaGraph_t *pGraph)
 
 
-
 Ends capture on a stream, returning the captured graph.
 
 End capture on `stream`, returning the captured graph via `pGraph`. Capture must have been initiated on `stream` via a call to cudaStreamBeginCapture. If capture was invalidated, due to a violation of the rules of stream capture, then a NULL graph will be returned.
@@ -635,6 +491,8 @@ See also
 cudaStreamCreate, cudaStreamBeginCapture, cudaStreamIsCapturing, cudaGraphDestroy
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -652,7 +510,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorStreamCaptureWrongThread
 __host__ cudaError_t cudaStreamGetAttribute(cudaStream_t hStream, cudaLaunchAttributeID attr, cudaLaunchAttributeValue *value_out)
 
 
-
 Queries stream attribute.
 
 Queries attribute `attr` from `hStream` and stores it in corresponding member of `value_out`.
@@ -662,6 +519,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -679,7 +538,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaStreamGetCaptureInfo(cudaStream_t stream, enum cudaStreamCaptureStatus *captureStatus_out, unsigned long long *id_out = 0, cudaGraph_t *graph_out = 0, const cudaGraphNode_t **dependencies_out = 0, const cudaGraphEdgeData **edgeData_out = 0, size_t *numDependencies_out = 0)
-
 
 
 Query a stream’s capture state.
@@ -707,6 +565,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -733,7 +593,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorStreamCaptureImplicit, cudaErrorLos
 __host__ cudaError_t cudaStreamGetDevice(cudaStream_t hStream, int *device)
 
 
-
 Query the device of a stream.
 
 Returns in `*device` the device of the stream.
@@ -748,7 +607,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -769,10 +628,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, ::cudaErrorDeviceUnavailable
+cudaSuccess, cudaErrorInvalidValue, ::cudaErrorDeviceUnavailable,
 
 __host__ cudaError_t cudaStreamGetFlags(cudaStream_t hStream, unsigned int *flags)
-
 
 
 Query the flags of a stream.
@@ -789,7 +647,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -815,7 +673,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamGetId(cudaStream_t hStream, unsigned long long *streamId)
 
 
-
 Query the Id of a stream.
 
 Query the Id of a stream. The Id is returned in `streamId`. The Id is unique for the life of the program.
@@ -837,7 +694,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -863,7 +720,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamGetPriority(cudaStream_t hStream, int *priority)
 
 
-
 Query the priority of a stream.
 
 Query the priority of a stream. The priority is returned in in `priority`. Note that if the stream was created with a priority outside the meaningful numerical range returned by cudaDeviceGetStreamPriorityRange, this function returns the clamped priority. See cudaStreamCreateWithPriority for details about priority clamping.
@@ -874,7 +730,7 @@ cudaStreamCreateWithPriority, cudaDeviceGetStreamPriorityRange, cudaStreamGetFla
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -900,7 +756,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamIsCapturing(cudaStream_t stream, enum cudaStreamCaptureStatus *pCaptureStatus)
 
 
-
 Returns a stream’s capture status.
 
 Return the capture status of `stream` via `pCaptureStatus`. After a successful call, `*pCaptureStatus` will contain one of the following:
@@ -922,6 +777,8 @@ cudaStreamCreate, cudaStreamBeginCapture, cudaStreamEndCapture
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -936,7 +793,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorStreamCaptureImplicit
 
 __host__ cudaError_t cudaStreamQuery(cudaStream_t stream)
-
 
 
 Queries an asynchronous stream for completion status.
@@ -955,7 +811,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -978,7 +834,6 @@ cudaSuccess, cudaErrorNotReady, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamSetAttribute(cudaStream_t hStream, cudaLaunchAttributeID attr, const cudaLaunchAttributeValue *value)
 
 
-
 Sets stream attribute.
 
 Sets attribute `attr` on `hStream` from corresponding attribute of `value`. The updated attribute will be applied to subsequent work submitted to the stream. It will not affect previously submitted work.
@@ -988,6 +843,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1007,7 +864,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamSynchronize(cudaStream_t stream)
 
 
-
 Waits for stream tasks to complete.
 
 Blocks until `stream` has completed all operations. If the cudaDeviceScheduleBlockingSync flag was set for this device, the host thread will block until the stream is finished with all of its tasks.
@@ -1022,7 +878,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1045,7 +901,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaStreamUpdateCaptureDependencies(cudaStream_t stream, cudaGraphNode_t *dependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, unsigned int flags = 0)
 
 
-
 Update the set of dependencies in a capturing stream.
 
 Modifies the dependency set of a capturing stream. The dependency set is the set of nodes that the next captured node in the stream will depend on.
@@ -1058,9 +913,11 @@ Returns cudaErrorIllegalState if the stream is not capturing.
 
 See also
 
-cudaStreamBeginCapture, cudaStreamGetCaptureInfo
+cudaStreamBeginCapture, cudaStreamGetCaptureInfo,
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1084,7 +941,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorIllegalState
 __host__ cudaError_t cudaStreamWaitEvent(cudaStream_t stream, cudaEvent_t event, unsigned int flags = 0)
 
 
-
 Make a compute stream wait on an event.
 
 Makes all future work submitted to `stream` wait for all work captured in `event`. See cudaEventRecord() for details on what is captured by an event. The synchronization will be performed efficiently on the device when applicable. `event` may be from a different device than `stream`.
@@ -1106,7 +962,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1132,7 +988,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaThreadExchangeStreamCaptureMode(enum cudaStreamCaptureMode *mode)
-
 
 
 Swaps the stream capture interaction mode for a thread.
@@ -1164,6 +1019,8 @@ See also
 cudaStreamBeginCapture
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

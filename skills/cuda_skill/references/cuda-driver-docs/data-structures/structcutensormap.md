@@ -1,14 +1,10 @@
 # 7.99. CUtensorMap
 
-**Source:** structCUtensorMap.html
-
-
-#  7.99. CUtensorMap
+**Source:** [structCUtensorMap.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/structCUtensorMap.html)
 
 Defined in cuda.h
 
 struct CUtensorMap
-
 
 
 Tensor map descriptor.

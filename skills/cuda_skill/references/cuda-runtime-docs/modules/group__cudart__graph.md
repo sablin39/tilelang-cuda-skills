@@ -1,528 +1,12 @@
 # 6.20. Graph Management
 
-**Source:** group__CUDART__GRAPH.html
-
-
-#  6.20. Graph Management
+**Source:** [group__CUDART__GRAPH.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__GRAPH.html)
 
 This section describes the graph management functions of CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaDeviceGetGraphMemAttribute(int device, enum cudaGraphMemAttributeType attr, void *value)
-
-
-Query asynchronous allocation attributes related to graphs.
-
-__host__ cudaError_t cudaDeviceGraphMemTrim(int device)
-
-
-Free unused memory that was cached on the specified device for use with graphs back to the OS.
-
-__host__ cudaError_t cudaDeviceSetGraphMemAttribute(int device, enum cudaGraphMemAttributeType attr, void *value)
-
-
-Set asynchronous allocation attributes related to graphs.
-
-__device__ cudaGraphExec_t cudaGetCurrentGraphExec(void)
-
-
-Get the currently running device graph id.
-
-__host__ cudaError_t cudaGraphAddChildGraphNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaGraph_t childGraph)
-
-
-Creates a child graph node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddDependencies(cudaGraph_t graph, const cudaGraphNode_t *from, const cudaGraphNode_t *to, const cudaGraphEdgeData *edgeData, size_t numDependencies)
-
-
-Adds dependency edges to a graph.
-
-__host__ cudaError_t cudaGraphAddEmptyNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies)
-
-
-Creates an empty node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddEventRecordNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaEvent_t event)
-
-
-Creates an event record node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddEventWaitNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaEvent_t event)
-
-
-Creates an event wait node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddExternalSemaphoresSignalNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
-
-
-Creates an external semaphore signal node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddExternalSemaphoresWaitNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
-
-
-Creates an external semaphore wait node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddHostNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaHostNodeParams *pNodeParams)
-
-
-Creates a host execution node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddKernelNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaKernelNodeParams *pNodeParams)
-
-
-Creates a kernel execution node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemAllocNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, struct cudaMemAllocNodeParams *nodeParams)
-
-
-Creates an allocation node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemFreeNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dptr)
-
-
-Creates a memory free node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemcpyNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaMemcpy3DParms *pCopyParams)
-
-
-Creates a memcpy node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemcpyNode1D(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
-
-
-Creates a 1D memcpy node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemcpyNodeFromSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Creates a memcpy node to copy from a symbol on the device and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemcpyNodeToSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Creates a memcpy node to copy to a symbol on the device and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemsetNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaMemsetParams *pMemsetParams)
-
-
-Creates a memset node and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, struct cudaGraphNodeParams *nodeParams)
-
-
-Adds a node of arbitrary type to a graph.
-
-__host__ cudaError_t cudaGraphChildGraphNodeGetGraph(cudaGraphNode_t node, cudaGraph_t *pGraph)
-
-
-Gets a handle to the embedded graph of a child graph node.
-
-__host__ cudaError_t cudaGraphClone(cudaGraph_t *pGraphClone, cudaGraph_t originalGraph)
-
-
-Clones a graph.
-
-__host__ cudaError_t cudaGraphConditionalHandleCreate(cudaGraphConditionalHandle *pHandle_out, cudaGraph_t graph, unsigned int defaultLaunchValue=0, unsigned int flags=0)
-
-
-Create a conditional handle.
-
-__host__ cudaError_t cudaGraphConditionalHandleCreate_v2(cudaGraphConditionalHandle *pHandle_out, cudaGraph_t graph, cudaExecutionContext_t ctx=NULL, unsigned int defaultLaunchValue=0, unsigned int flags=0)
-
-
-Create a conditional handle.
-
-__host__ cudaError_t cudaGraphCreate(cudaGraph_t *pGraph, unsigned int flags=0)
-
-
-Creates a graph.
-
-__host__ cudaError_t cudaGraphDebugDotPrint(cudaGraph_t graph, const char *path, unsigned int flags)
-
-
-Write a DOT file describing graph structure.
-
-__host__ cudaError_t cudaGraphDestroy(cudaGraph_t graph)
-
-
-Destroys a graph.
-
-__host__ cudaError_t cudaGraphDestroyNode(cudaGraphNode_t node)
-
-
-Remove a node from the graph.
-
-__host__ cudaError_t cudaGraphEventRecordNodeGetEvent(cudaGraphNode_t node, cudaEvent_t *event_out)
-
-
-Returns the event associated with an event record node.
-
-__host__ cudaError_t cudaGraphEventRecordNodeSetEvent(cudaGraphNode_t node, cudaEvent_t event)
-
-
-Sets an event record node's event.
-
-__host__ cudaError_t cudaGraphEventWaitNodeGetEvent(cudaGraphNode_t node, cudaEvent_t *event_out)
-
-
-Returns the event associated with an event wait node.
-
-__host__ cudaError_t cudaGraphEventWaitNodeSetEvent(cudaGraphNode_t node, cudaEvent_t event)
-
-
-Sets an event wait node's event.
-
-__host__ cudaError_t cudaGraphExecChildGraphNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, cudaGraph_t childGraph)
-
-
-Updates node parameters in the child graph node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecDestroy(cudaGraphExec_t graphExec)
-
-
-Destroys an executable graph.
-
-__host__ cudaError_t cudaGraphExecEventRecordNodeSetEvent(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, cudaEvent_t event)
-
-
-Sets the event for an event record node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecEventWaitNodeSetEvent(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, cudaEvent_t event)
-
-
-Sets the event for an event wait node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecExternalSemaphoresSignalNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
-
-
-Sets the parameters for an external semaphore signal node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecExternalSemaphoresWaitNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
-
-
-Sets the parameters for an external semaphore wait node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecGetFlags(cudaGraphExec_t graphExec, unsigned long long *flags)
-
-
-Query the instantiation flags of an executable graph.
-
-__host__ cudaError_t cudaGraphExecGetId(cudaGraphExec_t hGraphExec, unsigned int *graphID)
-
-
-Returns the id of a given graph exec.
-
-__host__ cudaError_t cudaGraphExecHostNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaHostNodeParams *pNodeParams)
-
-
-Sets the parameters for a host node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecKernelNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaKernelNodeParams *pNodeParams)
-
-
-Sets the parameters for a kernel node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaMemcpy3DParms *pNodeParams)
-
-
-Sets the parameters for a memcpy node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParams1D(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
-
-
-Sets the parameters for a memcpy node in the given graphExec to perform a 1-dimensional copy.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsFromSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets the parameters for a memcpy node in the given graphExec to copy from a symbol on the device.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsToSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the device.
-
-__host__ cudaError_t cudaGraphExecMemsetNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaMemsetParams *pNodeParams)
-
-
-Sets the parameters for a memset node in the given graphExec.
-
-__host__ cudaError_t cudaGraphExecNodeSetParams(cudaGraphExec_t graphExec, cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
-
-
-Update a graph node's parameters in an instantiated graph.
-
-__host__ cudaError_t cudaGraphExecUpdate(cudaGraphExec_t hGraphExec, cudaGraph_t hGraph, cudaGraphExecUpdateResultInfo *resultInfo)
-
-
-Check whether an executable graph can be updated with a graph and perform the update if possible.
-
-__host__ cudaError_t cudaGraphExternalSemaphoresSignalNodeGetParams(cudaGraphNode_t hNode, struct cudaExternalSemaphoreSignalNodeParams *params_out)
-
-
-Returns an external semaphore signal node's parameters.
-
-__host__ cudaError_t cudaGraphExternalSemaphoresSignalNodeSetParams(cudaGraphNode_t hNode, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
-
-
-Sets an external semaphore signal node's parameters.
-
-__host__ cudaError_t cudaGraphExternalSemaphoresWaitNodeGetParams(cudaGraphNode_t hNode, struct cudaExternalSemaphoreWaitNodeParams *params_out)
-
-
-Returns an external semaphore wait node's parameters.
-
-__host__ cudaError_t cudaGraphExternalSemaphoresWaitNodeSetParams(cudaGraphNode_t hNode, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
-
-
-Sets an external semaphore wait node's parameters.
-
-__host__ cudaError_t cudaGraphGetEdges(cudaGraph_t graph, cudaGraphNode_t *from, cudaGraphNode_t *to, cudaGraphEdgeData *edgeData, size_t *numEdges)
-
-
-Returns a graph's dependency edges.
-
-__host__ cudaError_t cudaGraphGetId(cudaGraph_t hGraph, unsigned int *graphID)
-
-
-Returns the id of a given graph.
-
-__host__ cudaError_t cudaGraphGetNodes(cudaGraph_t graph, cudaGraphNode_t *nodes, size_t *numNodes)
-
-
-Returns a graph's nodes.
-
-__host__ cudaError_t cudaGraphGetRootNodes(cudaGraph_t graph, cudaGraphNode_t *pRootNodes, size_t *pNumRootNodes)
-
-
-Returns a graph's root nodes.
-
-__host__ cudaError_t cudaGraphHostNodeGetParams(cudaGraphNode_t node, struct cudaHostNodeParams *pNodeParams)
-
-
-Returns a host node's parameters.
-
-__host__ cudaError_t cudaGraphHostNodeSetParams(cudaGraphNode_t node, const struct cudaHostNodeParams *pNodeParams)
-
-
-Sets a host node's parameters.
-
-__host__ cudaError_t cudaGraphInstantiate(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, unsigned long long flags=0)
-
-
-Creates an executable graph from a graph.
-
-__host__ cudaError_t cudaGraphInstantiateWithFlags(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, unsigned long long flags=0)
-
-
-Creates an executable graph from a graph.
-
-__host__ cudaError_t cudaGraphInstantiateWithParams(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, cudaGraphInstantiateParams *instantiateParams)
-
-
-Creates an executable graph from a graph.
-
-__host__ cudaError_t cudaGraphKernelNodeCopyAttributes(cudaGraphNode_t hDst, cudaGraphNode_t hSrc)
-
-
-Copies attributes from source node to destination node.
-
-__host__ cudaError_t cudaGraphKernelNodeGetAttribute(cudaGraphNode_t hNode, cudaLaunchAttributeID attr, cudaLaunchAttributeValue *value_out)
-
-
-Queries node attribute.
-
-__host__ cudaError_t cudaGraphKernelNodeGetParams(cudaGraphNode_t node, struct cudaKernelNodeParams *pNodeParams)
-
-
-Returns a kernel node's parameters.
-
-__host__ cudaError_t cudaGraphKernelNodeSetAttribute(cudaGraphNode_t hNode, cudaLaunchAttributeID attr, const cudaLaunchAttributeValue *value)
-
-
-Sets node attribute.
-
-__device__ cudaError_t cudaGraphKernelNodeSetEnabled(cudaGraphDeviceNode_t node, bool enable)
-
-
-Enables or disables the given kernel node.
-
-__device__ cudaError_t cudaGraphKernelNodeSetGridDim(cudaGraphDeviceNode_t node, dim3 gridDim)
-
-
-Updates the grid dimensions of the given kernel node.
-
-__device__ cudaError_t cudaGraphKernelNodeSetParam(cudaGraphDeviceNode_t node, size_t offset, const T &value)
-
-
-Updates the kernel parameters of the given kernel node.
-
-__device__ cudaError_t cudaGraphKernelNodeSetParam(cudaGraphDeviceNode_t node, size_t offset, const void *value, size_t size)
-
-
-Updates the kernel parameters of the given kernel node.
-
-__host__ cudaError_t cudaGraphKernelNodeSetParams(cudaGraphNode_t node, const struct cudaKernelNodeParams *pNodeParams)
-
-
-Sets a kernel node's parameters.
-
-__device__ cudaError_t cudaGraphKernelNodeUpdatesApply(const cudaGraphKernelNodeUpdate *updates, size_t updateCount)
-
-
-Batch applies multiple kernel node updates.
-
-__host__ cudaError_t cudaGraphLaunch(cudaGraphExec_t graphExec, cudaStream_t stream)
-
-
-Launches an executable graph in a stream.
-
-__host__ cudaError_t cudaGraphMemAllocNodeGetParams(cudaGraphNode_t node, struct cudaMemAllocNodeParams *params_out)
-
-
-Returns a memory alloc node's parameters.
-
-__host__ cudaError_t cudaGraphMemFreeNodeGetParams(cudaGraphNode_t node, void *dptr_out)
-
-
-Returns a memory free node's parameters.
-
-__host__ cudaError_t cudaGraphMemcpyNodeGetParams(cudaGraphNode_t node, struct cudaMemcpy3DParms *pNodeParams)
-
-
-Returns a memcpy node's parameters.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParams(cudaGraphNode_t node, const struct cudaMemcpy3DParms *pNodeParams)
-
-
-Sets a memcpy node's parameters.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParams1D(cudaGraphNode_t node, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
-
-
-Sets a memcpy node's parameters to perform a 1-dimensional copy.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParamsFromSymbol(cudaGraphNode_t node, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets a memcpy node's parameters to copy from a symbol on the device.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParamsToSymbol(cudaGraphNode_t node, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets a memcpy node's parameters to copy to a symbol on the device.
-
-__host__ cudaError_t cudaGraphMemsetNodeGetParams(cudaGraphNode_t node, struct cudaMemsetParams *pNodeParams)
-
-
-Returns a memset node's parameters.
-
-__host__ cudaError_t cudaGraphMemsetNodeSetParams(cudaGraphNode_t node, const struct cudaMemsetParams *pNodeParams)
-
-
-Sets a memset node's parameters.
-
-__host__ cudaError_t cudaGraphNodeFindInClone(cudaGraphNode_t *pNode, cudaGraphNode_t originalNode, cudaGraph_t clonedGraph)
-
-
-Finds a cloned version of a node.
-
-__host__ cudaError_t cudaGraphNodeGetContainingGraph(cudaGraphNode_t hNode, cudaGraph_t *phGraph)
-
-
-Returns the graph that contains a given graph node.
-
-__host__ cudaError_t cudaGraphNodeGetDependencies(cudaGraphNode_t node, cudaGraphNode_t *pDependencies, cudaGraphEdgeData *edgeData, size_t *pNumDependencies)
-
-
-Returns a node's dependencies.
-
-__host__ cudaError_t cudaGraphNodeGetDependentNodes(cudaGraphNode_t node, cudaGraphNode_t *pDependentNodes, cudaGraphEdgeData *edgeData, size_t *pNumDependentNodes)
-
-
-Returns a node's dependent nodes.
-
-__host__ cudaError_t cudaGraphNodeGetEnabled(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, unsigned int *isEnabled)
-
-
-Query whether a node in the given graphExec is enabled.
-
-__host__ cudaError_t cudaGraphNodeGetLocalId(cudaGraphNode_t hNode, unsigned int *nodeId)
-
-
-Returns the node id of a given graph node.
-
-__host__ cudaError_t cudaGraphNodeGetParams(cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
-
-
-Returns a graph node's parameters.
-
-__host__ cudaError_t cudaGraphNodeGetToolsId(cudaGraphNode_t hNode, unsigned long long *toolsNodeId)
-
-
-Returns an id used by tools to identify a given node.
-
-__host__ cudaError_t cudaGraphNodeGetType(cudaGraphNode_t node, enum cudaGraphNodeType *pType)
-
-
-Returns a node's type.
-
-__host__ cudaError_t cudaGraphNodeSetEnabled(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, unsigned int isEnabled)
-
-
-Enables or disables the specified node in the given graphExec.
-
-__host__ cudaError_t cudaGraphNodeSetParams(cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
-
-
-Update a graph node's parameters.
-
-__host__ cudaError_t cudaGraphReleaseUserObject(cudaGraph_t graph, cudaUserObject_t object, unsigned int count=1)
-
-
-Release a user object reference from a graph.
-
-__host__ cudaError_t cudaGraphRemoveDependencies(cudaGraph_t graph, const cudaGraphNode_t *from, const cudaGraphNode_t *to, const cudaGraphEdgeData *edgeData, size_t numDependencies)
-
-
-Removes dependency edges from a graph.
-
-__host__ cudaError_t cudaGraphRetainUserObject(cudaGraph_t graph, cudaUserObject_t object, unsigned int count=1, unsigned int flags=0)
-
-
-Retain a reference to a user object from a graph.
-
-__device__ void cudaGraphSetConditional(cudaGraphConditionalHandle handle, unsigned int value)
-
-
-Sets the condition value associated with a conditional node.
-
-__host__ cudaError_t cudaGraphUpload(cudaGraphExec_t graphExec, cudaStream_t stream)
-
-
-Uploads an executable graph in a stream.
-
-__host__ cudaError_t cudaUserObjectCreate(cudaUserObject_t *object_out, void *ptr, cudaHostFn_t destroy, unsigned int initialRefcount, unsigned int flags)
-
-
-Create a user object.
-
-__host__ cudaError_t cudaUserObjectRelease(cudaUserObject_t object, unsigned int count=1)
-
-
-Release a reference to a user object.
-
-__host__ cudaError_t cudaUserObjectRetain(cudaUserObject_t object, unsigned int count=1)
-
-
-Retain a reference to a user object.
 
 ##  6.20.1. Functions
 
 __host__ cudaError_t cudaDeviceGetGraphMemAttribute(int device, enum cudaGraphMemAttributeType attr, void *value)
-
 
 
 Query asynchronous allocation attributes related to graphs.
@@ -548,7 +32,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -576,7 +60,6 @@ cudaSuccess, cudaErrorInvalidDevice
 __host__ cudaError_t cudaDeviceGraphMemTrim(int device)
 
 
-
 Free unused memory that was cached on the specified device for use with graphs back to the OS.
 
 Blocks which are not in use by a graph that is either currently executing or scheduled to execute are freed back to the operating system.
@@ -591,7 +74,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -614,7 +97,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaDeviceSetGraphMemAttribute(int device, enum cudaGraphMemAttributeType attr, void *value)
 
 
-
 Set asynchronous allocation attributes related to graphs.
 
 Valid attributes are:
@@ -634,7 +116,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -662,7 +144,6 @@ cudaSuccess, cudaErrorInvalidDevice
 __device__ inline cudaGraphExec_t cudaGetCurrentGraphExec(void)
 
 
-
 Get the currently running device graph id.
 
 Get the currently running device graph id.
@@ -677,7 +158,6 @@ Returns
 Returns the current device graph id, 0 if the call is outside of a device graph.
 
 __host__ cudaError_t cudaGraphAddChildGraphNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaGraph_t childGraph)
-
 
 
 Creates a child graph node and adds it to a graph.
@@ -702,7 +182,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -734,7 +214,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddDependencies(cudaGraph_t graph, const cudaGraphNode_t *from, const cudaGraphNode_t *to, const cudaGraphEdgeData *edgeData, size_t numDependencies)
 
 
-
 Adds dependency edges to a graph.
 
 The number of dependencies to be added is defined by `numDependencies` Elements in `pFrom` and `pTo` at corresponding indices define a dependency. Each node in `pFrom` and `pTo` must belong to `graph`.
@@ -751,7 +230,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -781,7 +260,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphAddEmptyNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies)
-
 
 
 Creates an empty node and adds it to a graph.
@@ -830,7 +308,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddEventRecordNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaEvent_t event)
 
 
-
 Creates an event record node and adds it to a graph.
 
 Creates a new event record node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and event specified in `event`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -853,7 +330,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -885,7 +362,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddEventWaitNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, cudaEvent_t event)
 
 
-
 Creates an event wait node and adds it to a graph.
 
 Creates a new event wait node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and event specified in `event`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -908,7 +384,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -940,7 +416,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddExternalSemaphoresSignalNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
 
 
-
 Creates an external semaphore signal node and adds it to a graph.
 
 Creates a new external semaphore signal node and adds it to `graph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -961,7 +436,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -993,7 +468,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddExternalSemaphoresWaitNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
 
 
-
 Creates an external semaphore wait node and adds it to a graph.
 
 Creates a new external semaphore wait node and adds it to `graph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1014,7 +488,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1046,7 +520,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddHostNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaHostNodeParams *pNodeParams)
 
 
-
 Creates a host execution node and adds it to a graph.
 
 Creates a new CPU execution node and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies` and arguments specified in `pNodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1067,7 +540,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1097,7 +570,6 @@ Returns
 cudaSuccess, cudaErrorNotSupported, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphAddKernelNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaKernelNodeParams *pNodeParams)
-
 
 
 Creates a kernel execution node and adds it to a graph.
@@ -1157,7 +629,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1195,7 +667,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction
 
 __host__ cudaError_t cudaGraphAddMemAllocNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, struct cudaMemAllocNodeParams *nodeParams)
-
 
 
 Creates an allocation node and adds it to a graph.
@@ -1244,6 +715,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1264,7 +737,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorNotSupported, cudaErrorInvalidValue, ::cudaErrorOutOfMemory
 
 __host__ cudaError_t cudaGraphAddMemFreeNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dptr)
-
 
 
 Creates a memory free node and adds it to a graph.
@@ -1305,6 +777,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1325,7 +799,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorNotSupported, cudaErrorInvalidValue, ::cudaErrorOutOfMemory
 
 __host__ cudaError_t cudaGraphAddMemcpyNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaMemcpy3DParms *pCopyParams)
-
 
 
 Creates a memcpy node and adds it to a graph.
@@ -1350,7 +823,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1382,7 +855,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddMemcpyNode1D(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
 
 
-
 Creates a 1D memcpy node and adds it to a graph.
 
 Creates a new 1D memcpy node and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1401,7 +873,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1439,7 +911,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddMemcpyNodeFromSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Creates a memcpy node to copy from a symbol on the device and adds it to a graph.
 
 Creates a new memcpy node to copy from `symbol` and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1458,7 +929,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1498,7 +969,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddMemcpyNodeToSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Creates a memcpy node to copy to a symbol on the device and adds it to a graph.
 
 Creates a new memcpy node to copy to `symbol` and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1517,7 +987,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1557,7 +1027,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphAddMemsetNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const struct cudaMemsetParams *pMemsetParams)
 
 
-
 Creates a memset node and adds it to a graph.
 
 Creates a new memset node and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1578,7 +1047,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1610,7 +1079,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDevice
 __host__ cudaError_t cudaGraphAddNode(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, const cudaGraphEdgeData *dependencyData, size_t numDependencies, struct cudaGraphNodeParams *nodeParams)
 
 
-
 Adds a node of arbitrary type to a graph.
 
 Creates a new node in `graph` described by `nodeParams` with `numDependencies` dependencies specified via `pDependencies`. `numDependencies` may be 0. `pDependencies` may be null if `numDependencies` is 0. `pDependencies` may not have any duplicate entries.
@@ -1631,7 +1099,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1665,7 +1133,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction, cudaErrorNot
 __host__ cudaError_t cudaGraphChildGraphNodeGetGraph(cudaGraphNode_t node, cudaGraph_t *pGraph)
 
 
-
 Gets a handle to the embedded graph of a child graph node.
 
 Gets a handle to the embedded graph in a child graph node. This call does not clone the graph. Changes to the graph will be reflected in the node, and the node retains ownership of the graph.
@@ -1686,7 +1153,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1712,7 +1179,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphClone(cudaGraph_t *pGraphClone, cudaGraph_t originalGraph)
 
 
-
 Clones a graph.
 
 This function creates a copy of `originalGraph` and returns it in `pGraphClone`. All parameters are copied into the cloned graph. The original graph may be modified after this call without affecting the clone.
@@ -1733,7 +1199,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1759,7 +1225,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorMemoryAllocation
 __host__ cudaError_t cudaGraphConditionalHandleCreate(cudaGraphConditionalHandle *pHandle_out, cudaGraph_t graph, unsigned int defaultLaunchValue = 0, unsigned int flags = 0)
 
 
-
 Create a conditional handle.
 
 Creates a conditional handle associated with `hGraph`.
@@ -1770,13 +1235,15 @@ Handles not associated with a conditional node may cause graph instantiation to 
 
 See also
 
-::cuGraphAddNode
+::cuGraphAddNode,
 
 Note
 
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1798,7 +1265,6 @@ Returns
 __host__ cudaError_t cudaGraphConditionalHandleCreate_v2(cudaGraphConditionalHandle *pHandle_out, cudaGraph_t graph, cudaExecutionContext_t ctx = NULL, unsigned int defaultLaunchValue = 0, unsigned int flags = 0)
 
 
-
 Create a conditional handle.
 
 Creates a conditional handle associated with `hGraph`.
@@ -1809,13 +1275,15 @@ Handles not associated with a conditional node may cause graph instantiation to 
 
 See also
 
-::cuGraphAddNode
+::cuGraphAddNode,
 
 Note
 
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1839,7 +1307,6 @@ Returns
 __host__ cudaError_t cudaGraphCreate(cudaGraph_t *pGraph, unsigned int flags = 0)
 
 
-
 Creates a graph.
 
 Creates an empty graph, which is returned via `pGraph`.
@@ -1854,7 +1321,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1880,7 +1347,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorMemoryAllocation
 __host__ cudaError_t cudaGraphDebugDotPrint(cudaGraph_t graph, const char *path, unsigned int flags)
 
 
-
 Write a DOT file describing graph structure.
 
 Using the provided `graph`, write to `path` a DOT formatted description of the graph. By default this includes the graph topology, node types, node id, kernel names and memcpy direction. `flags` can be specified to write more detailed information about each node type such as parameter values, kernel attributes, node and function handles.
@@ -1903,7 +1369,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorOperatingSystem
 __host__ cudaError_t cudaGraphDestroy(cudaGraph_t graph)
 
 
-
 Destroys a graph.
 
 Destroys the graph specified by `graph`, as well as all of its nodes.
@@ -1918,7 +1383,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1945,7 +1410,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphDestroyNode(cudaGraphNode_t node)
 
 
-
 Remove a node from the graph.
 
 Removes `node` from its graph. This operation also severs any dependencies of other nodes on `node` and vice versa.
@@ -1962,7 +1426,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1989,7 +1453,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphEventRecordNodeGetEvent(cudaGraphNode_t node, cudaEvent_t *event_out)
 
 
-
 Returns the event associated with an event record node.
 
 Returns the event of event record node `hNode` in `event_out`.
@@ -2008,7 +1471,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2034,7 +1497,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphEventRecordNodeSetEvent(cudaGraphNode_t node, cudaEvent_t event)
 
 
-
 Sets an event record node’s event.
 
 Sets the event of event record node `hNode` to `event`.
@@ -2053,7 +1515,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2079,7 +1541,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphEventWaitNodeGetEvent(cudaGraphNode_t node, cudaEvent_t *event_out)
 
 
-
 Returns the event associated with an event wait node.
 
 Returns the event of event wait node `hNode` in `event_out`.
@@ -2098,7 +1559,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2124,7 +1585,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphEventWaitNodeSetEvent(cudaGraphNode_t node, cudaEvent_t event)
 
 
-
 Sets an event wait node’s event.
 
 Sets the event of event wait node `hNode` to `event`.
@@ -2143,7 +1603,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2169,7 +1629,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecChildGraphNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, cudaGraph_t childGraph)
 
 
-
 Updates node parameters in the child graph node in the given graphExec.
 
 Updates the work represented by `node` in `hGraphExec` as though the nodes contained in `node's` graph had the parameters contained in `childGraph's` nodes at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -2192,7 +1651,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2215,10 +1674,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecDestroy(cudaGraphExec_t graphExec)
-
 
 
 Destroys an executable graph.
@@ -2235,7 +1693,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2262,7 +1720,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecEventRecordNodeSetEvent(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, cudaEvent_t event)
 
 
-
 Sets the event for an event record node in the given graphExec.
 
 Sets the event of an event record node in an executable graph `hGraphExec`. The node is identified by the corresponding node `hNode` in the non-executable graph, from which the executable graph was instantiated.
@@ -2283,7 +1740,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2306,10 +1763,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecEventWaitNodeSetEvent(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, cudaEvent_t event)
-
 
 
 Sets the event for an event wait node in the given graphExec.
@@ -2332,7 +1788,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2355,10 +1811,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecExternalSemaphoresSignalNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
-
 
 
 Sets the parameters for an external semaphore signal node in the given graphExec.
@@ -2385,7 +1840,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2408,10 +1863,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecExternalSemaphoresWaitNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
-
 
 
 Sets the parameters for an external semaphore wait node in the given graphExec.
@@ -2438,7 +1892,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2461,10 +1915,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecGetFlags(cudaGraphExec_t graphExec, unsigned long long *flags)
-
 
 
 Query the instantiation flags of an executable graph.
@@ -2481,7 +1934,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2505,7 +1958,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphExecGetId(cudaGraphExec_t hGraphExec, unsigned int *graphID)
-
 
 
 Returns the id of a given graph exec.
@@ -2532,7 +1984,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecHostNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaHostNodeParams *pNodeParams)
 
 
-
 Sets the parameters for a host node in the given graphExec.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained `pNodeParams` at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -2553,7 +2004,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2576,10 +2027,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecKernelNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaKernelNodeParams *pNodeParams)
-
 
 
 Sets the parameters for a kernel node in the given graphExec.
@@ -2615,7 +2065,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2646,10 +2096,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaMemcpy3DParms *pNodeParams)
-
 
 
 Sets the parameters for a memcpy node in the given graphExec.
@@ -2676,7 +2125,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2699,10 +2148,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParams1D(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
-
 
 
 Sets the parameters for a memcpy node in the given graphExec to perform a 1-dimensional copy.
@@ -2725,7 +2173,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2759,7 +2207,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsFromSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets the parameters for a memcpy node in the given graphExec to copy from a symbol on the device.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained the given params at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -2780,7 +2227,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2816,7 +2263,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsToSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the device.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained the given params at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -2837,7 +2283,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2873,7 +2319,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecMemsetNodeSetParams(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const struct cudaMemsetParams *pNodeParams)
 
 
-
 Sets the parameters for a memset node in the given graphExec.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained `pNodeParams` at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -2902,7 +2347,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2925,10 +2370,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphExecNodeSetParams(cudaGraphExec_t graphExec, cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
-
 
 
 Update a graph node’s parameters in an instantiated graph.
@@ -2939,19 +2383,19 @@ The modifications only affect future launches of `graphExec`. Already enqueued o
 
 Allowed changes to parameters on executable graphs are as follows:
 
-Node type | Allowed changes
----|---
-kernel | See cudaGraphExecKernelNodeSetParams
-memcpy | Addresses for 1-dimensional copies if allocated in same context; see cudaGraphExecMemcpyNodeSetParams
-memset | Addresses for 1-dimensional memsets if allocated in same context; see cudaGraphExecMemsetNodeSetParams
-host | Unrestricted
-child graph | Topology must match and restrictions apply recursively; see cudaGraphExecUpdate
-event wait | Unrestricted
-event record | Unrestricted
-external semaphore signal | Number of semaphore operations cannot change
-external semaphore wait | Number of semaphore operations cannot change
-memory allocation | API unsupported
-memory free | API unsupported
+| Node type | Allowed changes |
+| --- | --- |
+| kernel | See cudaGraphExecKernelNodeSetParams |
+| memcpy | Addresses for 1-dimensional copies if allocated in same context; see cudaGraphExecMemcpyNodeSetParams |
+| memset | Addresses for 1-dimensional memsets if allocated in same context; see cudaGraphExecMemsetNodeSetParams |
+| host | Unrestricted |
+| child graph | Topology must match and restrictions apply recursively; see cudaGraphExecUpdate |
+| event wait | Unrestricted |
+| event record | Unrestricted |
+| external semaphore signal | Number of semaphore operations cannot change |
+| external semaphore wait | Number of semaphore operations cannot change |
+| memory allocation | API unsupported |
+| memory free | API unsupported |
 
 See also
 
@@ -2963,7 +2407,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2989,7 +2433,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction, cudaErrorNotSupported
 
 __host__ cudaError_t cudaGraphExecUpdate(cudaGraphExec_t hGraphExec, cudaGraph_t hGraph, cudaGraphExecUpdateResultInfo *resultInfo)
-
 
 
 Check whether an executable graph can be updated with a graph and perform the update if possible.
@@ -3083,7 +2526,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3106,10 +2549,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorGraphExecUpdateFailure
+cudaSuccess, cudaErrorGraphExecUpdateFailure,
 
 __host__ cudaError_t cudaGraphExternalSemaphoresSignalNodeGetParams(cudaGraphNode_t hNode, struct cudaExternalSemaphoreSignalNodeParams *params_out)
-
 
 
 Returns an external semaphore signal node’s parameters.
@@ -3130,7 +2572,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3156,7 +2598,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExternalSemaphoresSignalNodeSetParams(cudaGraphNode_t hNode, const struct cudaExternalSemaphoreSignalNodeParams *nodeParams)
 
 
-
 Sets an external semaphore signal node’s parameters.
 
 Sets the parameters of an external semaphore signal node `hNode` to `nodeParams`.
@@ -3175,7 +2616,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3201,7 +2642,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExternalSemaphoresWaitNodeGetParams(cudaGraphNode_t hNode, struct cudaExternalSemaphoreWaitNodeParams *params_out)
 
 
-
 Returns an external semaphore wait node’s parameters.
 
 Returns the parameters of an external semaphore wait node `hNode` in `params_out`. The `extSemArray` and `paramsArray` returned in `params_out`, are owned by the node. This memory remains valid until the node is destroyed or its parameters are modified, and should not be modified directly. Use cudaGraphExternalSemaphoresSignalNodeSetParams to update the parameters of this node.
@@ -3220,7 +2660,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3246,7 +2686,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExternalSemaphoresWaitNodeSetParams(cudaGraphNode_t hNode, const struct cudaExternalSemaphoreWaitNodeParams *nodeParams)
 
 
-
 Sets an external semaphore wait node’s parameters.
 
 Sets the parameters of an external semaphore wait node `hNode` to `nodeParams`.
@@ -3265,7 +2704,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3291,7 +2730,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphGetEdges(cudaGraph_t graph, cudaGraphNode_t *from, cudaGraphNode_t *to, cudaGraphEdgeData *edgeData, size_t *numEdges)
 
 
-
 Returns a graph’s dependency edges.
 
 Returns a list of `graph's` dependency edges. Edges are returned via corresponding indices in `from`, `to` and `edgeData`; that is, the node in `to`[i] has a dependency on the node in `from`[i] with data `edgeData`[i]. `from` and `to` may both be NULL, in which case this function only returns the number of edges in `numEdges`. Otherwise, `numEdges` entries will be filled in. If `numEdges` is higher than the actual number of edges, the remaining entries in `from` and `to` will be set to NULL, and the number of edges actually returned will be written to `numEdges`. `edgeData` may alone be NULL, in which case the edges must all have default (zeroed) edge data. Attempting a losst query via NULL `edgeData` will result in cudaErrorLossyQuery. If `edgeData` is non-NULL then `from` and `to` must be as well.
@@ -3306,7 +2744,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3338,7 +2776,6 @@ cudaSuccess, cudaErrorLossyQuery, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphGetId(cudaGraph_t hGraph, unsigned int *graphID)
 
 
-
 Returns the id of a given graph.
 
 Returns the id of `hGraph` in `*graphId`. The value in `*graphId` matches that referenced by cudaGraphDebugDotPrint.
@@ -3363,7 +2800,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphGetNodes(cudaGraph_t graph, cudaGraphNode_t *nodes, size_t *numNodes)
 
 
-
 Returns a graph’s nodes.
 
 Returns a list of `graph's` nodes. `nodes` may be NULL, in which case this function will return the number of nodes in `numNodes`. Otherwise, `numNodes` entries will be filled in. If `numNodes` is higher than the actual number of nodes, the remaining entries in `nodes` will be set to NULL, and the number of nodes actually obtained will be returned in `numNodes`.
@@ -3378,7 +2814,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3406,7 +2842,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphGetRootNodes(cudaGraph_t graph, cudaGraphNode_t *pRootNodes, size_t *pNumRootNodes)
 
 
-
 Returns a graph’s root nodes.
 
 Returns a list of `graph's` root nodes. `pRootNodes` may be NULL, in which case this function will return the number of root nodes in `pNumRootNodes`. Otherwise, `pNumRootNodes` entries will be filled in. If `pNumRootNodes` is higher than the actual number of root nodes, the remaining entries in `pRootNodes` will be set to NULL, and the number of nodes actually obtained will be returned in `pNumRootNodes`.
@@ -3421,7 +2856,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3449,7 +2884,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphHostNodeGetParams(cudaGraphNode_t node, struct cudaHostNodeParams *pNodeParams)
 
 
-
 Returns a host node’s parameters.
 
 Returns the parameters of host node `node` in `pNodeParams`.
@@ -3468,7 +2902,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3494,7 +2928,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphHostNodeSetParams(cudaGraphNode_t node, const struct cudaHostNodeParams *pNodeParams)
 
 
-
 Sets a host node’s parameters.
 
 Sets the parameters of host node `node` to `nodeParams`.
@@ -3513,7 +2946,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3537,7 +2970,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphInstantiate(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, unsigned long long flags = 0)
-
 
 
 Creates an executable graph from a graph.
@@ -3590,7 +3022,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3616,7 +3048,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphInstantiateWithFlags(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, unsigned long long flags = 0)
-
 
 
 Creates an executable graph from a graph.
@@ -3669,7 +3100,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3695,7 +3126,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphInstantiateWithParams(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, cudaGraphInstantiateParams *instantiateParams)
-
 
 
 Creates an executable graph from a graph.
@@ -3774,7 +3204,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3802,7 +3232,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphKernelNodeCopyAttributes(cudaGraphNode_t hDst, cudaGraphNode_t hSrc)
 
 
-
 Copies attributes from source node to destination node.
 
 Copies attributes from source node `hSrc` to destination node `hDst`. Both node must have the same context.
@@ -3812,6 +3241,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3829,7 +3260,6 @@ cudaSuccess, ::cudaErrorInvalidContext
 __host__ cudaError_t cudaGraphKernelNodeGetAttribute(cudaGraphNode_t hNode, cudaLaunchAttributeID attr, cudaLaunchAttributeValue *value_out)
 
 
-
 Queries node attribute.
 
 Queries attribute `attr` from node `hNode` and stores it in corresponding member of `value_out`.
@@ -3839,6 +3269,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3856,7 +3288,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaGraphKernelNodeGetParams(cudaGraphNode_t node, struct cudaKernelNodeParams *pNodeParams)
-
 
 
 Returns a kernel node’s parameters.
@@ -3879,7 +3310,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3905,7 +3336,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction
 __host__ cudaError_t cudaGraphKernelNodeSetAttribute(cudaGraphNode_t hNode, cudaLaunchAttributeID attr, const cudaLaunchAttributeValue *value)
 
 
-
 Sets node attribute.
 
 Sets attribute `attr` on node `hNode` from corresponding attribute of `value`.
@@ -3915,6 +3345,8 @@ See also
 cudaAccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3934,7 +3366,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __device__ cudaError_t cudaGraphKernelNodeSetEnabled(cudaGraphDeviceNode_t node, bool enable)
 
 
-
 Enables or disables the given kernel node.
 
 Enables or disables `node` based upon `enable`. If `enable` is true, the node will be enabled; if it is false, the node will be disabled. Disabled nodes will act as a NOP during execution. `node` must be device-updatable, and must reside upon the same device as the calling kernel.
@@ -3946,6 +3377,8 @@ See also
 cudaGraphKernelNodeSetParam, cudaGraphKernelNodeSetGridDim, cudaGraphKernelNodeUpdatesApply
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3963,7 +3396,6 @@ cudaSuccess, cudaErrorInvalidValue
 __device__ cudaError_t cudaGraphKernelNodeSetGridDim(cudaGraphDeviceNode_t node, dim3 gridDim)
 
 
-
 Updates the grid dimensions of the given kernel node.
 
 Sets the grid dimensions of `node` to `gridDim`. `node` must be device-updatable, and must reside upon the same device as thecalling kernel.
@@ -3975,6 +3407,8 @@ See also
 cudaGraphKernelNodeSetParam, cudaGraphKernelNodeSetEnabled, cudaGraphKernelNodeUpdatesApply
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3993,7 +3427,6 @@ template<typename T>
 __device__ cudaError_t cudaGraphKernelNodeSetParam(cudaGraphDeviceNode_t node, size_t offset, const T &value)
 
 
-
 Updates the kernel parameters of the given kernel node.
 
 Updates the kernel parameters of `node` at `offset` to `value`. `node` must be device-updatable, and must reside upon the same device as the calling kernel.
@@ -4005,6 +3438,8 @@ See also
 cudaGraphKernelNodeSetEnabled, cudaGraphKernelNodeSetGridDim, cudaGraphKernelNodeUpdatesApply
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4024,7 +3459,6 @@ cudaSuccess, cudaErrorInvalidValue
 __device__ cudaError_t cudaGraphKernelNodeSetParam(cudaGraphDeviceNode_t node, size_t offset, const void *value, size_t size)
 
 
-
 Updates the kernel parameters of the given kernel node.
 
 Updates `size` bytes in the kernel parameters of `node` at `offset` to the contents of `value`. `node` must be device-updatable, and must reside upon the same device as the calling kernel.
@@ -4036,6 +3470,8 @@ See also
 cudaGraphKernelNodeSetEnabled, cudaGraphKernelNodeSetGridDim, cudaGraphKernelNodeUpdatesApply
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4057,7 +3493,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphKernelNodeSetParams(cudaGraphNode_t node, const struct cudaKernelNodeParams *pNodeParams)
 
 
-
 Sets a kernel node’s parameters.
 
 Sets the parameters of kernel node `node` to `pNodeParams`.
@@ -4076,7 +3511,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4110,7 +3545,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorMem
 __device__ cudaError_t cudaGraphKernelNodeUpdatesApply(const cudaGraphKernelNodeUpdate *updates, size_t updateCount)
 
 
-
 Batch applies multiple kernel node updates.
 
 Batch applies one or more kernel node updates based on the information provided in `updates`. `updateCount` specifies the number of updates to apply. Each entry in `updates` must specify a node to update, the type of update to apply, and the parameters for that type of update. See the documentation for cudaGraphKernelNodeUpdate for more detail.
@@ -4122,6 +3556,8 @@ See also
 cudaGraphKernelNodeSetParam, cudaGraphKernelNodeSetEnabled, cudaGraphKernelNodeSetGridDim
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4137,7 +3573,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphLaunch(cudaGraphExec_t graphExec, cudaStream_t stream)
-
 
 
 Launches an executable graph in a stream.
@@ -4156,7 +3591,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4182,7 +3617,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemAllocNodeGetParams(cudaGraphNode_t node, struct cudaMemAllocNodeParams *params_out)
 
 
-
 Returns a memory alloc node’s parameters.
 
 Returns the parameters of a memory alloc node `hNode` in `params_out`. The `poolProps` and `accessDescs` returned in `params_out`, are owned by the node. This memory remains valid until the node is destroyed. The returned parameters must not be modified.
@@ -4201,7 +3635,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4227,7 +3661,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemFreeNodeGetParams(cudaGraphNode_t node, void *dptr_out)
 
 
-
 Returns a memory free node’s parameters.
 
 Returns the address of a memory free node `hNode` in `dptr_out`.
@@ -4246,7 +3679,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4272,7 +3705,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemcpyNodeGetParams(cudaGraphNode_t node, struct cudaMemcpy3DParms *pNodeParams)
 
 
-
 Returns a memcpy node’s parameters.
 
 Returns the parameters of memcpy node `node` in `pNodeParams`.
@@ -4291,7 +3723,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4317,7 +3749,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemcpyNodeSetParams(cudaGraphNode_t node, const struct cudaMemcpy3DParms *pNodeParams)
 
 
-
 Sets a memcpy node’s parameters.
 
 Sets the parameters of memcpy node `node` to `pNodeParams`.
@@ -4336,7 +3767,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4357,10 +3788,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphMemcpyNodeSetParams1D(cudaGraphNode_t node, void *dst, const void *src, size_t count, enum cudaMemcpyKind kind)
-
 
 
 Sets a memcpy node’s parameters to perform a 1-dimensional copy.
@@ -4379,7 +3809,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4411,7 +3841,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemcpyNodeSetParamsFromSymbol(cudaGraphNode_t node, void *dst, const void *symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets a memcpy node’s parameters to copy from a symbol on the device.
 
 Sets the parameters of memcpy node `node` to the copy described by the provided parameters.
@@ -4428,7 +3857,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4462,7 +3891,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemcpyNodeSetParamsToSymbol(cudaGraphNode_t node, const void *symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets a memcpy node’s parameters to copy to a symbol on the device.
 
 Sets the parameters of memcpy node `node` to the copy described by the provided parameters.
@@ -4479,7 +3907,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4513,7 +3941,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemsetNodeGetParams(cudaGraphNode_t node, struct cudaMemsetParams *pNodeParams)
 
 
-
 Returns a memset node’s parameters.
 
 Returns the parameters of memset node `node` in `pNodeParams`.
@@ -4532,7 +3959,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4558,7 +3985,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphMemsetNodeSetParams(cudaGraphNode_t node, const struct cudaMemsetParams *pNodeParams)
 
 
-
 Sets a memset node’s parameters.
 
 Sets the parameters of memset node `node` to `pNodeParams`.
@@ -4577,7 +4003,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4603,7 +4029,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeFindInClone(cudaGraphNode_t *pNode, cudaGraphNode_t originalNode, cudaGraph_t clonedGraph)
 
 
-
 Finds a cloned version of a node.
 
 This function returns the node in `clonedGraph` corresponding to `originalNode` in the original graph.
@@ -4620,7 +4045,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4648,7 +4073,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeGetContainingGraph(cudaGraphNode_t hNode, cudaGraph_t *phGraph)
 
 
-
 Returns the graph that contains a given graph node.
 
 Returns the graph that contains `hNode` in `*phGraph`. If hNode is in a child graph, the child graph it is in is returned.
@@ -4673,7 +4097,6 @@ cudaSuccess cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeGetDependencies(cudaGraphNode_t node, cudaGraphNode_t *pDependencies, cudaGraphEdgeData *edgeData, size_t *pNumDependencies)
 
 
-
 Returns a node’s dependencies.
 
 Returns a list of `node's` dependencies. `pDependencies` may be NULL, in which case this function will return the number of dependencies in `pNumDependencies`. Otherwise, `pNumDependencies` entries will be filled in. If `pNumDependencies` is higher than the actual number of dependencies, the remaining entries in `pDependencies` will be set to NULL, and the number of nodes actually obtained will be returned in `pNumDependencies`.
@@ -4690,7 +4113,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4720,7 +4143,6 @@ cudaSuccess, cudaErrorLossyQuery, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeGetDependentNodes(cudaGraphNode_t node, cudaGraphNode_t *pDependentNodes, cudaGraphEdgeData *edgeData, size_t *pNumDependentNodes)
 
 
-
 Returns a node’s dependent nodes.
 
 Returns a list of `node's` dependent nodes. `pDependentNodes` may be NULL, in which case this function will return the number of dependent nodes in `pNumDependentNodes`. Otherwise, `pNumDependentNodes` entries will be filled in. If `pNumDependentNodes` is higher than the actual number of dependent nodes, the remaining entries in `pDependentNodes` will be set to NULL, and the number of nodes actually obtained will be returned in `pNumDependentNodes`.
@@ -4737,7 +4159,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4767,7 +4189,6 @@ cudaSuccess, cudaErrorLossyQuery, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeGetEnabled(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, unsigned int *isEnabled)
 
 
-
 Query whether a node in the given graphExec is enabled.
 
 Sets isEnabled to 1 if `hNode` is enabled, or 0 if `hNode` is disabled.
@@ -4790,7 +4211,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4813,10 +4234,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphNodeGetLocalId(cudaGraphNode_t hNode, unsigned int *nodeId)
-
 
 
 Returns the node id of a given graph node.
@@ -4843,7 +4263,6 @@ cudaSuccess cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphNodeGetParams(cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
 
 
-
 Returns a graph node’s parameters.
 
 Returns the parameters of graph node `node` in `*nodeParams`.
@@ -4862,7 +4281,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4888,7 +4307,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 __host__ cudaError_t cudaGraphNodeGetToolsId(cudaGraphNode_t hNode, unsigned long long *toolsNodeId)
 
 
-
 Returns an id used by tools to identify a given node.
 
 See also
@@ -4911,7 +4329,6 @@ Returns
 __host__ cudaError_t cudaGraphNodeGetType(cudaGraphNode_t node, enum cudaGraphNodeType *pType)
 
 
-
 Returns a node’s type.
 
 Returns the node type of `node` in `pType`.
@@ -4926,7 +4343,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4950,7 +4367,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphNodeSetEnabled(cudaGraphExec_t hGraphExec, cudaGraphNode_t hNode, unsigned int isEnabled)
-
 
 
 Enables or disables the specified node in the given graphExec.
@@ -4977,7 +4393,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -5000,10 +4416,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaGraphNodeSetParams(cudaGraphNode_t node, struct cudaGraphNodeParams *nodeParams)
-
 
 
 Update a graph node’s parameters.
@@ -5022,7 +4437,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -5046,7 +4461,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction, cudaErrorNotSupported
 
 __host__ cudaError_t cudaGraphReleaseUserObject(cudaGraph_t graph, cudaUserObject_t object, unsigned int count = 1)
-
 
 
 Release a user object reference from a graph.
@@ -5077,7 +4491,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphRemoveDependencies(cudaGraph_t graph, const cudaGraphNode_t *from, const cudaGraphNode_t *to, const cudaGraphEdgeData *edgeData, size_t numDependencies)
 
 
-
 Removes dependency edges from a graph.
 
 The number of `pDependencies` to be removed is defined by `numDependencies`. Elements in `pFrom` and `pTo` at corresponding indices define a dependency. Each node in `pFrom` and `pTo` must belong to `graph`.
@@ -5094,7 +4507,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -5124,7 +4537,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGraphRetainUserObject(cudaGraph_t graph, cudaUserObject_t object, unsigned int count = 1, unsigned int flags = 0)
-
 
 
 Retain a reference to a user object from a graph.
@@ -5157,7 +4569,6 @@ cudaSuccess, cudaErrorInvalidValue
 __device__ void cudaGraphSetConditional(cudaGraphConditionalHandle handle, unsigned int value)
 
 
-
 Sets the condition value associated with a conditional node.
 
 Sets the condition value associated with a conditional node.
@@ -5171,7 +4582,6 @@ cudaGraphConditionalHandleCreate
 __host__ cudaError_t cudaGraphUpload(cudaGraphExec_t graphExec, cudaStream_t stream)
 
 
-
 Uploads an executable graph in a stream.
 
 Uploads `graphExec` to the device in `stream` without executing it. Uploads of the same `graphExec` will be serialized. Each upload is ordered behind both any previous work in `stream` and any previous launches of `graphExec`. Uses memory cached by `stream` to back the allocations owned by `graphExec`.
@@ -5182,7 +4592,7 @@ cudaGraphInstantiate, cudaGraphLaunch, cudaGraphExecDestroy
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -5199,10 +4609,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaUserObjectCreate(cudaUserObject_t *object_out, void *ptr, cudaHostFn_t destroy, unsigned int initialRefcount, unsigned int flags)
-
 
 
 Create a user object.
@@ -5239,7 +4648,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaUserObjectRelease(cudaUserObject_t object, unsigned int count = 1)
 
 
-
 Release a reference to a user object.
 
 Releases user object references owned by the caller. The object’s destructor is invoked if the reference count reaches zero.
@@ -5266,7 +4674,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaUserObjectRetain(cudaUserObject_t object, unsigned int count = 1)
-
 
 
 Retain a reference to a user object.

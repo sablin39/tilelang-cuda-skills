@@ -1,26 +1,10 @@
 # 6.38. Version Management
 
-**Source:** group__CUDART____VERSION.html
-
-
-#  6.38. Version Management
-
-Functions
-
-__host__ cudaError_t cudaDriverGetVersion(int *driverVersion)
-
-
-Returns the latest version of CUDA supported by the driver.
-
-__host__ cudaError_t cudaRuntimeGetVersion(int *runtimeVersion)
-
-
-Returns the CUDA Runtime version.
+**Source:** [group__CUDART____VERSION.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART____VERSION.html)
 
 ##  6.38.1. Functions
 
 __host__ cudaError_t cudaDriverGetVersion(int *driverVersion)
-
 
 
 Returns the latest version of CUDA supported by the driver.
@@ -35,7 +19,7 @@ cudaRuntimeGetVersion, ::cuDriverGetVersion
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -56,7 +40,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaRuntimeGetVersion(int *runtimeVersion)
-
 
 
 Returns the CUDA Runtime version.

@@ -14,7 +14,7 @@ Select the lightest profiling tool that answers the active bottleneck question, 
 
 NVIDIA does not ship a public C++ IKET header in CUTLASS. In native CUDA and CuTe C++, sample the hardware-synchronized 64-bit nanosecond [`%globaltimer`](ptx-docs/10-special-registers/10.28-special-registers-globaltimer-globaltimer_lo-globaltimer_hi.md) (`sm_30`+) and [`%smid`](ptx-docs/10-special-registers/10.8-special-registers-smid.md) registers from one elected lane per warp, gated behind `#ifdef ENABLE_KERNEL_TRACE` so production builds incur zero overhead.
 
-When diagnosing 2-CTA (`.cta_group::2`) peer stalls on `sm_100a`/`sm_100f` or `sm_103a`/`sm_103f` (or general cluster skew on `sm_90`+), optionally record [`%cluster_ctarank`](ptx-docs/10-special-registers/10.16-special-registers-cluster_ctarank.md) (`sm_90`+, `0 <= %cluster_ctarank < %cluster_nctarank`) in the existing alignment padding of `KernelTraceSpan` (zero extra memory traffic). Because a 2-CTA pair differs only in bit 0 of `%cluster_ctarank`, comparing even (`ctarank & 1 == 0`) and odd (`ctarank & 1 == 1`) peer CTAs immediately exposes asymmetric TMA arrival, `tcgen05.mma` leader stalls, or `tcgen05.dealloc.cta_group::2` waits. Add [`%clusterid.x`](ptx-docs/10-special-registers/10.12-special-registers-clusterid.md) into the remaining padding if multiple clusters share a single SM wave.
+When diagnosing 2-CTA (`.cta_group::2`) peer stalls on `sm_100a`/`sm_100f` or `sm_103a`/`sm_103f` (or general cluster skew on `sm_90`+), optionally record [`%cluster_ctarank`](ptx-docs/10-special-registers/10.16-special-registers-cluster_ctarank.md) (`sm_90`+, `0 <= %cluster_ctarank < %cluster_nctarank`) in the existing alignment padding of `KernelTraceSpan` (zero extra memory traffic). Because a 2-CTA pair differs only in bit 0 of `%cluster_ctarank`, comparing even (`(ctarank & 1) == 0`) and odd (`(ctarank & 1) == 1`) peer CTAs immediately exposes asymmetric TMA arrival, `tcgen05.mma` leader stalls, or `tcgen05.dealloc.cta_group::2` waits. Add [`%clusterid.x`](ptx-docs/10-special-registers/10.12-special-registers-clusterid.md) into the remaining padding if multiple clusters share a single SM wave.
 
 > **PTX notes:** `%globaltimer` is a tools-oriented, target-specific nanosecond clock; `%smid` returns the current SM (`0` to `%nsmid - 1`, not guaranteed contiguous) at read time.
 
@@ -27,18 +27,18 @@ When diagnosing 2-CTA (`.cta_group::2`) peer stalls on `sm_100a`/`sm_100f` or `s
 struct __align__(16) KernelTraceSpan {
     uint64_t start_ns;
     uint32_t dur_ns;
+    uint32_t block_id;  // linearized 3D CTA index (supports grids > 65,535 and 2D/3D grids)
     uint16_t smid;
-    uint16_t warp_id;
-    uint16_t block_id;
+    uint16_t warp_id;   // linearized warp index within CTA
     uint16_t tag;
-    uint16_t ctarank;  // optional %cluster_ctarank (0 when not in a cluster / < sm_90)
+    uint16_t ctarank;   // optional %cluster_ctarank (0 when not in a cluster / < sm_90)
 };
 static_assert(sizeof(KernelTraceSpan) == 32, "KernelTraceSpan must match Python SPAN_FMT");
 
 #ifdef ENABLE_KERNEL_TRACE
 __device__ __forceinline__ uint64_t read_globaltimer_ns() {
     uint64_t t;
-    asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t));
+    asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t) :: "memory");
     return t;
 }
 
@@ -58,8 +58,16 @@ __device__ __forceinline__ uint16_t read_cluster_ctarank() {
 #endif
 }
 
+__device__ __forceinline__ uint32_t trace_linear_tid() {
+    return threadIdx.x + blockDim.x * (threadIdx.y + blockDim.y * threadIdx.z);
+}
+
+__device__ __forceinline__ uint32_t trace_linear_bid() {
+    return blockIdx.x + gridDim.x * (blockIdx.y + gridDim.y * blockIdx.z);
+}
+
 __device__ __forceinline__ bool trace_leader_lane() {
-    return (threadIdx.x & 31) == 0;  // or cute::elect_one_sync() inside uniform warp scope
+    return (trace_linear_tid() & 31u) == 0u;  // safe for 1D/2D/3D blockDim (or cute::elect_one_sync())
 }
 
 struct WarpPhaseTimer {
@@ -84,23 +92,25 @@ struct WarpPhaseTimer {
             buf[slot] = KernelTraceSpan{
                 t0,
                 static_cast<uint32_t>(t1 - t0),
+                trace_linear_bid(),
                 read_smid(),
-                static_cast<uint16_t>(threadIdx.x >> 5),
-                static_cast<uint16_t>(blockIdx.x),
+                static_cast<uint16_t>(trace_linear_tid() >> 5),
                 tag,
                 read_cluster_ctarank(),
             };
         }
     }
 };
+#define KERNEL_TRACE_CONCAT_INNER(a, b) a##b
+#define KERNEL_TRACE_CONCAT(a, b) KERNEL_TRACE_CONCAT_INNER(a, b)
 #define KERNEL_TRACE_SPAN(buf, cnt, cap, tag_id) \
-    WarpPhaseTimer _trace_guard_##__LINE__((buf), (cnt), (cap), (tag_id))
+    WarpPhaseTimer KERNEL_TRACE_CONCAT(_trace_guard_, __LINE__)((buf), (cnt), (cap), (tag_id))
 #else
 #define KERNEL_TRACE_SPAN(buf, cnt, cap, tag_id) ((void)0)
 #endif
 ```
 
-> **Tip**: If high-frequency inner loops make `atomicAdd(counter, 1u)` perturb timing, partition `buf` statically per `(blockIdx.x * warps_per_block + warp_id) * MAX_EVENTS_PER_WARP` and keep a register `local_idx++` per warp for zero atomic traffic.
+> **Tip**: When timing asynchronous instructions (`cp.async.bulk.tensor`, `wgmma.mma_async`, `tcgen05.{mma,ld,st}`), close the `KERNEL_TRACE_SPAN` scope **after** the corresponding completion wait (`mbarrier.try_wait`, `warpgroup_wait`, `tcgen05.wait`), otherwise you measure only issue latency. If high-frequency inner loops make `atomicAdd(counter, 1u)` perturb timing, partition `buf` statically per `(trace_linear_bid() * warps_per_block + warp_id) * MAX_EVENTS_PER_WARP` and keep a register `local_idx++` per warp for zero atomic traffic.
 
 ### Host exporter to Chrome Trace / Perfetto JSON
 
@@ -110,7 +120,7 @@ Allocate `spans = torch.empty((cap, 32), dtype=torch.uint8, device="cuda")` (mat
 import json, struct
 from pathlib import Path
 
-SPAN_FMT = "<QIHHHHH10x"  # matches __align__(16) KernelTraceSpan (22 bytes padded to 32 bytes)
+SPAN_FMT = "<QIIHHHH8x"  # matches __align__(16) KernelTraceSpan (24 bytes padded to 32 bytes)
 
 def export_perfetto_trace(raw_bytes: bytes, count: int, tag_names: dict[int, str],
                           role_names: dict[int, str], out_path: str) -> None:
@@ -125,11 +135,11 @@ def export_perfetto_trace(raw_bytes: bytes, count: int, tag_names: dict[int, str
             "ph": "X",
             "ts": (start_ns - t_min) / 1e3,   # microseconds for Chrome/Perfetto JSON
             "dur": dur_ns / 1e3,
-            "pid": f"SM {smid:03d} (rank {ctarank})",
-            "tid": f"Warp {warp_id:02d} ({role_names.get(warp_id, 'worker')})",
+            "pid": f"SM {smid:03d}",
+            "tid": f"CTA {block_id:05d} (rank {ctarank}) Warp {warp_id:02d} ({role_names.get(warp_id, 'worker')})",
             "args": {"block": block_id, "cluster_ctarank": ctarank},
         }
-        for start_ns, dur_ns, smid, warp_id, block_id, tag, ctarank in spans
+        for start_ns, dur_ns, block_id, smid, warp_id, tag, ctarank in spans
     ]
     Path(out_path).write_text(json.dumps({"traceEvents": events}))
 ```
@@ -167,24 +177,24 @@ ncu --import runs/kernel_report.ncu-rep --page details --csv > runs/ncu_details.
 | **Top-level ceiling** | `gpu__time_duration.sum`, `sm__throughput.avg.pct_of_peak_sustained_elapsed`, `dram__throughput.avg.pct_of_peak_sustained_elapsed`, `lts__t_sectors.avg.pct_of_peak_sustained_elapsed` | Classify compute-bound vs DRAM-bound vs L2-bound vs latency-bound (both < 60%) |
 | **Memory latency / staging** | `smsp__pcsamp_warps_issue_stalled_long_scoreboard` | Increase async pipeline stages (`cp.async` / TMA), issue loads earlier, improve L2 tile swizzling |
 | **Shared memory / MIO** | `smsp__pcsamp_warps_issue_stalled_short_scoreboard`, `..._mio_throttle`, shared bank conflict counters | Apply CuTe `Swizzle<B,M,S>` (`128B` swizzle for TMA/WGMMA/ldmatrix), widen vector access (`128-bit`) |
-| **Synchronization / barriers** | `smsp__pcsamp_warps_issue_stalled_barrier`, `..._wait` | Replace block-wide `__syncthreads()` with per-stage `mbarrier` / named barriers; pair with `%globaltimer` trace |
+| **Synchronization / barriers** | `smsp__pcsamp_warps_issue_stalled_barrier`, `..._wait` (`_wait` denotes fixed-latency execution dependencies; check PC-sampled instructions) | Replace block-wide `__syncthreads()` with per-stage `mbarrier` / named barriers; pair with `%globaltimer` trace |
 | **Tensor Core / math pipe** | `smsp__pcsamp_warps_issue_stalled_math_pipe_throttle`, `sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active` | Good when high; check epilogue overhead, cluster multicast (`.cta_group::2`), or block-scaled precision |
-| **Occupancy & register spills** | `launch__registers_per_thread`, `launch__shared_mem_per_block_dynamic`, `l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum` / `_st.sum` | Eliminate non-zero local-memory spill sectors (`-Xptxas -v`), tune tile size or warp-role register budgets (`setmaxnreg`) |
+| **Occupancy & local/spill traffic** | `launch__registers_per_thread`, `launch__shared_mem_per_block_dynamic`, `l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum` / `_st.sum` | Local sectors include unpromoted local arrays as well as spills; confirm `-Xptxas -v` spill bytes (`0 bytes spill stores/loads`) and SASS `STL`/`LDL` (`cuobjdump --dump-sass` or `nvdisasm` on an extracted `.cubin`), then tune tile size or `setmaxnreg` |
 
 ### Architecture-aware NCU interpretation (`sm_90` / `sm_100` / `sm_103` / `sm_120`)
 
 Hardware counters mean different things depending on whether accumulators live in the register file (`sm_90`, `sm_120`) or in dedicated TMEM (`sm_100`, `sm_103`):
 
 - **`sm_90` / `sm_90a` (Hopper: WGMMA & `setmaxnreg` warp-group register balance):**
-  - `wgmma.mma_async` (`sm_90a`, [9.7.17.5](ptx-docs/9-instruction-set/9.7.17.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-using-wgmma.mma_async-instruction.md)) holds accumulator fragments in the register file (RF). Always verify `l1tex__t_sectors_pipe_lsu_mem_local_op_{ld,st}.sum == 0` first; even small local-memory spills stall the WGMMA pipeline.
-  - In warp-specialized kernels using `setmaxnreg.{dec,inc}.sync.aligned.u32` (`cutlass::arch::warpgroup_reg_{dealloc,alloc}` in `cutlass/arch/reg_reconfig.h`, [9.7.21.5](ptx-docs/9-instruction-set/9.7.21.5-miscellaneous-instructions-setmaxnreg.md)), inspect `launch__registers_per_thread` alongside `smsp__pcsamp_warps_issue_stalled_barrier` and `..._wait`. Producer (TMA) warpgroups must `.dec` early (typically 24 to 40 registers) so consumer (WGMMA) warpgroups can `.inc` (up to 232 to 256 registers) without blocking on the CTA register pool; persistent barrier/wait stalls at kernel prolog indicate an unbalanced CTA register budget.
+  - `wgmma.mma_async` (`sm_90a`, [9.7.17.5](ptx-docs/9-instruction-set/9.7.17.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-using-wgmma.mma_async-instruction.md)) holds accumulator fragments in the register file (RF). Always check `-Xptxas -v` spill counts alongside `l1tex__t_sectors_pipe_lsu_mem_local_op_{ld,st}.sum`; register spills or unpromoted local arrays severely stall the WGMMA pipeline.
+  - In warp-specialized kernels using `setmaxnreg.{dec,inc}.sync.aligned.u32` (`cutlass::arch::warpgroup_reg_{dealloc,alloc}` in `cutlass/arch/reg_reconfig.h`, [9.7.21.5](ptx-docs/9-instruction-set/9.7.21.5-miscellaneous-instructions-setmaxnreg.md)), inspect `launch__registers_per_thread` alongside `smsp__pcsamp_warps_issue_stalled_barrier`. Producer (TMA) warpgroups must `.dec` early (typically 24 to 40 registers) so consumer (WGMMA) warpgroups can `.inc` (up to 232 to 256 registers) without blocking on the CTA register pool; persistent prolog stalls on `setmaxnreg.inc` PCs indicate an unbalanced CTA register budget.
 - **`sm_100` / `sm_100f` / `sm_100a` (Blackwell Datacenter B100/B200) and `sm_103` / `sm_103f` / `sm_103a` (Blackwell Ultra B300/GB300):**
-  - **TMEM / `tcgen05` math pipe utilization:** Accumulators reside in per-CTA TMEM (128 lanes x 512 columns x 32-bit, [9.7.18.1](ptx-docs/9-instruction-set/9.7.18.1-tensor-memory.md)), so high RF pressure on the MMA warp is rarely the limiter. Watch `sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active` and `smsp__pcsamp_warps_issue_stalled_math_pipe_throttle`: low tensor-pipe utilization paired with high `..._wait` on epilogue warps signals TMEM drain serialization (`tcgen05.ld` + `tcgen05.wait::ld` + TMA store); split the 512 TMEM columns into multi-stage accumulator slices to overlap epilogue drain with the next tile's `tcgen05.mma`. On `sm_103a`, verify FP4 block-scaled kernels emit the `K = 96` `.kind::mxf4`/`.kind::mxf4nvf4` shapes ([9.7.18.2](ptx-docs/9-instruction-set/9.7.18.2-matrix-and-data-movement-shape.md)) and `tcgen05.ld.red` (`sm_103f`+, [9.7.18.8](ptx-docs/9-instruction-set/9.7.18.8-tensor-memory-and-register-loadstore-instructions.md)) where applicable instead of a generic `sm_100f` fallback.
-  - **2-CTA (`.cta_group::2`) peer TMA / mbarrier wait stalls:** Under `.cta_group::2`, even and odd peer CTAs coordinate via shared cluster mbarriers (`cp.async.bulk.tensor.shared::cluster.*.cta_group::2`, `tcgen05.commit.cta_group::2`). High `..._wait` on the leader CTA's MMA warp despite high DRAM/L2 throughput points to late TMA arrival from the peer CTA or asymmetric epilogue drain blocking `tcgen05.dealloc.cta_group::2`; confirm which rank lags using Section 1 (`%globaltimer` + `%cluster_ctarank`).
-  - **CLC (`clusterlaunchcontrol.try_cancel`) dynamic tile-stealing balance:** Persistent kernels on `sm_100`/`sm_103` (`sm_100`+; `.multicast::cluster::all` on `sm_100a`/`sm_100f`+, [9.7.15.18](ptx-docs/9-instruction-set/9.7.15.18-parallel-synchronization-and-communication-instructions-clusterlaunchcontrol.try_cancel.md)) prefetch the next cluster coordinate into a 16-byte SMEM handle while computing the current tile. High `mbarrier.try_wait` stalls on the scheduler warp mean `try_cancel` was issued too late to hide latency; persistent SM-level duration skew in the tail wave (visible in Section 1 or `ncu` per-SM imbalance) indicates coarse tile granularity or varlen work skew that CLC cannot smooth out.
+  - **TMEM / `tcgen05` math pipe utilization:** Accumulators reside in per-CTA TMEM (128 lanes x 512 columns x 32-bit, [9.7.18.1](ptx-docs/9-instruction-set/9.7.18.1-tensor-memory.md)), so high RF pressure on the MMA warp is rarely the limiter. Confirm SASS emits `UTCHMMA` / `UTCIMMA` / `UTCOMMA` / `UTCQMMA`, and inspect `sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active` alongside PC-sampled warp stalls (`long_scoreboard` / `short_scoreboard` / `barrier` vs fixed-latency `wait`): low tensor-pipe activity paired with stalls on `tcgen05.wait::ld` / epilogue TMA store PCs signals TMEM drain serialization; split the 512 TMEM columns into multi-stage accumulator slices to overlap epilogue drain with the next tile's `tcgen05.mma`. On `sm_103a`, verify FP4 block-scaled kernels emit the `K = 96` `.kind::mxf4`/`.kind::mxf4nvf4` shapes ([9.7.18.2](ptx-docs/9-instruction-set/9.7.18.2-matrix-and-data-movement-shape.md)) and `tcgen05.ld.red` (`sm_103f`+, [9.7.18.8](ptx-docs/9-instruction-set/9.7.18.8-tensor-memory-and-register-loadstore-instructions.md)) where applicable.
+  - **2-CTA (`.cta_group::2`) peer TMA / mbarrier stalls:** Under `.cta_group::2`, even and odd peer CTAs coordinate via shared cluster mbarriers (PTX allows the barrier in either peer CTA; CuTe's `SM100_TMA_2SM_LOAD` targets the pair's even rank `ctarank & ~1`). High `mbarrier.try_wait` PC stalls on the consumer MMA warp despite high DRAM/L2 throughput point to late TMA arrival from the peer CTA or asymmetric epilogue drain blocking `tcgen05.dealloc.cta_group::2`; confirm which rank lags using Section 1 (`%globaltimer` + `%cluster_ctarank`).
+  - **CLC (`clusterlaunchcontrol.try_cancel`) dynamic tile-stealing balance & termination:** Persistent kernels on `sm_100`/`sm_103` (and `sm_120`, with `.multicast::cluster::all` on `sm_100f`/`a` and `sm_120f`/`a`, [9.7.15.18](ptx-docs/9-instruction-set/9.7.15.18-parallel-synchronization-and-communication-instructions-clusterlaunchcontrol.try_cancel.md)) prefetch a 16-byte opaque cancellation response into SMEM while computing the current tile. The scheduler must wait on the mbarrier, query `clusterlaunchcontrol.query_cancel.is_canceled.pred.b128`, consume `get_first_ctaid` **only on success**, and terminate on failure (**issuing another `try_cancel` after observing failure is undefined behavior**). High `mbarrier.try_wait` stalls on the scheduler warp mean `try_cancel` was issued too late to hide latency; persistent SM-level duration skew in the tail wave indicates coarse tile granularity or varlen work skew.
 - **`sm_120` / `sm_120f` / `sm_120a` (Blackwell GeForce / RTX PRO Workstation: warp-level MMA occupancy ceiling without TMEM):**
-  - `sm_120` has no TMEM and no `tcgen05`; matrix math uses warp-level `mma.sync.aligned` (including FP8/FP6/FP4 block-scaled `.kind::f8f6f4` / `.kind::mxf8f6f4` / `.kind::mxf4` / `.kind::mxf4nvf4` on `sm_120a`/`sm_120f`+, `cute/arch/mma_sm120.hpp`, [9.7.16.5](ptx-docs/9-instruction-set/9.7.16.5-matrix-multiply-accumulate-operation-using-mma-instruction.md)).
-  - Because `A`/`B`/`C`/`D` fragments and scale metadata stay in the RF and SMEM, diagnose **register and SMEM occupancy ceilings** first (`launch__registers_per_thread`, `launch__shared_mem_per_block_dynamic`, `sm__warps_active.avg.pct_of_peak_sustained_active`, and `l1tex__t_sectors_pipe_lsu_mem_local_op_{ld,st}.sum`). Low active warps per SM exposes `..._long_scoreboard` and `..._short_scoreboard` (`ldmatrix` / SMEM) latency; shrink tile dimensions, reduce pipeline stage count, or rebalance warp roles with `setmaxnreg` (supported on `sm_120a`/`sm_120f`+) to eliminate spills and restore occupancy.
+  - `sm_120` has no TMEM and no `tcgen05`; matrix math uses warp-level `mma.sync.aligned` (unscaled `.kind::f8f6f4`; block-scaled `.kind::mxf8f6f4` `1X` `ue8m0`, dense `.kind::mxf4` `2X` `ue8m0`, and dense `.kind::mxf4nvf4` `2X`/`4X` `ue8m0` or `4X` `ue4m3` on `sm_120f`/`sm_120a`, plus sparse `mma.sp` FP4 on `sm_120a`; `cute/arch/mma_sm120.hpp`, [9.7.16.5](ptx-docs/9-instruction-set/9.7.16.5-matrix-multiply-accumulate-operation-using-mma-instruction.md)).
+  - Because `A`/`B`/`C`/`D` fragments and scale metadata stay in the RF and SMEM, diagnose **register and SMEM occupancy ceilings** first (`launch__registers_per_thread`, `launch__shared_mem_per_block_dynamic`, `sm__warps_active.avg.pct_of_peak_sustained_active`, `-Xptxas -v` spill bytes, and `l1tex__t_sectors_pipe_lsu_mem_local_op_{ld,st}.sum`). Low active warps per SM exposes `..._long_scoreboard` and `..._short_scoreboard` (`ldmatrix` / SMEM) latency; shrink tile dimensions, reduce pipeline stage count, or rebalance warp roles with `setmaxnreg` (supported on `sm_120a`/`sm_120f`+) to eliminate spills and restore occupancy.
 
 For automated multi-report diffing when an `ncu-report-skill` checkout is available, see [external-tools.md](../../tilelang-optimization-loop/references/external-tools.md).
 
@@ -217,9 +227,9 @@ When verifying communication-computation overlap (for example, `SharedExpert` or
 ### Checking PDL (`cudaLaunchAttributeProgrammaticStreamSerialization`) head-tail overlap
 
 On `sm_90`, `sm_100`, `sm_103`, and `sm_120`, Programmatic Dependent Launch lets a dependent kernel's prolog overlap the prerequisite kernel's epilogue on the **same CUDA stream** ([group__cudart__types.md](cuda-runtime-docs/modules/group__cudart__types.md), [group__cudart__execution.md](cuda-runtime-docs/modules/group__cudart__execution.md), [9.7.15.14](ptx-docs/9-instruction-set/9.7.15.14-parallel-synchronization-and-communication-instructions-griddepcontrol.md)):
-1. Launch the secondary kernel via `cudaLaunchKernelEx` with `cudaLaunchAttributeID::cudaLaunchAttributeProgrammaticStreamSerialization` and `cudaLaunchAttributeValue::programmaticStreamSerializationAllowed = 1`.
-2. In the prerequisite kernel, issue a release fence covering produced memory followed by `cudaTriggerProgrammaticLaunchCompletion()` (`griddepcontrol.launch_dependents`; `cutlass::arch::launch_dependent_grids()` in `cutlass/arch/grid_dependency_control.h`) from every CTA once tail work begins.
-3. In the dependent kernel, run independent setup/prefetch first, then call `cudaGridDependencySynchronize()` (`griddepcontrol.wait`; `cutlass::arch::wait_on_dependent_grids()`) before reading prerequisite outputs.
+1. Launch the dependent secondary kernel via `cudaLaunchAttributeID::cudaLaunchAttributeProgrammaticStreamSerialization` (`programmaticStreamSerializationAllowed = 1`) on `cudaLaunchKernelEx`. For cross-stream events, attach `cudaLaunchAttributeProgrammaticEvent` to the producer + event wait; for CUDA Graphs, add a `cudaGraphDependencyTypeProgrammatic` edge from outgoing port `cudaGraphKernelNodePortProgrammatic` (fires after every producer CTA triggers or exits; `cudaGraphKernelNodePortLaunchCompletion` is also legal on programmatic edges, but fires as soon as all producer blocks begin executing, potentially before any producer release fence, so under `LaunchCompletion` all reads of producer output must occur after `cudaGridDependencySynchronize()` or independent synchronization).
+2. In the prerequisite kernel, call `cudaTriggerProgrammaticLaunchCompletion()` (`griddepcontrol.launch_dependents`; `cutlass::arch::launch_dependent_grids()` in `cutlass/arch/grid_dependency_control.h`) from every CTA once tail work begins. (Add a release fence before the trigger only if dependent CTAs read prerequisite data *before* `griddepcontrol.wait`; for reads *after* `griddepcontrol.wait`, the wait itself guarantees completion and memory visibility.)
+3. In the dependent kernel, run independent setup/prefetch first, then call `cudaGridDependencySynchronize()` (`griddepcontrol.wait`) before reading prerequisite outputs. Note that `cutlass::arch::wait_on_dependent_grids()` compiles to a **no-op** unless **both** `CUTLASS_ENABLE_GDC_FOR_SM90` / `CUTLASS_ENABLE_GDC_FOR_SM100` **and** an accelerated/family target macro (`-arch=sm_90a`, `sm_100a`/`f`, `sm_103a`/`f`, `sm_120a`/`f`) are active (`cutlass::arch::IsGdcGloballyEnabled == true`); on plain baseline `sm_90`/`sm_100`/`sm_103`/`sm_120` builds it is still elided, so call `cudaGridDependencySynchronize()` directly or `static_assert(cutlass::arch::IsGdcGloballyEnabled)`!
 
 Inspect the CUDA HW kernel row in `nsys` for consecutive same-stream launches:
 - **Working overlap:** The dependent kernel bar starts **before** the prerequisite kernel bar ends (head-tail overlap on the same stream), reducing end-to-end wall time compared to default stream serialization.

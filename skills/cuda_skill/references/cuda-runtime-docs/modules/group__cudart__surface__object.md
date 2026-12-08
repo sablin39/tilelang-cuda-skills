@@ -1,35 +1,14 @@
 # 6.34. Surface Object Management
 
-**Source:** group__CUDART__SURFACE__OBJECT.html
-
-
-#  6.34. Surface Object Management
+**Source:** [group__CUDART__SURFACE__OBJECT.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__SURFACE__OBJECT.html)
 
 This section describes the low level texture object management functions of the CUDA runtime application programming interface.
 
 The surface object API is only supported on devices of compute capability 3.0 or higher.
 
-Functions
-
-__host__ cudaError_t cudaCreateSurfaceObject(cudaSurfaceObject_t *pSurfObject, const struct cudaResourceDesc *pResDesc)
-
-
-Creates a surface object.
-
-__host__ cudaError_t cudaDestroySurfaceObject(cudaSurfaceObject_t surfObject)
-
-
-Destroys a surface object.
-
-__host__ cudaError_t cudaGetSurfaceObjectResourceDesc(struct cudaResourceDesc *pResDesc, cudaSurfaceObject_t surfObject)
-
-
-Returns a surface object's resource descriptor Returns the resource descriptor for the surface object specified by `surfObject` .
-
 ##  6.34.1. Functions
 
 __host__ cudaError_t cudaCreateSurfaceObject(cudaSurfaceObject_t *pSurfObject, const struct cudaResourceDesc *pResDesc)
-
 
 
 Creates a surface object.
@@ -66,7 +45,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidChannelDescriptor, cudaError
 __host__ cudaError_t cudaDestroySurfaceObject(cudaSurfaceObject_t surfObject)
 
 
-
 Destroys a surface object.
 
 Destroys the surface object specified by `surfObject`.
@@ -98,7 +76,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGetSurfaceObjectResourceDesc(struct cudaResourceDesc *pResDesc, cudaSurfaceObject_t surfObject)
-
 
 
 Returns a surface object’s resource descriptor Returns the resource descriptor for the surface object specified by `surfObject`.

@@ -1,14 +1,10 @@
 # 7.70. CUgraphEdgeData
 
-**Source:** structCUgraphEdgeData.html
-
-
-#  7.70. CUgraphEdgeData
+**Source:** [structCUgraphEdgeData.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/structCUgraphEdgeData.html)
 
 Defined in cuda.h
 
 struct CUgraphEdgeData
-
 
 
 Optional annotation for edges in a CUDA graph.
@@ -18,7 +14,6 @@ Note, all edges implicitly have annotations and default to a zero-initialized va
 Public Members
 
 unsigned char from_port
-
 
 
 This indicates when the dependency is triggered from the upstream node on the edge.
@@ -34,7 +29,6 @@ CU_GRAPH_KERNEL_NODE_PORT_DEFAULT, CU_GRAPH_KERNEL_NODE_PORT_PROGRAMMATIC, or CU
 unsigned char to_port
 
 
-
 This indicates what portion of the downstream node is dependent on the upstream node or portion thereof (indicated by `from_port`).
 
 The meaning is specific to the node type. A value of 0 in all cases means the entirety of the downstream node is dependent on the upstream work.
@@ -44,13 +38,11 @@ Currently no node types define non-zero ports. Accordingly, this field must be s
 unsigned char type
 
 
-
 This should be populated with a value from CUgraphDependencyType.
 
 (It is typed as char due to compiler-specific layout of bitfields.) See CUgraphDependencyType.
 
 unsigned char reserved[5]
-
 
 
 These bytes are unused and must be zeroed.

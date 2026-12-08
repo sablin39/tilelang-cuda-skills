@@ -1,12 +1,8 @@
 # 7.2. cudaAccessPolicyWindow
 
-**Source:** structcudaAccessPolicyWindow.html
-
-
-#  7.2. cudaAccessPolicyWindow
+**Source:** [structcudaAccessPolicyWindow.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaAccessPolicyWindow.html)
 
 struct cudaAccessPolicyWindow
-
 
 
 Specifies an access policy for a window, a contiguous extent of memory beginning at base_ptr and ending at base_ptr + num_bytes.
@@ -18,7 +14,6 @@ Public Members
 void *base_ptr
 
 
-
 Starting address of the access policy window.
 
 CUDA driver may align it.
@@ -26,11 +21,9 @@ CUDA driver may align it.
 enum cudaAccessProperty hitProp
 
 
-
 ::CUaccessProperty set for hit.
 
 float hitRatio
-
 
 
 hitRatio specifies percentage of lines assigned hitProp, rest are assigned missProp.
@@ -38,13 +31,11 @@ hitRatio specifies percentage of lines assigned hitProp, rest are assigned missP
 enum cudaAccessProperty missProp
 
 
-
 ::CUaccessProperty set for miss.
 
 Must be either NORMAL or STREAMING.
 
 size_t num_bytes
-
 
 
 Size in bytes of the window policy.

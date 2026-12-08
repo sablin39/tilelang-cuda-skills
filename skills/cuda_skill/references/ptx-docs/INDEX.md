@@ -548,6 +548,10 @@ Offline Markdown snapshot of the NVIDIA PTX ISA 9.5 specification.
 - [13.40. Changes in PTX ISA Version 2.2](13-release-notes/13.40-changes-in-ptx-isa-version-2.2.md)
 - [13.41. Changes in PTX ISA Version 2.1](13-release-notes/13.41-changes-in-ptx-isa-version-2.1.md)
 - [13.42. Changes in PTX ISA Version 2.0](13-release-notes/13.42-changes-in-ptx-isa-version-2.0.md)
-- [14.1. Notice](13-release-notes/14.1-notice.md)
-- [14.2. OpenCL](13-release-notes/14.2-opencl.md)
-- [14.3. Trademarks](13-release-notes/14.3-trademarks.md)
+
+## 14. Notices
+
+- [14. Notices](14-notices/14-notices.md)
+- [14.1. Notice](14-notices/14.1-notice.md)
+- [14.2. OpenCL](14-notices/14.2-opencl.md)
+- [14.3. Trademarks](14-notices/14.3-trademarks.md)

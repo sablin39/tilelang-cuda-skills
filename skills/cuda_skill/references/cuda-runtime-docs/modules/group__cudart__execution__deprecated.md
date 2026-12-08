@@ -1,25 +1,14 @@
 # 6.18. Execution Control [DEPRECATED]
 
-**Source:** group__CUDART__EXECUTION__DEPRECATED.html
-
-
-#  6.18. Execution Control [DEPRECATED]
+**Source:** [group__CUDART__EXECUTION__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EXECUTION__DEPRECATED.html)
 
 This section describes the deprecated execution control functions of the CUDA runtime application programming interface.
 
 Some functions have overloaded C++ API template versions documented separately in the C++ API Routines module.
 
-Functions
-
-__host__ cudaError_t cudaFuncSetSharedMemConfig(const void *func, enum cudaSharedMemConfig config)
-
-
-Sets the shared memory configuration for a device function.
-
 ##  6.18.1. Functions
 
 __host__ cudaError_t cudaFuncSetSharedMemConfig(const void *func, enum cudaSharedMemConfig config)
-
 
 
 Sets the shared memory configuration for a device function.
@@ -52,7 +41,7 @@ cudaDeviceSetSharedMemConfig, cudaDeviceGetSharedMemConfig, cudaDeviceSetCacheCo
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -77,4 +66,4 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue,

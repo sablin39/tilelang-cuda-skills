@@ -13,16 +13,16 @@ State the operation's shapes (including dynamic varlen `cu_seqlens` and odd ragg
 
 | Target family | Accelerated flags (`a` = chip, `f` = family) | Tensor Core & on-chip accumulator model | Key cluster / TMA / SMEM boundary |
 | --- | --- | --- | --- |
-| **Hopper** (H100/H200) | `-arch=sm_90a` | 4-warp `wgmma.mma_async` (`GMMA`), RF accumulators | 228 KB opt-in SMEM; TMA multicast & DSMEM clusters (`setmaxnreg`) |
-| **Blackwell Datacenter** (B100/B200) | `-arch=sm_100a` / `sm_100f` | `tcgen05.mma` (`UMMA`), **TMEM** accumulators (128x512x32b/CTA) | 228 KB SMEM; 1-CTA (`cta_group::1`) & 2-CTA (`cta_group::2`, even `clusterDim`); CLC & PDL; mandatory `tcgen05.dealloc` |
-| **Blackwell Ultra** (B300/GB300) | `-arch=sm_103a` / `sm_103f` | `sm_10x` `tcgen05.mma` + **TMEM**, plus `K=96` FP4 (`mxf4`/`mxf4nvf4`) & `tcgen05.ld.red` | Inherits `sm_100f` 228 KB SMEM/2-CTA/CLC/PDL; adds 96B TMA swizzle & `.b6p2x16` TMA stores (`sm_103a`, no `.kind::i8`) |
-| **Blackwell GeForce / RTX PRO** | `-arch=sm_120a` / `sm_120f` | Warp-level `mma.sync.aligned` (block-scaled FP8/FP6/FP4), **RF accumulators; NO `tcgen05`, NO TMEM** | 100 KB SMEM; CTA-local TMA (`ClusterShape = 1x1x1`, no `.cta_group::2`, no sub-byte `.shared::cluster.global` TMA); CLC & PDL |
+| **Hopper** (H100/H200) | `-arch=sm_90a` | 4-warp `wgmma.mma_async` (`GMMA`), RF accumulators | Up to 227 KiB/block CUDA opt-in SMEM (228 KiB PTX `sm_90a` static cap); TMA multicast & DSMEM clusters (`setmaxnreg`) |
+| **Blackwell Datacenter** (B100/B200) | `-arch=sm_100a` / `sm_100f` | `tcgen05.mma` (`UMMA`), **TMEM** accumulators (128x512x32b/CTA) | Up to 227 KiB/block CUDA opt-in SMEM (228 KiB `sm_100a` static cap; 48 KiB static on `f`/base); 1-CTA (`cta_group::1`) & 2-CTA (`cta_group::2`, even `clusterDim`); CLC & PDL; mandatory `tcgen05.dealloc` |
+| **Blackwell Ultra** (B300/GB300) | `-arch=sm_103a` / `sm_103f` | `sm_10x` `tcgen05.mma` + **TMEM**, plus `K=96` FP4 (`mxf4`/`mxf4nvf4`, `sm_103a`) & `tcgen05.ld.red` (`sm_103f+`) | Inherits `sm_100f` (227 KiB/block opt-in SMEM, 2-CTA, CLC, PDL; no `sm_100a` `.kind::i8`); separately adds 96B TMA swizzle (excludes `.b4x16_p64`/`.b6x16_p32`/`.b6p2x16`) and relaxed `.b6p2x16` TMA stores on `sm_103a` |
+| **Blackwell GeForce / RTX PRO** | `-arch=sm_120a` / `sm_120f` | Warp-level `mma.sync.aligned` (block-scaled FP8/FP6/FP4), **RF accumulators; NO `tcgen05`, NO TMEM** | Up to 99 KiB/block CUDA opt-in SMEM (100 KiB `sm_120a` static cap); CUTLASS SM120 block-scaled builder enforces `ClusterShape = 1x1x1` (no `.cta_group`; PTX warns against TMA multicast and on `sm_120a` forbids sub-byte/atomicity `.shared::cluster.global` TMA); CLC (incl. `.multicast::cluster::all` on `sm_120f`/`a`) & PDL |
 
 ```bash
 # Always pass architecture- or family-accelerated targets (-arch=sm_90a / sm_100a / sm_103a / sm_120a,
 # or sm_100f / sm_103f / sm_120f on CUDA 12.9+); plain sm_90/sm_100/sm_103/sm_120 omits wgmma,
-# tcgen05/TMEM, and SM120 block-scaled mma.sync. Probe `nvcc --list-gpu-arch` via detect_cuda_arch()
-# in references/cute-cutlass-cpp.md so older toolkits fall back cleanly.
+# tcgen05/TMEM, and SM120 block-scaled mma.sync. Probe exact `nvcc -arch=<target> -E -x cu` support
+# via detect_cuda_arch() in references/cute-cutlass-cpp.md so older toolkits fail or fall back cleanly.
 CUTLASS_ROOT="<suite>/external/TileFoundry/third_party/cutlass"
 nvcc -std=c++17 --expt-relaxed-constexpr -O3 -lineinfo -Xptxas -v \
   -arch=sm_100a \
@@ -30,9 +30,9 @@ nvcc -std=c++17 --expt-relaxed-constexpr -O3 -lineinfo -Xptxas -v \
   kernel.cu -lcuda -o kernel_bench
 ```
 
-- **Dynamic shared memory > 48 KB**: Opt in explicitly via `cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_bytes)` before launch.
+- **Per-block shared memory > 48 KiB**: Opt in explicitly via `cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, dyn_bytes)` whenever `staticSmemBytes + dyn_bytes > 48 KiB` (up to the device's `cudaDevAttrMaxSharedMemoryPerBlockOptin`, e.g. 227 KiB on CC 9.0/10.0/10.3 and 99 KiB on CC 12.0 after 1 KiB reserved system SMEM).
 - **PyTorch / `tvm_ffi` / `@runtime.module` integration**: Wrap kernels with `torch.utils.cpp_extension.load_inline` or `tvm_ffi.cpp.build` (see [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md)), passing dynamic `const int32_t* cu_seqlens` and runtime grid bounds so ragged packed steps trigger zero recompilations.
-- **Generated SASS / PTX inspection**: Run `cuobjdump --dump-sass` or `nvdisasm` on the compiled binary to confirm actual MMA (`HGMMA`/`BGMMA`, `UTCMMA`, `HMMA`/`OMMA`), TMA (`UTMALDG`), vector load/store (`LDG.E.128`), and zero local-memory spills (`STL`/`LDL`).
+- **Generated SASS / PTX inspection**: Run `cuobjdump --dump-sass` on the host binary/cubin (or `nvdisasm` on an extracted standalone `.cubin`) to confirm actual MMA (`HGMMA`/`BGMMA`/`QGMMA` on SM90; `UTCHMMA`/`UTCIMMA`/`UTCOMMA`/`UTCQMMA` on SM100/103; `HMMA`/`OMMA`/`QMMA` on SM120), TMA (`UTMALDG`), vector load/store (`LDG.E.128`), and zero `-Xptxas -v` register spill bytes (`0 bytes spill stores, 0 bytes spill loads`).
 
 ## 2. Validate and debug with Compute Sanitizer
 

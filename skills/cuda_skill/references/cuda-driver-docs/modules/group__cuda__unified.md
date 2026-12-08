@@ -1,9 +1,6 @@
 # 6.45. Unified Addressing
 
-**Source:** group__CUDA__UNIFIED.html
-
-
-#  6.45. Unified Addressing
+**Source:** [group__CUDA__UNIFIED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__UNIFIED.html)
 
 This section describes the unified addressing functions of the low-level CUDA driver application programming interface.
 
@@ -41,67 +38,9 @@ Not all memory may be accessed on devices through the same pointer value through
 
 This device address may be queried using cuMemHostGetDevicePointer() when a context using unified addressing is current. Either the host or the unified device pointer value may be used to refer to this memory through cuMemcpy() and similar functions using the CU_MEMORYTYPE_UNIFIED memory type.
 
-Functions
-
-CUresult cuMemAdvise(CUdeviceptr devPtr, size_t count, CUmem_advise advice, CUmemLocation location)
-
-
-Advise about the usage of a given memory range.
-
-CUresult cuMemDiscardAndPrefetchBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, CUmemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, CUstream hStream)
-
-
-Performs a batch of memory discards and prefetches asynchronously.
-
-CUresult cuMemDiscardBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, unsigned long long flags, CUstream hStream)
-
-
-Performs a batch of memory discards asynchronously.
-
-CUresult cuMemGetLocationInfo(CUdeviceptr ptr, size_t size, size_t summaryGranularity, size_t samplingGranularity, CUmemLocation *location_out)
-
-
-Gets residency information for a memory address range.
-
-CUresult cuMemPrefetchAsync(CUdeviceptr devPtr, size_t count, CUmemLocation location, unsigned int flags, CUstream hStream)
-
-
-Prefetches memory to the specified destination location.
-
-CUresult cuMemPrefetchBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, CUmemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, CUstream hStream)
-
-
-Performs a batch of memory prefetches asynchronously.
-
-CUresult cuMemRangeGetAttribute(void *data, size_t dataSize, CUmem_range_attribute attribute, CUdeviceptr devPtr, size_t count)
-
-
-Query an attribute of a given memory range.
-
-CUresult cuMemRangeGetAttributes(void **data, size_t *dataSizes, CUmem_range_attribute *attributes, size_t numAttributes, CUdeviceptr devPtr, size_t count)
-
-
-Query attributes of a given memory range.
-
-CUresult cuPointerGetAttribute(void *data, CUpointer_attribute attribute, CUdeviceptr ptr)
-
-
-Returns information about a pointer.
-
-CUresult cuPointerGetAttributes(unsigned int numAttributes, CUpointer_attribute *attributes, void **data, CUdeviceptr ptr)
-
-
-Returns information about a pointer.
-
-CUresult cuPointerSetAttribute(const void *value, CUpointer_attribute attribute, CUdeviceptr ptr)
-
-
-Set attributes on a previously allocated memory region.
-
 ##  6.45.7. Functions
 
 CUresult cuMemAdvise(CUdeviceptr devPtr, size_t count, CUmem_advise advice, CUmemLocation location)
-
 
 
 Advise about the usage of a given memory range.
@@ -129,7 +68,7 @@ cuMemcpy, cuMemcpyPeer, cuMemcpyAsync, cuMemcpy3DPeerAsync, cuMemPrefetchAsync, 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -157,7 +96,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuMemDiscardAndPrefetchBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, CUmemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, CUstream hStream)
-
 
 
 Performs a batch of memory discards and prefetches asynchronously.
@@ -191,7 +129,6 @@ Parameters
 CUresult cuMemDiscardBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, unsigned long long flags, CUstream hStream)
 
 
-
 Performs a batch of memory discards asynchronously.
 
 Performs a batch of memory discards. The batch as a whole executes in stream order but operations within a batch are not guaranteed to execute in any specific order. All devices in the system must have a non-zero value for the device attribute CU_DEVICE_ATTRIBUTE_CONCURRENT_MANAGED_ACCESS otherwise the API will return an error.
@@ -215,7 +152,6 @@ Parameters
 
 
 CUresult cuMemGetLocationInfo(CUdeviceptr ptr, size_t size, size_t summaryGranularity, size_t samplingGranularity, CUmemLocation *location_out)
-
 
 
 Gets residency information for a memory address range.
@@ -246,7 +182,7 @@ All devices on the system must have non-zero value of device attribute CU_DEVICE
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -268,7 +204,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuMemPrefetchAsync(CUdeviceptr devPtr, size_t count, CUmemLocation location, unsigned int flags, CUstream hStream)
-
 
 
 Prefetches memory to the specified destination location.
@@ -299,7 +234,7 @@ cuMemcpy, cuMemcpyPeer, cuMemcpyAsync, cuMemcpy3DPeerAsync, cuMemAdvise, ::cudaM
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -326,10 +261,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_NOT_SUPPORTED
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_NOT_SUPPORTED,
 
 CUresult cuMemPrefetchBatchAsync(CUdeviceptr *dptrs, size_t *sizes, size_t count, CUmemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, CUstream hStream)
-
 
 
 Performs a batch of memory prefetches asynchronously.
@@ -363,7 +297,6 @@ Parameters
 CUresult cuMemRangeGetAttribute(void *data, size_t dataSize, CUmem_range_attribute attribute, CUdeviceptr devPtr, size_t count)
 
 
-
 Query an attribute of a given memory range.
 
 Query an attribute about the memory range starting at `devPtr` with a size of `count` bytes. The memory range must refer to managed memory allocated via cuMemAllocManaged or declared via **managed** variables.
@@ -393,7 +326,7 @@ cuMemRangeGetAttributes, cuMemPrefetchAsync, cuMemAdvise, ::cudaMemRangeGetAttri
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -425,7 +358,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 CUresult cuMemRangeGetAttributes(void **data, size_t *dataSizes, CUmem_range_attribute *attributes, size_t numAttributes, CUdeviceptr devPtr, size_t count)
 
 
-
 Query attributes of a given memory range.
 
 Query attributes of the memory range starting at `devPtr` with a size of `count` bytes. The memory range must refer to managed memory allocated via cuMemAllocManaged or declared via **managed** variables. The `attributes` array will be interpreted to have `numAttributes` entries. The `dataSizes` array will also be interpreted to have `numAttributes` entries. The results of the query will be stored in `data`.
@@ -455,6 +387,8 @@ cuMemRangeGetAttribute, cuMemAdvise, cuMemPrefetchAsync, ::cudaMemRangeGetAttrib
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -477,7 +411,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuPointerGetAttribute(void *data, CUpointer_attribute attribute, CUdeviceptr ptr)
-
 
 
 Returns information about a pointer.
@@ -601,6 +534,8 @@ cuPointerSetAttribute, cuMemAlloc, cuMemFree, cuMemAllocHost, cuMemFreeHost, cuM
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -617,7 +552,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuPointerGetAttributes(unsigned int numAttributes, CUpointer_attribute *attributes, void **data, CUdeviceptr ptr)
-
 
 
 Returns information about a pointer.
@@ -667,6 +601,8 @@ cuPointerGetAttribute, cuPointerSetAttribute, ::cudaPointerGetAttributes
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -687,7 +623,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_I
 CUresult cuPointerSetAttribute(const void *value, CUpointer_attribute attribute, CUdeviceptr ptr)
 
 
-
 Set attributes on a previously allocated memory region.
 
 The supported attributes are:
@@ -702,6 +637,8 @@ See also
 cuPointerGetAttribute, cuPointerGetAttributes, cuMemAlloc, cuMemFree, cuMemAllocHost, cuMemFreeHost, cuMemHostAlloc, cuMemHostRegister, cuMemHostUnregister
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

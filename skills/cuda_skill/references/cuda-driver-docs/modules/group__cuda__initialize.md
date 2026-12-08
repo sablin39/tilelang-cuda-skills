@@ -1,23 +1,12 @@
 # 6.24. Initialization
 
-**Source:** group__CUDA__INITIALIZE.html
-
-
-#  6.24. Initialization
+**Source:** [group__CUDA__INITIALIZE.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__INITIALIZE.html)
 
 This section describes the initialization functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuInit(unsigned int Flags)
-
-
-Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process.
 
 ##  6.24.1. Functions
 
 CUresult cuInit(unsigned int Flags)
-
 
 
 Initialize the CUDA driver API Initializes the driver API and must be called before any other function from the driver API in the current process.
@@ -28,7 +17,7 @@ Note: cuInit preloads various libraries needed for JIT compilation. To opt-out o
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,9 +1,6 @@
 # 6.36. Unified Addressing
 
-**Source:** group__CUDART__UNIFIED.html
-
-
-#  6.36. Unified Addressing
+**Source:** [group__CUDART__UNIFIED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__UNIFIED.html)
 
 This section describes the unified addressing functions of the CUDA runtime application programming interface.
 
@@ -51,17 +48,9 @@ Not all memory may be accessed on devices through the same pointer value through
 
 This device address may be queried using cudaHostGetDevicePointer() when a device using unified addressing is current. Either the host or the unified device pointer value may be used to refer to this memory in cudaMemcpy() and similar functions using the cudaMemcpyDefault memory direction.
 
-Functions
-
-__host__ cudaError_t cudaPointerGetAttributes(struct cudaPointerAttributes *attributes, const void *ptr)
-
-
-Returns attributes about a specified pointer.
-
 ##  6.36.7. Functions
 
 __host__ cudaError_t cudaPointerGetAttributes(struct cudaPointerAttributes *attributes, const void *ptr)
-
 
 
 Returns attributes about a specified pointer.

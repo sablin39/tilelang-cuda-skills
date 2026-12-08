@@ -1,25 +1,8 @@
 # 6.20. Fabric Copy
 
-**Source:** group__CUDA__FABRIC__COPY.html
-
-
-#  6.20. Fabric Copy
+**Source:** [group__CUDA__FABRIC__COPY.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__FABRIC__COPY.html)
 
 This section describes the fabric copy functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUfabricCpyOperandType
-
-
-These flags allow applications to convey the operand type for individual copies specified in cuFabricCpyBatchAsync .
-
-Functions
-
-CUresult cuFabricCpyBatchAsync(size_t numOps, CUDA_FABRIC_COPY_BATCH_OP *opList, unsigned long long flags, CUstream hStream)
-
-
-Performs a batch of copies over a fabric asynchronously.
 
 Structs
 
@@ -38,7 +21,6 @@ Struct representing an operand for copy with cuFabricCpyBatchAsync .
 enum CUfabricCpyOperandType
 
 
-
 These flags allow applications to convey the operand type for individual copies specified in cuFabricCpyBatchAsync.
 
 _Values:_
@@ -46,11 +28,9 @@ _Values:_
 enumerator CU_FABRIC_COPY_OPERAND_TYPE_POINTER = 0x1
 
 
-
 Copy operand is a valid pointer.
 
 enumerator CU_FABRIC_COPY_OPERAND_TYPE_LOGICAL_ENDPOINT = 0x2
-
 
 
 Copy operand is a logical endpoint.
@@ -58,11 +38,9 @@ Copy operand is a logical endpoint.
 enumerator CU_FABRIC_COPY_OPERAND_TYPE_MAX = 0x7FFFFFFF
 
 
-
 ##  6.20.2. Functions
 
 CUresult cuFabricCpyBatchAsync(size_t numOps, CUDA_FABRIC_COPY_BATCH_OP *opList, unsigned long long flags, CUstream hStream)
-
 
 
 Performs a batch of copies over a fabric asynchronously.
@@ -103,7 +81,7 @@ cuLogicalEndpointCreate, cuLogicalEndpointBindAddr, cuLogicalEndpointBindMem
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

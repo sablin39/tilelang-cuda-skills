@@ -1,59 +1,12 @@
 # 6.14. Error Log Management Functions
 
-**Source:** group__CUDA__LOGS.html
-
-
-#  6.14. Error Log Management Functions
+**Source:** [group__CUDA__LOGS.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__LOGS.html)
 
 This section describes the error log management functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUlogLevel
-
-
-Functions
-
-CUresult cuLogsCurrent(CUlogIterator *iterator_out, unsigned int flags)
-
-
-Sets log iterator to point to the end of log buffer, where the next message would be written.
-
-CUresult cuLogsDumpToFile(CUlogIterator *iterator, const char *pathToFile, unsigned int flags)
-
-
-Dump accumulated driver logs into a file.
-
-CUresult cuLogsDumpToMemory(CUlogIterator *iterator, char *buffer, size_t *size, unsigned int flags)
-
-
-Dump accumulated driver logs into a buffer.
-
-CUresult cuLogsRegisterCallback(CUlogsCallback callbackFunc, void *userData, CUlogsCallbackHandle *callback_out)
-
-
-Register a callback function to receive error log messages.
-
-CUresult cuLogsUnregisterCallback(CUlogsCallbackHandle callback)
-
-
-Unregister a log message callback.
-
-Typedefs
-
-CUlogIterator
-
-
-CUlogsCallback
-
-
-CUlogsCallbackHandle
-
 
 ##  6.14.1. Enumerations
 
 enum CUlogLevel
-
 
 
 _Values:_
@@ -61,15 +14,12 @@ _Values:_
 enumerator CU_LOG_LEVEL_ERROR = 0
 
 
-
 enumerator CU_LOG_LEVEL_WARNING = 1
-
 
 
 ##  6.14.2. Functions
 
 CUresult cuLogsCurrent(CUlogIterator *iterator_out, unsigned int flags)
-
 
 
 Sets log iterator to point to the end of log buffer, where the next message would be written.
@@ -88,7 +38,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 
 CUresult cuLogsDumpToFile(CUlogIterator *iterator, const char *pathToFile, unsigned int flags)
-
 
 
 Dump accumulated driver logs into a file.
@@ -119,7 +68,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 
 CUresult cuLogsDumpToMemory(CUlogIterator *iterator, char *buffer, size_t *size, unsigned int flags)
-
 
 
 Dump accumulated driver logs into a buffer.
@@ -158,7 +106,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuLogsRegisterCallback(CUlogsCallback callbackFunc, void *userData, CUlogsCallbackHandle *callback_out)
 
 
-
 Register a callback function to receive error log messages.
 
 Parameters
@@ -179,7 +126,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuLogsUnregisterCallback(CUlogsCallbackHandle callback)
 
 
-
 Unregister a log message callback.
 
 Parameters
@@ -197,9 +143,7 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 typedef unsigned int CUlogIterator
 
 
-
 typedef void (*CUlogsCallback)(void *data, CUlogLevel logLevel, char *message, size_t length)
-
 
 
 typedef struct CUlogsCallbackEntry_st *CUlogsCallbackHandle

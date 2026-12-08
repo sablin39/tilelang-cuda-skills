@@ -1,28 +1,12 @@
 # 6.35. Profiler Control
 
-**Source:** group__CUDA__PROFILER.html
-
-
-#  6.35. Profiler Control
+**Source:** [group__CUDA__PROFILER.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PROFILER.html)
 
 This section describes the profiler control functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuProfilerStart(void)
-
-
-Enable profiling.
-
-CUresult cuProfilerStop(void)
-
-
-Disable profiling.
 
 ##  6.35.1. Functions
 
 CUresult cuProfilerStart(void)
-
 
 
 Enable profiling.
@@ -37,13 +21,14 @@ cuProfilerInitialize, cuProfilerStop, ::cudaProfilerStart
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Returns
 
 
 CUDA_SUCCESS, CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuProfilerStop(void)
-
 
 
 Disable profiling.
@@ -57,6 +42,8 @@ See also
 cuProfilerInitialize, cuProfilerStart, ::cudaProfilerStop
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Returns
 

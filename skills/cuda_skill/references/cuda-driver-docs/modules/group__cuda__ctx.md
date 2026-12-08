@@ -1,135 +1,14 @@
 # 6.2. Context Management
 
-**Source:** group__CUDA__CTX.html
-
-
-#  6.2. Context Management
+**Source:** [group__CUDA__CTX.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__CTX.html)
 
 This section describes the context management functions of the low-level CUDA driver application programming interface.
 
 Please note that some functions are described in Primary Context Management section.
 
-Functions
-
-CUresult cuCtxCreate(CUcontext *pctx, CUctxCreateParams *ctxCreateParams, unsigned int flags, CUdevice dev)
-
-
-Create a CUDA context.
-
-CUresult cuCtxDestroy(CUcontext ctx)
-
-
-Destroy a CUDA context.
-
-CUresult cuCtxGetApiVersion(CUcontext ctx, unsigned int *version)
-
-
-Gets the context's API version.
-
-CUresult cuCtxGetCacheConfig(CUfunc_cache *pconfig)
-
-
-Returns the preferred cache configuration for the current context.
-
-CUresult cuCtxGetCurrent(CUcontext *pctx)
-
-
-Returns the CUDA context bound to the calling CPU thread.
-
-CUresult cuCtxGetDevice(CUdevice *device)
-
-
-Returns the device handle for the current context.
-
-CUresult cuCtxGetDevice_v2(CUdevice *device, CUcontext ctx)
-
-
-Returns the device handle for the specified context.
-
-CUresult cuCtxGetExecAffinity(CUexecAffinityParam *pExecAffinity, CUexecAffinityType type)
-
-
-Returns the execution affinity setting for the current context.
-
-CUresult cuCtxGetFlags(unsigned int *flags)
-
-
-Returns the flags for the current context.
-
-CUresult cuCtxGetId(CUcontext ctx, unsigned long long *ctxId)
-
-
-Returns the unique Id associated with the context supplied.
-
-CUresult cuCtxGetLimit(size_t *pvalue, CUlimit limit)
-
-
-Returns resource limits.
-
-CUresult cuCtxGetStreamPriorityRange(int *leastPriority, int *greatestPriority)
-
-
-Returns numerical values that correspond to the least and greatest stream priorities.
-
-CUresult cuCtxPopCurrent(CUcontext *pctx)
-
-
-Pops the current CUDA context from the current CPU thread.
-
-CUresult cuCtxPushCurrent(CUcontext ctx)
-
-
-Pushes a context on the current CPU thread.
-
-CUresult cuCtxRecordEvent(CUcontext hCtx, CUevent hEvent)
-
-
-Records an event.
-
-CUresult cuCtxResetPersistingL2Cache(void)
-
-
-Resets all persisting lines in cache to normal status.
-
-CUresult cuCtxSetCacheConfig(CUfunc_cache config)
-
-
-Sets the preferred cache configuration for the current context.
-
-CUresult cuCtxSetCurrent(CUcontext ctx)
-
-
-Binds the specified CUDA context to the calling CPU thread.
-
-CUresult cuCtxSetFlags(unsigned int flags)
-
-
-Sets the flags for the current context.
-
-CUresult cuCtxSetLimit(CUlimit limit, size_t value)
-
-
-Set resource limits.
-
-CUresult cuCtxSynchronize(void)
-
-
-Block for the current context's tasks to complete.
-
-CUresult cuCtxSynchronize_v2(CUcontext ctx)
-
-
-Block for the specified context's tasks to complete.
-
-CUresult cuCtxWaitEvent(CUcontext hCtx, CUevent hEvent)
-
-
-Make a context wait on an event.
-
 ##  6.2.1. Functions
 
 CUresult cuCtxCreate(CUcontext *pctx, CUctxCreateParams *ctxCreateParams, unsigned int flags, CUdevice dev)
-
 
 
 Create a CUDA context.
@@ -175,3 +54,686 @@ Context creation will fail with CUDA_ERROR_INVALID_VALUE if invalid parameter wa
 Context creation in CIG mode will fail with CUDA_ERROR_NOT_SUPPORTED if CIG is not supported by the device or the driver.
 
 See also
+
+cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCoredumpSetAttributeGlobal, cuCoredumpSetAttribute, cuCtxSynchronize cuCtxGetExecAffinity,
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **pctx** – - Returned context handle of the new context
+
+  * **ctxCreateParams** – - Context creation parameters. Can be NULL to create a regular CUDA context. See CUctxCreateParams for details.
+
+  * **flags** – - Context creation flags
+
+  * **dev** – - Device to create context on
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_UNKNOWN
+
+CUresult cuCtxDestroy(CUcontext ctx)
+
+
+Destroy a CUDA context.
+
+Destroys the CUDA context specified by `ctx`. The context `ctx` will be destroyed regardless of how many threads it is current to. It is the responsibility of the calling function to ensure that no API call issues using `ctx` while cuCtxDestroy() is executing.
+
+Destroys and cleans up all resources associated with the context. It is the caller’s responsibility to ensure that the context or its resources are not accessed or passed in subsequent API calls and doing so will result in undefined behavior. These resources include CUDA types CUmodule, CUfunction, CUstream, CUevent, CUarray, CUmipmappedArray, CUtexObject, CUsurfObject, CUtexref, CUsurfref, CUgraphicsResource, CUlinkState, CUexternalMemory and CUexternalSemaphore. These resources also include memory allocations by cuMemAlloc(), cuMemAllocHost(), cuMemAllocManaged() and cuMemAllocPitch().
+
+If `ctx` is current to the calling thread then `ctx` will also be popped from the current thread’s context stack (as though cuCtxPopCurrent() were called). If `ctx` is current to other threads, then `ctx` will remain current to those threads, and attempting to access `ctx` from those threads will result in the error CUDA_ERROR_CONTEXT_IS_DESTROYED.
+
+See also
+
+cuCtxCreate, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+cuCtxDestroy() will not destroy memory allocations by cuMemCreate(), cuMemAllocAsync() and cuMemAllocFromPoolAsync(). These memory allocations are not associated with any CUDA context and need to be destroyed explicitly.
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**ctx** – - Context to destroy
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxGetApiVersion(CUcontext ctx, unsigned int *version)
+
+
+Gets the context’s API version.
+
+Returns a version number in `version` corresponding to the capabilities of the context (e.g. 3010 or 3020), which library developers can use to direct callers to a specific API version. If `ctx` is NULL, returns the API version used to create the currently bound context.
+
+Note that new API versions are only introduced when context capabilities are changed that break binary compatibility, so the API version and driver version may be different. For example, it is valid for the API version to be 3020 while the driver version is 4020.
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **ctx** – - Context to check
+
+  * **version** – - Pointer to version
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_UNKNOWN
+
+CUresult cuCtxGetCacheConfig(CUfunc_cache *pconfig)
+
+
+Returns the preferred cache configuration for the current context.
+
+On devices where the L1 cache and shared memory use the same hardware resources, this function returns through `pconfig` the preferred cache configuration for the current context. This is only a preference. The driver will use the requested configuration if possible, but it is free to choose a different configuration if required to execute functions.
+
+This will return a `pconfig` of CU_FUNC_CACHE_PREFER_NONE on devices where the size of the L1 cache and shared memory are fixed.
+
+The supported cache configurations are:
+
+  * CU_FUNC_CACHE_PREFER_NONE: no preference for shared memory or L1 (default)
+
+  * CU_FUNC_CACHE_PREFER_SHARED: prefer larger shared memory and smaller L1 cache
+
+  * CU_FUNC_CACHE_PREFER_L1: prefer larger L1 cache and smaller shared memory
+
+  * CU_FUNC_CACHE_PREFER_EQUAL: prefer equal sized L1 cache and shared memory
+
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize, cuFuncSetCacheConfig, ::cudaDeviceGetCacheConfig
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**pconfig** – - Returned cache configuration
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxGetCurrent(CUcontext *pctx)
+
+
+Returns the CUDA context bound to the calling CPU thread.
+
+Returns in `*pctx` the CUDA context bound to the calling CPU thread. If no context is bound to the calling CPU thread then `*pctx` is set to NULL and CUDA_SUCCESS is returned.
+
+See also
+
+cuCtxSetCurrent, cuCtxCreate, cuCtxDestroy, ::cudaGetDevice
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**pctx** – - Returned context handle
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED,
+
+CUresult cuCtxGetDevice(CUdevice *device)
+
+
+Returns the device handle for the current context.
+
+Returns in `*device` the handle of the current context’s device.
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize, ::cudaGetDevice
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**device** – - Returned device handle for the current context
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE,
+
+CUresult cuCtxGetDevice_v2(CUdevice *device, CUcontext ctx)
+
+
+Returns the device handle for the specified context.
+
+Returns in `*device` the handle of the specified context’s device. If the specified context is NULL, the API will return the current context’s device.
+
+See also
+
+cuCtxGetCurrent, cuCtxPopCurrent, cuCtxPushCurrent
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **device** – - Returned device handle for the specified context
+
+  * **ctx** – - Context for which to obtain the device
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxGetExecAffinity(CUexecAffinityParam *pExecAffinity, CUexecAffinityType type)
+
+
+Returns the execution affinity setting for the current context.
+
+Returns in `*pExecAffinity` the current value of `type`. The supported CUexecAffinityType values are:
+
+  * CU_EXEC_AFFINITY_TYPE_SM_COUNT: number of SMs the context is limited to use.
+
+
+See also
+
+CUexecAffinityParam
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **type** – - Execution affinity type to query
+
+  * **pExecAffinity** – - Returned execution affinity
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_UNSUPPORTED_EXEC_AFFINITY
+
+CUresult cuCtxGetFlags(unsigned int *flags)
+
+
+Returns the flags for the current context.
+
+Returns in `*flags` the flags of the current context. See cuCtxCreate for flag values.
+
+See also
+
+cuCtxCreate, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetCurrent, cuCtxGetDevice, cuCtxGetLimit, cuCtxGetSharedMemConfig, cuCtxGetStreamPriorityRange, cuCtxSetFlags, ::cudaGetDeviceFlags
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**flags** – - Pointer to store flags of current context
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE,
+
+CUresult cuCtxGetId(CUcontext ctx, unsigned long long *ctxId)
+
+
+Returns the unique Id associated with the context supplied.
+
+Returns in `ctxId` the unique Id which is associated with a given context. The Id is unique for the life of the program for this instance of CUDA. If context is supplied as NULL and there is one current, the Id of the current context is returned.
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPushCurrent
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **ctx** – - Context for which to obtain the Id
+
+  * **ctxId** – - Pointer to store the Id of the context
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_CONTEXT_IS_DESTROYED, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxGetLimit(size_t *pvalue, CUlimit limit)
+
+
+Returns resource limits.
+
+Returns in `*pvalue` the current size of `limit`. The supported CUlimit values are:
+
+  * CU_LIMIT_STACK_SIZE: stack size in bytes of each GPU thread.
+
+  * CU_LIMIT_PRINTF_FIFO_SIZE: size in bytes of the FIFO used by the ::printf() device system call.
+
+  * CU_LIMIT_MALLOC_HEAP_SIZE: size in bytes of the heap used by the ::malloc() and ::free() device system calls.
+
+  * CU_LIMIT_DEV_RUNTIME_SYNC_DEPTH: maximum grid depth at which a thread can issue the device runtime call ::cudaDeviceSynchronize() to wait on child grid launches to complete.
+
+  * CU_LIMIT_DEV_RUNTIME_PENDING_LAUNCH_COUNT: maximum number of outstanding device runtime launches that can be made from this context.
+
+  * CU_LIMIT_MAX_L2_FETCH_GRANULARITY: L2 cache fetch granularity.
+
+  * CU_LIMIT_PERSISTING_L2_CACHE_SIZE: Persisting L2 cache size in bytes
+
+  * CU_LIMIT_PER_BLOCK_MEMORY_SIZE: Per-block memory in bytes.
+
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize, ::cudaDeviceGetLimit
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **limit** – - Limit to query
+
+  * **pvalue** – - Returned size of limit
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_UNSUPPORTED_LIMIT
+
+CUresult cuCtxGetStreamPriorityRange(int *leastPriority, int *greatestPriority)
+
+
+Returns numerical values that correspond to the least and greatest stream priorities.
+
+Returns in `*leastPriority` and `*greatestPriority` the numerical values that correspond to the least and greatest stream priorities respectively. Stream priorities follow a convention where lower numbers imply greater priorities. The range of meaningful stream priorities is given by [`*greatestPriority`, `*leastPriority`]. If the user attempts to create a stream with a priority value that is outside the meaningful range as specified by this API, the priority is automatically clamped down or up to either `*leastPriority` or `*greatestPriority` respectively. See cuStreamCreateWithPriority for details on creating a priority stream. A NULL may be passed in for `*leastPriority` or `*greatestPriority` if the value is not desired.
+
+This function will return ‘0’ in both `*leastPriority` and `*greatestPriority` if the current context’s device does not support stream priorities (see cuDeviceGetAttribute).
+
+See also
+
+cuStreamCreateWithPriority, cuStreamGetPriority, cuCtxGetDevice, cuCtxGetFlags, cuCtxSetLimit, cuCtxSynchronize, ::cudaDeviceGetStreamPriorityRange
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **leastPriority** – - Pointer to an int in which the numerical value for least stream priority is returned
+
+  * **greatestPriority** – - Pointer to an int in which the numerical value for greatest stream priority is returned
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
+
+CUresult cuCtxPopCurrent(CUcontext *pctx)
+
+
+Pops the current CUDA context from the current CPU thread.
+
+Pops the current CUDA context from the CPU thread and passes back the old context handle in `*pctx`. That context may then be made current to a different CPU thread by calling cuCtxPushCurrent().
+
+If a context was current to the CPU thread before cuCtxCreate() or cuCtxPushCurrent() was called, this function makes that context current to the CPU thread again.
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**pctx** – - Returned popped context handle
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
+
+CUresult cuCtxPushCurrent(CUcontext ctx)
+
+
+Pushes a context on the current CPU thread.
+
+Pushes the given context `ctx` onto the CPU thread’s stack of current contexts. The specified context becomes the CPU thread’s current context, so all CUDA functions that operate on the current context are affected.
+
+The previous current context may be made current again by calling cuCtxDestroy() or cuCtxPopCurrent().
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**ctx** – - Context to push
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxRecordEvent(CUcontext hCtx, CUevent hEvent)
+
+
+Records an event.
+
+Captures in `hEvent` all the activities of the context `hCtx` at the time of this call. `hEvent` and `hCtx` must be from the same CUDA context, otherwise CUDA_ERROR_INVALID_HANDLE will be returned. Calls such as cuEventQuery() or cuCtxWaitEvent() will then examine or wait for completion of the work that was captured. Uses of `hCtx` after this call do not modify `hEvent`. If the context passed to `hCtx` is the primary context, `hEvent` will capture all the activities of the primary context and its green contexts. If the context passed to `hCtx` is a context converted from green context via cuCtxFromGreenCtx(), `hEvent` will capture only the activities of the green context.
+
+See also
+
+cuCtxWaitEvent, cuGreenCtxRecordEvent, cuGreenCtxWaitEvent, cuEventRecord
+
+Note
+
+The API will return CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED if the specified context `hCtx` has a stream in the capture mode. In such a case, the call will invalidate all the conflicting captures.
+
+Parameters
+
+
+  * **hCtx** – - Context to record event for
+
+  * **hEvent** – - Event to record
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED
+
+CUresult cuCtxResetPersistingL2Cache(void)
+
+
+Resets all persisting lines in cache to normal status.
+
+cuCtxResetPersistingL2Cache Resets all persisting lines in cache to normal status. Takes effect on function return.
+
+See also
+
+CUaccessPolicyWindow
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_NOT_SUPPORTED
+
+CUresult cuCtxSetCacheConfig(CUfunc_cache config)
+
+
+Sets the preferred cache configuration for the current context.
+
+On devices where the L1 cache and shared memory use the same hardware resources, this sets through `config` the preferred cache configuration for the current context. This is only a preference. The driver will use the requested configuration if possible, but it is free to choose a different configuration if required to execute the function. Any function preference set via cuFuncSetCacheConfig() or cuKernelSetCacheConfig() will be preferred over this context-wide setting. Setting the context-wide cache configuration to CU_FUNC_CACHE_PREFER_NONE will cause subsequent kernel launches to prefer to not change the cache configuration unless required to launch the kernel.
+
+This setting does nothing on devices where the size of the L1 cache and shared memory are fixed.
+
+Launching a kernel with a different preference than the most recent preference setting may insert a device-side synchronization point.
+
+The supported cache configurations are:
+
+  * CU_FUNC_CACHE_PREFER_NONE: no preference for shared memory or L1 (default)
+
+  * CU_FUNC_CACHE_PREFER_SHARED: prefer larger shared memory and smaller L1 cache
+
+  * CU_FUNC_CACHE_PREFER_L1: prefer larger L1 cache and smaller shared memory
+
+  * CU_FUNC_CACHE_PREFER_EQUAL: prefer equal sized L1 cache and shared memory
+
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetLimit, cuCtxSynchronize, cuFuncSetCacheConfig, ::cudaDeviceSetCacheConfig, cuKernelSetCacheConfig
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**config** – - Requested cache configuration
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxSetCurrent(CUcontext ctx)
+
+
+Binds the specified CUDA context to the calling CPU thread.
+
+Binds the specified CUDA context to the calling CPU thread. If `ctx` is NULL then the CUDA context previously bound to the calling CPU thread is unbound and CUDA_SUCCESS is returned.
+
+If there exists a CUDA context stack on the calling CPU thread, this will replace the top of that stack with `ctx`. If `ctx` is NULL then this will be equivalent to popping the top of the calling CPU thread’s CUDA context stack (or a no-op if the calling CPU thread’s CUDA context stack is empty).
+
+See also
+
+cuCtxGetCurrent, cuCtxCreate, cuCtxDestroy, ::cudaSetDevice
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**ctx** – - Context to bind to the calling CPU thread
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
+
+CUresult cuCtxSetFlags(unsigned int flags)
+
+
+Sets the flags for the current context.
+
+Sets the flags for the current context overwriting previously set ones. See cuDevicePrimaryCtxSetFlags for flag values.
+
+See also
+
+cuCtxCreate, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetCurrent, cuCtxGetDevice, cuCtxGetLimit, cuCtxGetSharedMemConfig, cuCtxGetStreamPriorityRange, cuCtxGetFlags, ::cudaGetDeviceFlags, cuDevicePrimaryCtxSetFlags,
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**flags** – - Flags to set on the current context
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE,
+
+CUresult cuCtxSetLimit(CUlimit limit, size_t value)
+
+
+Set resource limits.
+
+Setting `limit` to `value` is a request by the application to update the current limit maintained by the context. The driver is free to modify the requested value to meet h/w requirements (this could be clamping to minimum or maximum values, rounding up to nearest element size, etc). The application can use cuCtxGetLimit() to find out exactly what the limit has been set to.
+
+Setting each CUlimit has its own specific restrictions, so each is discussed here.
+
+  * CU_LIMIT_STACK_SIZE controls the stack size in bytes of each GPU thread. The driver automatically increases the per-thread stack size for each kernel launch as needed. This size isn’t reset back to the original value after each launch. Setting this value will take effect immediately, and if necessary, the device will block until all preceding requested tasks are complete.
+
+  * CU_LIMIT_PRINTF_FIFO_SIZE controls the size in bytes of the FIFO used by the ::printf() device system call. Setting CU_LIMIT_PRINTF_FIFO_SIZE must be performed before launching any kernel that uses the ::printf() device system call, otherwise CUDA_ERROR_INVALID_VALUE will be returned.
+
+  * CU_LIMIT_MALLOC_HEAP_SIZE controls the size in bytes of the heap used by the ::malloc() and ::free() device system calls. Setting CU_LIMIT_MALLOC_HEAP_SIZE must be performed before launching any kernel that uses the ::malloc() or ::free() device system calls, otherwise CUDA_ERROR_INVALID_VALUE will be returned.
+
+  * CU_LIMIT_DEV_RUNTIME_SYNC_DEPTH controls the maximum nesting depth of a grid at which a thread can safely call ::cudaDeviceSynchronize(). Setting this limit must be performed before any launch of a kernel that uses the device runtime and calls ::cudaDeviceSynchronize() above the default sync depth, two levels of grids. Calls to ::cudaDeviceSynchronize() will fail with error code ::cudaErrorSyncDepthExceeded if the limitation is violated. This limit can be set smaller than the default or up the maximum launch depth of 24. When setting this limit, keep in mind that additional levels of sync depth require the driver to reserve large amounts of device memory which can no longer be used for user allocations. If these reservations of device memory fail, cuCtxSetLimit() will return CUDA_ERROR_OUT_OF_MEMORY, and the limit can be reset to a lower value. This limit is only applicable to devices of compute capability < 9.0. Attempting to set this limit on devices of other compute capability versions will result in the error CUDA_ERROR_UNSUPPORTED_LIMIT being returned.
+
+  * CU_LIMIT_DEV_RUNTIME_PENDING_LAUNCH_COUNT controls the maximum number of outstanding device runtime launches that can be made from the current context. A grid is outstanding from the point of launch up until the grid is known to have been completed. Device runtime launches which violate this limitation fail and return ::cudaErrorLaunchPendingCountExceeded when ::cudaGetLastError() is called after launch. If more pending launches than the default (2048 launches) are needed for a module using the device runtime, this limit can be increased. Keep in mind that being able to sustain additional pending launches will require the driver to reserve larger amounts of device memory upfront which can no longer be used for allocations. If these reservations fail, cuCtxSetLimit() will return CUDA_ERROR_OUT_OF_MEMORY, and the limit can be reset to a lower value. This limit is only applicable to devices of compute capability 3.5 and higher. Attempting to set this limit on devices of compute capability less than 3.5 will result in the error CUDA_ERROR_UNSUPPORTED_LIMIT being returned.
+
+  * CU_LIMIT_MAX_L2_FETCH_GRANULARITY controls the L2 cache fetch granularity. Values can range from 0B to 128B. This is purely a performance hint and it can be ignored or clamped depending on the platform.
+
+  * CU_LIMIT_PERSISTING_L2_CACHE_SIZE controls size in bytes available for persisting L2 cache. This is purely a performance hint and it can be ignored or clamped depending on the platform.
+
+  * CU_LIMIT_PER_BLOCK_MEMORY_SIZE constrols size in bytes of per-block memory.
+
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSynchronize, ::cudaDeviceSetLimit
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **limit** – - Limit to set
+
+  * **value** – - Size of limit
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_UNSUPPORTED_LIMIT, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_INVALID_CONTEXT
+
+CUresult cuCtxSynchronize(void)
+
+
+Block for the current context’s tasks to complete.
+
+Blocks until the current context has completed all preceding requested tasks. If the current context is the primary context, green contexts that have been created will also be synchronized. cuCtxSynchronize() returns an error if one of the preceding tasks failed. If the context was created with the CU_CTX_SCHED_BLOCKING_SYNC flag, the CPU thread will block until the GPU context has finished its work.
+
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, ::cudaDeviceSynchronize
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED
+
+CUresult cuCtxSynchronize_v2(CUcontext ctx)
+
+
+Block for the specified context’s tasks to complete.
+
+Blocks until the specified context has completed all preceding requested tasks. If the specified context is the primary context, green contexts that have been created will also be synchronized. The API returns an error if one of the preceding tasks failed.
+
+If the context was created with the CU_CTX_SCHED_BLOCKING_SYNC flag, the CPU thread will block until the GPU context has finished its work.
+
+If the specified context is NULL, the API will operate on the current context.
+
+See also
+
+cuCtxGetCurrent, cuCtxPopCurrent, cuCtxPushCurrent, cuGreenCtxCreate, cuCtxFromGreenCtx, ::cudaDeviceSynchronize
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+**ctx** – - Context to synchronize
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED
+
+CUresult cuCtxWaitEvent(CUcontext hCtx, CUevent hEvent)
+
+
+Make a context wait on an event.
+
+Makes all future work submitted to context `hCtx` wait for all work captured in `hEvent`. The synchronization will be performed on the device and will not block the calling CPU thread. See cuCtxRecordEvent() for details on what is captured by an event. If the context passed to `hCtx` is the primary context, the primary context and its green contexts will wait for `hEvent`. If the context passed to `hCtx` is a context converted from green context via cuCtxFromGreenCtx(), the green context will wait for `hEvent`.
+
+See also
+
+cuCtxRecordEvent, cuGreenCtxRecordEvent, cuGreenCtxWaitEvent, cuStreamWaitEvent
+
+Note
+
+`hEvent` may be from a different context or device than `hCtx`.
+
+Note
+
+The API will return CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED and invalidate the capture if the specified event `hEvent` is part of an ongoing capture sequence or if the specified context `hCtx` has a stream in the capture mode.
+
+Parameters
+
+
+  * **hCtx** – - Context to wait
+
+  * **hEvent** – - Event to wait on
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED

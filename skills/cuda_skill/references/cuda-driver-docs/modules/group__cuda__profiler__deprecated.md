@@ -1,23 +1,12 @@
 # 6.36. Profiler Control [DEPRECATED]
 
-**Source:** group__CUDA__PROFILER__DEPRECATED.html
-
-
-#  6.36. Profiler Control [DEPRECATED]
+**Source:** [group__CUDA__PROFILER__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PROFILER__DEPRECATED.html)
 
 This section describes the profiler control functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuProfilerInitialize(const char *configFile, const char *outputFile, CUoutput_mode outputMode)
-
-
-Initialize the profiling.
 
 ##  6.36.1. Functions
 
 CUresult cuProfilerInitialize(const char *configFile, const char *outputFile, CUoutput_mode outputMode)
-
 
 
 Initialize the profiling.
@@ -71,9 +60,11 @@ cuProfilerStop()
 
 See also
 
-cuProfilerStart, cuProfilerStop
+cuProfilerStart, cuProfilerStop,
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,78 +1,12 @@
 # 6.17. Execution Control [DEPRECATED]
 
-**Source:** group__CUDA__EXEC__DEPRECATED.html
-
-
-#  6.17. Execution Control [DEPRECATED]
+**Source:** [group__CUDA__EXEC__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EXEC__DEPRECATED.html)
 
 This section describes the deprecated execution control functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuFuncSetBlockShape(CUfunction hfunc, int x, int y, int z)
-
-
-Sets the block-dimensions for the function.
-
-CUresult cuFuncSetSharedMemConfig(CUfunction hfunc, CUsharedconfig config)
-
-
-Sets the shared memory configuration for a device function.
-
-CUresult cuFuncSetSharedSize(CUfunction hfunc, unsigned int bytes)
-
-
-Sets the dynamic shared-memory size for the function.
-
-CUresult cuLaunch(CUfunction f)
-
-
-Launches a CUDA function.
-
-CUresult cuLaunchCooperativeKernelMultiDevice(CUDA_LAUNCH_PARAMS *launchParamsList, unsigned int numDevices, unsigned int flags)
-
-
-Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
-
-CUresult cuLaunchGrid(CUfunction f, int grid_width, int grid_height)
-
-
-Launches a CUDA function.
-
-CUresult cuLaunchGridAsync(CUfunction f, int grid_width, int grid_height, CUstream hStream)
-
-
-Launches a CUDA function.
-
-CUresult cuParamSetSize(CUfunction hfunc, unsigned int numbytes)
-
-
-Sets the parameter size for the function.
-
-CUresult cuParamSetTexRef(CUfunction hfunc, int texunit, CUtexref hTexRef)
-
-
-Adds a texture-reference to the function's argument list.
-
-CUresult cuParamSetf(CUfunction hfunc, int offset, float value)
-
-
-Adds a floating-point parameter to the function's argument list.
-
-CUresult cuParamSeti(CUfunction hfunc, int offset, unsigned int value)
-
-
-Adds an integer parameter to the function's argument list.
-
-CUresult cuParamSetv(CUfunction hfunc, int offset, void *ptr, unsigned int numbytes)
-
-
-Adds arbitrary data to the function's argument list.
 
 ##  6.17.1. Functions
 
 CUresult cuFuncSetBlockShape(CUfunction hfunc, int x, int y, int z)
-
 
 
 Sets the block-dimensions for the function.
@@ -87,6 +21,8 @@ See also
 cuFuncSetSharedSize, cuFuncSetCacheConfig, cuFuncGetAttribute, cuParamSetSize, cuParamSeti, cuParamSetf, cuParamSetv, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -106,7 +42,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuFuncSetSharedMemConfig(CUfunction hfunc, CUsharedconfig config)
-
 
 
 Sets the shared memory configuration for a device function.
@@ -137,6 +72,8 @@ cuCtxGetCacheConfig, cuCtxSetCacheConfig, cuCtxGetSharedMemConfig, cuCtxSetShare
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -153,7 +90,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT
 CUresult cuFuncSetSharedSize(CUfunction hfunc, unsigned int bytes)
 
 
-
 Sets the dynamic shared-memory size for the function.
 
 Deprecated:
@@ -166,6 +102,8 @@ See also
 cuFuncSetBlockShape, cuFuncSetCacheConfig, cuFuncGetAttribute, cuParamSetSize, cuParamSeti, cuParamSetf, cuParamSetv, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -181,7 +119,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuLaunch(CUfunction f)
-
 
 
 Launches a CUDA function.
@@ -201,6 +138,8 @@ cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetSize, cu
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -212,7 +151,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_LAUNCH_FAILED, CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES, CUDA_ERROR_LAUNCH_TIMEOUT, CUDA_ERROR_LAUNCH_INCOMPATIBLE_TEXTURING, CUDA_ERROR_SHARED_OBJECT_INIT_FAILED
 
 CUresult cuLaunchCooperativeKernelMultiDevice(CUDA_LAUNCH_PARAMS *launchParamsList, unsigned int numDevices, unsigned int flags)
-
 
 
 Launches CUDA functions on multiple devices where thread blocks can cooperate and synchronize as they execute.
@@ -297,6 +235,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -313,7 +253,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_IMAGE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_LAUNCH_FAILED, CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES, CUDA_ERROR_LAUNCH_TIMEOUT, CUDA_ERROR_LAUNCH_INCOMPATIBLE_TEXTURING, CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE, CUDA_ERROR_SHARED_OBJECT_INIT_FAILED
 
 CUresult cuLaunchGrid(CUfunction f, int grid_width, int grid_height)
-
 
 
 Launches a CUDA function.
@@ -333,6 +272,8 @@ cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetSize, cu
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -349,7 +290,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_LAUNCH_FAILED, CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES, CUDA_ERROR_LAUNCH_TIMEOUT, CUDA_ERROR_LAUNCH_INCOMPATIBLE_TEXTURING, CUDA_ERROR_SHARED_OBJECT_INIT_FAILED
 
 CUresult cuLaunchGridAsync(CUfunction f, int grid_width, int grid_height, CUstream hStream)
-
 
 
 Launches a CUDA function.
@@ -377,6 +317,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -397,7 +339,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuParamSetSize(CUfunction hfunc, unsigned int numbytes)
 
 
-
 Sets the parameter size for the function.
 
 Deprecated:
@@ -410,6 +351,8 @@ See also
 cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetf, cuParamSeti, cuParamSetv, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -427,7 +370,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuParamSetTexRef(CUfunction hfunc, int texunit, CUtexref hTexRef)
 
 
-
 Adds a texture-reference to the function’s argument list.
 
 Deprecated:
@@ -437,7 +379,7 @@ Makes the CUDA array or linear memory bound to the texture reference `hTexRef` a
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -457,7 +399,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuParamSetf(CUfunction hfunc, int offset, float value)
 
 
-
 Adds a floating-point parameter to the function’s argument list.
 
 Deprecated:
@@ -470,6 +411,8 @@ See also
 cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetSize, cuParamSeti, cuParamSetv, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -489,7 +432,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuParamSeti(CUfunction hfunc, int offset, unsigned int value)
 
 
-
 Adds an integer parameter to the function’s argument list.
 
 Deprecated:
@@ -502,6 +444,8 @@ See also
 cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetSize, cuParamSetf, cuParamSetv, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -521,7 +465,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuParamSetv(CUfunction hfunc, int offset, void *ptr, unsigned int numbytes)
 
 
-
 Adds arbitrary data to the function’s argument list.
 
 Deprecated:
@@ -534,6 +477,8 @@ See also
 cuFuncSetBlockShape, cuFuncSetSharedSize, cuFuncGetAttribute, cuParamSetSize, cuParamSetf, cuParamSeti, cuLaunch, cuLaunchGrid, cuLaunchGridAsync, cuLaunchKernel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

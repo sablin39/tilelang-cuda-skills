@@ -1,55 +1,14 @@
 # 6.35. Texture Object Management
 
-**Source:** group__CUDART__TEXTURE__OBJECT.html
-
-
-#  6.35. Texture Object Management
+**Source:** [group__CUDART__TEXTURE__OBJECT.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__TEXTURE__OBJECT.html)
 
 This section describes the low level texture object management functions of the CUDA runtime application programming interface.
 
 The texture object API is only supported on devices of compute capability 3.0 or higher.
 
-Functions
-
-__host__ struct cudaChannelFormatDesc cudaCreateChannelDesc(int x, int y, int z, int w, enum cudaChannelFormatKind f)
-
-
-Returns a channel descriptor using the specified format.
-
-__host__ cudaError_t cudaCreateTextureObject(cudaTextureObject_t *pTexObject, const struct cudaResourceDesc *pResDesc, const struct cudaTextureDesc *pTexDesc, const struct cudaResourceViewDesc *pResViewDesc)
-
-
-Creates a texture object.
-
-__host__ cudaError_t cudaDestroyTextureObject(cudaTextureObject_t texObject)
-
-
-Destroys a texture object.
-
-__host__ cudaError_t cudaGetChannelDesc(struct cudaChannelFormatDesc *desc, cudaArray_const_t array)
-
-
-Get the channel descriptor of an array.
-
-__host__ cudaError_t cudaGetTextureObjectResourceDesc(struct cudaResourceDesc *pResDesc, cudaTextureObject_t texObject)
-
-
-Returns a texture object's resource descriptor.
-
-__host__ cudaError_t cudaGetTextureObjectResourceViewDesc(struct cudaResourceViewDesc *pResViewDesc, cudaTextureObject_t texObject)
-
-
-Returns a texture object's resource view descriptor.
-
-__host__ cudaError_t cudaGetTextureObjectTextureDesc(struct cudaTextureDesc *pTexDesc, cudaTextureObject_t texObject)
-
-
-Returns a texture object's texture descriptor.
-
 ##  6.35.1. Functions
 
 __host__ struct cudaChannelFormatDesc cudaCreateChannelDesc(int x, int y, int z, int w, enum cudaChannelFormatKind f)
-
 
 
 Returns a channel descriptor using the specified format.
@@ -89,7 +48,6 @@ Returns
 Channel descriptor with format `f`
 
 __host__ cudaError_t cudaCreateTextureObject(cudaTextureObject_t *pTexObject, const struct cudaResourceDesc *pResDesc, const struct cudaTextureDesc *pTexDesc, const struct cudaResourceViewDesc *pResViewDesc)
-
 
 
 Creates a texture object.
@@ -132,12 +90,11 @@ where:
   * cudaResourceDesc::resType specifies the type of resource to texture from. CUresourceType is defined as:
 
         enum cudaResourceType {
-            cudaResourceTypeArray          = 0x00
-            cudaResourceTypeMipmappedArray = 0x01
-            cudaResourceTypeLinear         = 0x02
+            cudaResourceTypeArray          = 0x00,
+            cudaResourceTypeMipmappedArray = 0x01,
+            cudaResourceTypeLinear         = 0x02,
             cudaResourceTypePitch2D        = 0x03
         };
-
 
 
 The cudaTextureDesc struct is defined as
@@ -165,9 +122,9 @@ where
   * cudaTextureDesc::addressMode specifies the addressing mode for each dimension of the texture data. cudaTextureAddressMode is defined as:
 
         enum cudaTextureAddressMode {
-            cudaAddressModeWrap   = 0
-            cudaAddressModeClamp  = 1
-            cudaAddressModeMirror = 2
+            cudaAddressModeWrap   = 0,
+            cudaAddressModeClamp  = 1,
+            cudaAddressModeMirror = 2,
             cudaAddressModeBorder = 3
         };
 
@@ -176,7 +133,7 @@ This is ignored if cudaResourceDesc::resType is cudaResourceTypeLinear. Also, if
   * cudaTextureDesc::filterMode specifies the filtering mode to be used when fetching from the texture. cudaTextureFilterMode is defined as:
 
         enum cudaTextureFilterMode {
-            cudaFilterModePoint  = 0
+            cudaFilterModePoint  = 0,
             cudaFilterModeLinear = 1
         };
 
@@ -185,7 +142,7 @@ This is ignored if cudaResourceDesc::resType is cudaResourceTypeLinear.
   * cudaTextureDesc::readMode specifies whether integer data should be converted to floating point or not. cudaTextureReadMode is defined as:
 
         enum cudaTextureReadMode {
-            cudaReadModeElementType     = 0
+            cudaReadModeElementType     = 0,
             cudaReadModeNormalizedFloat = 1
         };
 
@@ -298,7 +255,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaDestroyTextureObject(cudaTextureObject_t texObject)
 
 
-
 Destroys a texture object.
 
 Destroys the texture object specified by `texObject`.
@@ -332,7 +288,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGetChannelDesc(struct cudaChannelFormatDesc *desc, cudaArray_const_t array)
 
 
-
 Get the channel descriptor of an array.
 
 Returns in `*desc` the channel descriptor of the CUDA array `array`.
@@ -343,7 +298,7 @@ cudaCreateChannelDesc (C API), cudaCreateTextureObject, cudaCreateSurfaceObject
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -367,7 +322,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGetTextureObjectResourceDesc(struct cudaResourceDesc *pResDesc, cudaTextureObject_t texObject)
-
 
 
 Returns a texture object’s resource descriptor.
@@ -402,7 +356,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGetTextureObjectResourceViewDesc(struct cudaResourceViewDesc *pResViewDesc, cudaTextureObject_t texObject)
 
 
-
 Returns a texture object’s resource view descriptor.
 
 Returns the resource view descriptor for the texture object specified by `texObject`. If no resource view was specified, cudaErrorInvalidValue is returned.
@@ -433,7 +386,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaGetTextureObjectTextureDesc(struct cudaTextureDesc *pTexDesc, cudaTextureObject_t texObject)
-
 
 
 Returns a texture object’s texture descriptor.

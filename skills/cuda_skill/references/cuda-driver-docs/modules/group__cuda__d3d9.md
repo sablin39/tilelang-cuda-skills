@@ -1,56 +1,14 @@
 # 6.10. Direct3D 9 Interoperability
 
-**Source:** group__CUDA__D3D9.html
-
-
-#  6.10. Direct3D 9 Interoperability
+**Source:** [group__CUDA__D3D9.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D9.html)
 
 This section describes the Direct3D 9 interoperability functions of the low-level CUDA driver application programming interface.
 
 Note that mapping of Direct3D 9 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interoperability.
 
-Enumerations
-
-CUd3d9DeviceList
-
-
-CUDA devices corresponding to a D3D9 device.
-
-Functions
-
-CUresult cuD3D9CtxCreate(CUcontext *pCtx, CUdevice *pCudaDevice, unsigned int Flags, IDirect3DDevice9 *pD3DDevice)
-
-
-Create a CUDA context for interoperability with Direct3D 9.
-
-CUresult cuD3D9CtxCreateOnDevice(CUcontext *pCtx, unsigned int flags, IDirect3DDevice9 *pD3DDevice, CUdevice cudaDevice)
-
-
-Create a CUDA context for interoperability with Direct3D 9.
-
-CUresult cuD3D9GetDevice(CUdevice *pCudaDevice, const char *pszAdapterName)
-
-
-Gets the CUDA device corresponding to a display adapter.
-
-CUresult cuD3D9GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, IDirect3DDevice9 *pD3D9Device, CUd3d9DeviceList deviceList)
-
-
-Gets the CUDA devices corresponding to a Direct3D 9 device.
-
-CUresult cuD3D9GetDirect3DDevice(IDirect3DDevice9 **ppD3DDevice)
-
-
-Get the Direct3D 9 device against which the current CUDA context was created.
-
-CUresult cuGraphicsD3D9RegisterResource(CUgraphicsResource *pCudaResource, IDirect3DResource9 *pD3DResource, unsigned int Flags)
-
-
-Register a Direct3D 9 resource for access by CUDA.
-
 APIs
 
-[Direct3D 9 Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D9__DEPRECATED.html#group__cuda__d3d9__deprecated)
+Direct3D 9 Interoperability [DEPRECATED]
 
 
 This section describes deprecated Direct3D 9 interoperability functionality.
@@ -60,7 +18,6 @@ This section describes deprecated Direct3D 9 interoperability functionality.
 enum CUd3d9DeviceList
 
 
-
 CUDA devices corresponding to a D3D9 device.
 
 _Values:_
@@ -68,11 +25,9 @@ _Values:_
 enumerator CU_D3D9_DEVICE_LIST_ALL = 0x01
 
 
-
 The CUDA devices for all GPUs used by a D3D9 device.
 
 enumerator CU_D3D9_DEVICE_LIST_CURRENT_FRAME = 0x02
-
 
 
 The CUDA devices for the GPUs used by a D3D9 device in its currently rendering frame.
@@ -80,13 +35,11 @@ The CUDA devices for the GPUs used by a D3D9 device in its currently rendering f
 enumerator CU_D3D9_DEVICE_LIST_NEXT_FRAME = 0x03
 
 
-
 The CUDA devices for the GPUs to be used by a D3D9 device in the next frame.
 
 ##  6.10.3. Functions
 
 CUresult cuD3D9CtxCreate(CUcontext *pCtx, CUdevice *pCudaDevice, unsigned int Flags, IDirect3DDevice9 *pD3DDevice)
-
 
 
 Create a CUDA context for interoperability with Direct3D 9.
@@ -102,6 +55,8 @@ See also
 cuD3D9GetDevice, cuGraphicsD3D9RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -123,7 +78,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuD3D9CtxCreateOnDevice(CUcontext *pCtx, unsigned int flags, IDirect3DDevice9 *pD3DDevice, CUdevice cudaDevice)
 
 
-
 Create a CUDA context for interoperability with Direct3D 9.
 
 Creates a new CUDA context, enables interoperability for that context with the Direct3D device `pD3DDevice`, and associates the created CUDA context with the calling thread. The created CUcontext will be returned in `*pCtx`. Direct3D resources from this device may be registered and mapped through the lifetime of this CUDA context.
@@ -137,6 +91,8 @@ See also
 cuD3D9GetDevices, cuGraphicsD3D9RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -158,7 +114,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuD3D9GetDevice(CUdevice *pCudaDevice, const char *pszAdapterName)
 
 
-
 Gets the CUDA device corresponding to a display adapter.
 
 Returns in `*pCudaDevice` the CUDA-compatible device corresponding to the adapter name `pszAdapterName` obtained from ::EnumDisplayDevices() or ::IDirect3D9::GetAdapterIdentifier().
@@ -170,6 +125,8 @@ See also
 cuD3D9CtxCreate, ::cudaD3D9GetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -187,7 +144,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuD3D9GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, IDirect3DDevice9 *pD3D9Device, CUd3d9DeviceList deviceList)
 
 
-
 Gets the CUDA devices corresponding to a Direct3D 9 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible device corresponding to the Direct3D 9 device `pD3D9Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the CUDA-compatible devices corresponding to the Direct3D 9 device `pD3D9Device`.
@@ -199,6 +155,8 @@ See also
 cuD3D9CtxCreate, ::cudaD3D9GetDevices
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -222,7 +180,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuD3D9GetDirect3DDevice(IDirect3DDevice9 **ppD3DDevice)
 
 
-
 Get the Direct3D 9 device against which the current CUDA context was created.
 
 Returns in `*ppD3DDevice` the Direct3D device against which this CUDA context was created in cuD3D9CtxCreate().
@@ -232,6 +189,8 @@ See also
 cuD3D9GetDevice, ::cudaD3D9GetDirect3DDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -244,7 +203,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT CUDA_ERROR_INVALID_GRAPHICS_CONTEXT
 
 CUresult cuGraphicsD3D9RegisterResource(CUgraphicsResource *pCudaResource, IDirect3DResource9 *pD3DResource, unsigned int Flags)
-
 
 
 Register a Direct3D 9 resource for access by CUDA.
@@ -328,6 +286,8 @@ See also
 cuD3D9CtxCreate, cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsSubResourceGetMappedArray, cuGraphicsResourceGetMappedPointer, ::cudaGraphicsD3D9RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

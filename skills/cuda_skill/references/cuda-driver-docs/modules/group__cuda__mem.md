@@ -1,405 +1,8 @@
 # 6.27. Memory Management
 
-**Source:** group__CUDA__MEM.html
-
-
-#  6.27. Memory Management
+**Source:** [group__CUDA__MEM.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MEM.html)
 
 This section describes the memory management functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUmemDecompressAlgorithm
-
-
-Bitmasks for CU_DEVICE_ATTRIBUTE_MEM_DECOMPRESS_ALGORITHM_MASK.
-
-Functions
-
-CUresult cuArray3DCreate(CUarray *pHandle, const CUDA_ARRAY3D_DESCRIPTOR *pAllocateArray)
-
-
-Creates a 3D CUDA array.
-
-CUresult cuArray3DGetDescriptor(CUDA_ARRAY3D_DESCRIPTOR *pArrayDescriptor, CUarray hArray)
-
-
-Get a 3D CUDA array descriptor.
-
-CUresult cuArrayCreate(CUarray *pHandle, const CUDA_ARRAY_DESCRIPTOR *pAllocateArray)
-
-
-Creates a 1D or 2D CUDA array.
-
-CUresult cuArrayDestroy(CUarray hArray)
-
-
-Destroys a CUDA array.
-
-CUresult cuArrayGetDescriptor(CUDA_ARRAY_DESCRIPTOR *pArrayDescriptor, CUarray hArray)
-
-
-Get a 1D or 2D CUDA array descriptor.
-
-CUresult cuArrayGetMemoryRequirements(CUDA_ARRAY_MEMORY_REQUIREMENTS *memoryRequirements, CUarray array, CUdevice device)
-
-
-Returns the memory requirements of a CUDA array.
-
-CUresult cuArrayGetPlane(CUarray *pPlaneArray, CUarray hArray, unsigned int planeIdx)
-
-
-Gets a CUDA array plane from a CUDA array.
-
-CUresult cuArrayGetSparseProperties(CUDA_ARRAY_SPARSE_PROPERTIES *sparseProperties, CUarray array)
-
-
-Returns the layout properties of a sparse CUDA array.
-
-CUresult cuDeviceGetByPCIBusId(CUdevice *dev, const char *pciBusId)
-
-
-Returns a handle to a compute device.
-
-CUresult cuDeviceGetPCIBusId(char *pciBusId, int len, CUdevice dev)
-
-
-Returns a PCI Bus Id string for the device.
-
-CUresult cuDeviceRegisterAsyncNotification(CUdevice device, CUasyncCallback callbackFunc, void *userData, CUasyncCallbackHandle *callback)
-
-
-Registers a callback function to receive async notifications.
-
-CUresult cuDeviceUnregisterAsyncNotification(CUdevice device, CUasyncCallbackHandle callback)
-
-
-Unregisters an async notification callback.
-
-CUresult cuIpcCloseMemHandle(CUdeviceptr dptr)
-
-
-Attempts to close memory mapped with cuIpcOpenMemHandle.
-
-CUresult cuIpcGetEventHandle(CUipcEventHandle *pHandle, CUevent event)
-
-
-Gets an interprocess handle for a previously allocated event.
-
-CUresult cuIpcGetMemHandle(CUipcMemHandle *pHandle, CUdeviceptr dptr)
-
-
-Gets an interprocess memory handle for an existing device memory allocation.
-
-CUresult cuIpcOpenEventHandle(CUevent *phEvent, CUipcEventHandle handle)
-
-
-Opens an interprocess event handle for use in the current process.
-
-CUresult cuIpcOpenMemHandle(CUdeviceptr *pdptr, CUipcMemHandle handle, unsigned int Flags)
-
-
-Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
-
-CUresult cuMemAlloc(CUdeviceptr *dptr, size_t bytesize)
-
-
-Allocates device memory.
-
-CUresult cuMemAllocHost(void **pp, size_t bytesize)
-
-
-Allocates page-locked host memory.
-
-CUresult cuMemAllocManaged(CUdeviceptr *dptr, size_t bytesize, unsigned int flags)
-
-
-Allocates memory that will be automatically managed by the Unified Memory system.
-
-CUresult cuMemAllocPitch(CUdeviceptr *dptr, size_t *pPitch, size_t WidthInBytes, size_t Height, unsigned int ElementSizeBytes)
-
-
-Allocates pitched device memory.
-
-CUresult cuMemBatchDecompressAsync(CUmemDecompressParams *paramsArray, size_t count, unsigned int flags, size_t *errorIndex, CUstream stream)
-
-
-Submit a batch of `count` independent decompression operations.
-
-CUresult cuMemFree(CUdeviceptr dptr)
-
-
-Frees device memory.
-
-CUresult cuMemFreeHost(void *p)
-
-
-Frees page-locked host memory.
-
-CUresult cuMemGetAddressRange(CUdeviceptr *pbase, size_t *psize, CUdeviceptr dptr)
-
-
-Get information on memory allocations.
-
-CUresult cuMemGetHandleForAddressRange(void *handle, CUdeviceptr dptr, size_t size, CUmemRangeHandleType handleType, unsigned long long flags)
-
-
-Retrieve handle for an address range.
-
-CUresult cuMemGetInfo(size_t *free, size_t *total)
-
-
-Gets free and total memory.
-
-CUresult cuMemHostAlloc(void **pp, size_t bytesize, unsigned int Flags)
-
-
-Allocates page-locked host memory.
-
-CUresult cuMemHostGetDevicePointer(CUdeviceptr *pdptr, void *p, unsigned int Flags)
-
-
-Passes back device pointer of mapped pinned memory.
-
-CUresult cuMemHostGetFlags(unsigned int *pFlags, void *p)
-
-
-Passes back flags that were used for a pinned allocation.
-
-CUresult cuMemHostRegister(void *p, size_t bytesize, unsigned int Flags)
-
-
-Registers an existing host memory range for use by CUDA.
-
-CUresult cuMemHostUnregister(void *p)
-
-
-Unregisters a memory range that was registered with cuMemHostRegister.
-
-CUresult cuMemcpy(CUdeviceptr dst, CUdeviceptr src, size_t ByteCount)
-
-
-Copies memory.
-
-CUresult cuMemcpy2D(const CUDA_MEMCPY2D *pCopy)
-
-
-Copies memory for 2D arrays.
-
-CUresult cuMemcpy2DAsync(const CUDA_MEMCPY2D *pCopy, CUstream hStream)
-
-
-Copies memory for 2D arrays.
-
-CUresult cuMemcpy2DUnaligned(const CUDA_MEMCPY2D *pCopy)
-
-
-Copies memory for 2D arrays.
-
-CUresult cuMemcpy3D(const CUDA_MEMCPY3D *pCopy)
-
-
-Copies memory for 3D arrays.
-
-CUresult cuMemcpy3DAsync(const CUDA_MEMCPY3D *pCopy, CUstream hStream)
-
-
-Copies memory for 3D arrays.
-
-CUresult cuMemcpy3DBatchAsync(size_t numOps, CUDA_MEMCPY3D_BATCH_OP *opList, unsigned long long flags, CUstream hStream)
-
-
-Performs a batch of 3D memory copies asynchronously.
-
-CUresult cuMemcpy3DPeer(const CUDA_MEMCPY3D_PEER *pCopy)
-
-
-Copies memory between contexts.
-
-CUresult cuMemcpy3DPeerAsync(const CUDA_MEMCPY3D_PEER *pCopy, CUstream hStream)
-
-
-Copies memory between contexts asynchronously.
-
-CUresult cuMemcpy3DWithAttributesAsync(CUDA_MEMCPY3D_BATCH_OP *op, unsigned long long flags, CUstream hStream)
-
-
-Performs 3D memory copy with attributes asynchronously.
-
-CUresult cuMemcpyAsync(CUdeviceptr dst, CUdeviceptr src, size_t ByteCount, CUstream hStream)
-
-
-Copies memory asynchronously.
-
-CUresult cuMemcpyAtoA(CUarray dstArray, size_t dstOffset, CUarray srcArray, size_t srcOffset, size_t ByteCount)
-
-
-Copies memory from Array to Array.
-
-CUresult cuMemcpyAtoD(CUdeviceptr dstDevice, CUarray srcArray, size_t srcOffset, size_t ByteCount)
-
-
-Copies memory from Array to Device.
-
-CUresult cuMemcpyAtoH(void *dstHost, CUarray srcArray, size_t srcOffset, size_t ByteCount)
-
-
-Copies memory from Array to Host.
-
-CUresult cuMemcpyAtoHAsync(void *dstHost, CUarray srcArray, size_t srcOffset, size_t ByteCount, CUstream hStream)
-
-
-Copies memory from Array to Host.
-
-CUresult cuMemcpyBatchAsync(CUdeviceptr *dsts, CUdeviceptr *srcs, size_t *sizes, size_t count, CUmemcpyAttributes *attrs, size_t *attrsIdxs, size_t numAttrs, CUstream hStream)
-
-
-Performs a batch of memory copies asynchronously.
-
-CUresult cuMemcpyDtoA(CUarray dstArray, size_t dstOffset, CUdeviceptr srcDevice, size_t ByteCount)
-
-
-Copies memory from Device to Array.
-
-CUresult cuMemcpyDtoD(CUdeviceptr dstDevice, CUdeviceptr srcDevice, size_t ByteCount)
-
-
-Copies memory from Device to Device.
-
-CUresult cuMemcpyDtoDAsync(CUdeviceptr dstDevice, CUdeviceptr srcDevice, size_t ByteCount, CUstream hStream)
-
-
-Copies memory from Device to Device.
-
-CUresult cuMemcpyDtoH(void *dstHost, CUdeviceptr srcDevice, size_t ByteCount)
-
-
-Copies memory from Device to Host.
-
-CUresult cuMemcpyDtoHAsync(void *dstHost, CUdeviceptr srcDevice, size_t ByteCount, CUstream hStream)
-
-
-Copies memory from Device to Host.
-
-CUresult cuMemcpyHtoA(CUarray dstArray, size_t dstOffset, const void *srcHost, size_t ByteCount)
-
-
-Copies memory from Host to Array.
-
-CUresult cuMemcpyHtoAAsync(CUarray dstArray, size_t dstOffset, const void *srcHost, size_t ByteCount, CUstream hStream)
-
-
-Copies memory from Host to Array.
-
-CUresult cuMemcpyHtoD(CUdeviceptr dstDevice, const void *srcHost, size_t ByteCount)
-
-
-Copies memory from Host to Device.
-
-CUresult cuMemcpyHtoDAsync(CUdeviceptr dstDevice, const void *srcHost, size_t ByteCount, CUstream hStream)
-
-
-Copies memory from Host to Device.
-
-CUresult cuMemcpyPeer(CUdeviceptr dstDevice, CUcontext dstContext, CUdeviceptr srcDevice, CUcontext srcContext, size_t ByteCount)
-
-
-Copies device memory between two contexts.
-
-CUresult cuMemcpyPeerAsync(CUdeviceptr dstDevice, CUcontext dstContext, CUdeviceptr srcDevice, CUcontext srcContext, size_t ByteCount, CUstream hStream)
-
-
-Copies device memory between two contexts asynchronously.
-
-CUresult cuMemcpyWithAttributesAsync(CUdeviceptr dst, CUdeviceptr src, size_t size, CUmemcpyAttributes *attr, CUstream hStream)
-
-
-Performs asynchronous memory copy operation with the specified attributes.
-
-CUresult cuMemsetD16(CUdeviceptr dstDevice, unsigned short us, size_t N)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD16Async(CUdeviceptr dstDevice, unsigned short us, size_t N, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMemsetD2D16(CUdeviceptr dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD2D16Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMemsetD2D32(CUdeviceptr dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD2D32Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMemsetD2D8(CUdeviceptr dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD2D8Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMemsetD32(CUdeviceptr dstDevice, unsigned int ui, size_t N)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD32Async(CUdeviceptr dstDevice, unsigned int ui, size_t N, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMemsetD8(CUdeviceptr dstDevice, unsigned char uc, size_t N)
-
-
-Initializes device memory.
-
-CUresult cuMemsetD8Async(CUdeviceptr dstDevice, unsigned char uc, size_t N, CUstream hStream)
-
-
-Sets device memory.
-
-CUresult cuMipmappedArrayCreate(CUmipmappedArray *pHandle, const CUDA_ARRAY3D_DESCRIPTOR *pMipmappedArrayDesc, unsigned int numMipmapLevels)
-
-
-Creates a CUDA mipmapped array.
-
-CUresult cuMipmappedArrayDestroy(CUmipmappedArray hMipmappedArray)
-
-
-Destroys a CUDA mipmapped array.
-
-CUresult cuMipmappedArrayGetLevel(CUarray *pLevelArray, CUmipmappedArray hMipmappedArray, unsigned int level)
-
-
-Gets a mipmap level of a CUDA mipmapped array.
-
-CUresult cuMipmappedArrayGetMemoryRequirements(CUDA_ARRAY_MEMORY_REQUIREMENTS *memoryRequirements, CUmipmappedArray mipmap, CUdevice device)
-
-
-Returns the memory requirements of a CUDA mipmapped array.
-
-CUresult cuMipmappedArrayGetSparseProperties(CUDA_ARRAY_SPARSE_PROPERTIES *sparseProperties, CUmipmappedArray mipmap)
-
-
-Returns the layout properties of a sparse CUDA mipmapped array.
 
 Structs
 
@@ -413,7 +16,6 @@ Structure describing the parameters that compose a single decompression operatio
 enum CUmemDecompressAlgorithm
 
 
-
 Bitmasks for CU_DEVICE_ATTRIBUTE_MEM_DECOMPRESS_ALGORITHM_MASK.
 
 _Values:_
@@ -421,11 +23,9 @@ _Values:_
 enumerator CU_MEM_DECOMPRESS_UNSUPPORTED = 0
 
 
-
 Decompression is unsupported.
 
 enumerator CU_MEM_DECOMPRESS_ALGORITHM_DEFLATE = 1 << 0
-
 
 
 Deflate is supported.
@@ -433,11 +33,9 @@ Deflate is supported.
 enumerator CU_MEM_DECOMPRESS_ALGORITHM_SNAPPY = 1 << 1
 
 
-
 Snappy is supported.
 
 enumerator CU_MEM_DECOMPRESS_ALGORITHM_LZ4 = 1 << 2
-
 
 
 LZ4 is supported.
@@ -445,7 +43,6 @@ LZ4 is supported.
 ##  6.27.2. Functions
 
 CUresult cuArray3DCreate(CUarray *pHandle, const CUDA_ARRAY3D_DESCRIPTOR *pAllocateArray)
-
 
 
 Creates a 3D CUDA array.
@@ -484,57 +81,57 @@ where:
   * ::Format specifies the format of the elements; CUarray_format is defined as:
 
         typedef enum CUarray_format_enum {
-            CU_AD_FORMAT_UNSIGNED_INT8 = 0x01
-            CU_AD_FORMAT_UNSIGNED_INT16 = 0x02
-            CU_AD_FORMAT_UNSIGNED_INT32 = 0x03
-            CU_AD_FORMAT_SIGNED_INT8 = 0x08
-            CU_AD_FORMAT_SIGNED_INT16 = 0x09
-            CU_AD_FORMAT_SIGNED_INT32 = 0x0a
-            CU_AD_FORMAT_HALF = 0x10
-            CU_AD_FORMAT_FLOAT = 0x20
-            CU_AD_FORMAT_NV12 = 0xb0
-            CU_AD_FORMAT_UNORM_INT8X1 = 0xc0
-            CU_AD_FORMAT_UNORM_INT8X2 = 0xc1
-            CU_AD_FORMAT_UNORM_INT8X4 = 0xc2
-            CU_AD_FORMAT_UNORM_INT16X1 = 0xc3
-            CU_AD_FORMAT_UNORM_INT16X2 = 0xc4
-            CU_AD_FORMAT_UNORM_INT16X4 = 0xc5
-            CU_AD_FORMAT_SNORM_INT8X1 = 0xc6
-            CU_AD_FORMAT_SNORM_INT8X2 = 0xc7
-            CU_AD_FORMAT_SNORM_INT8X4 = 0xc8
-            CU_AD_FORMAT_SNORM_INT16X1 = 0xc9
-            CU_AD_FORMAT_SNORM_INT16X2 = 0xca
-            CU_AD_FORMAT_SNORM_INT16X4 = 0xcb
-            CU_AD_FORMAT_BC1_UNORM = 0x91
-            CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92
-            CU_AD_FORMAT_BC2_UNORM = 0x93
-            CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94
-            CU_AD_FORMAT_BC3_UNORM = 0x95
-            CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96
-            CU_AD_FORMAT_BC4_UNORM = 0x97
-            CU_AD_FORMAT_BC4_SNORM = 0x98
-            CU_AD_FORMAT_BC5_UNORM = 0x99
-            CU_AD_FORMAT_BC5_SNORM = 0x9a
-            CU_AD_FORMAT_BC6H_UF16 = 0x9b
-            CU_AD_FORMAT_BC6H_SF16 = 0x9c
-            CU_AD_FORMAT_BC7_UNORM = 0x9d
-            CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e
-            CU_AD_FORMAT_P010 = 0x9f
-            CU_AD_FORMAT_P016 = 0xa1
-            CU_AD_FORMAT_NV16 = 0xa2
-            CU_AD_FORMAT_P210 = 0xa3
-            CU_AD_FORMAT_P216 = 0xa4
-            CU_AD_FORMAT_YUY2 = 0xa5
-            CU_AD_FORMAT_Y210 = 0xa6
-            CU_AD_FORMAT_Y216 = 0xa7
-            CU_AD_FORMAT_AYUV = 0xa8
-            CU_AD_FORMAT_Y410 = 0xa9
-            CU_AD_FORMAT_Y416 = 0xb1
-            CU_AD_FORMAT_Y444_PLANAR8 = 0xb2
-            CU_AD_FORMAT_Y444_PLANAR10 = 0xb3
-            CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4
-            CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5
-            CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50
+            CU_AD_FORMAT_UNSIGNED_INT8 = 0x01,
+            CU_AD_FORMAT_UNSIGNED_INT16 = 0x02,
+            CU_AD_FORMAT_UNSIGNED_INT32 = 0x03,
+            CU_AD_FORMAT_SIGNED_INT8 = 0x08,
+            CU_AD_FORMAT_SIGNED_INT16 = 0x09,
+            CU_AD_FORMAT_SIGNED_INT32 = 0x0a,
+            CU_AD_FORMAT_HALF = 0x10,
+            CU_AD_FORMAT_FLOAT = 0x20,
+            CU_AD_FORMAT_NV12 = 0xb0,
+            CU_AD_FORMAT_UNORM_INT8X1 = 0xc0,
+            CU_AD_FORMAT_UNORM_INT8X2 = 0xc1,
+            CU_AD_FORMAT_UNORM_INT8X4 = 0xc2,
+            CU_AD_FORMAT_UNORM_INT16X1 = 0xc3,
+            CU_AD_FORMAT_UNORM_INT16X2 = 0xc4,
+            CU_AD_FORMAT_UNORM_INT16X4 = 0xc5,
+            CU_AD_FORMAT_SNORM_INT8X1 = 0xc6,
+            CU_AD_FORMAT_SNORM_INT8X2 = 0xc7,
+            CU_AD_FORMAT_SNORM_INT8X4 = 0xc8,
+            CU_AD_FORMAT_SNORM_INT16X1 = 0xc9,
+            CU_AD_FORMAT_SNORM_INT16X2 = 0xca,
+            CU_AD_FORMAT_SNORM_INT16X4 = 0xcb,
+            CU_AD_FORMAT_BC1_UNORM = 0x91,
+            CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92,
+            CU_AD_FORMAT_BC2_UNORM = 0x93,
+            CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94,
+            CU_AD_FORMAT_BC3_UNORM = 0x95,
+            CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96,
+            CU_AD_FORMAT_BC4_UNORM = 0x97,
+            CU_AD_FORMAT_BC4_SNORM = 0x98,
+            CU_AD_FORMAT_BC5_UNORM = 0x99,
+            CU_AD_FORMAT_BC5_SNORM = 0x9a,
+            CU_AD_FORMAT_BC6H_UF16 = 0x9b,
+            CU_AD_FORMAT_BC6H_SF16 = 0x9c,
+            CU_AD_FORMAT_BC7_UNORM = 0x9d,
+            CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e,
+            CU_AD_FORMAT_P010 = 0x9f,
+            CU_AD_FORMAT_P016 = 0xa1,
+            CU_AD_FORMAT_NV16 = 0xa2,
+            CU_AD_FORMAT_P210 = 0xa3,
+            CU_AD_FORMAT_P216 = 0xa4,
+            CU_AD_FORMAT_YUY2 = 0xa5,
+            CU_AD_FORMAT_Y210 = 0xa6,
+            CU_AD_FORMAT_Y216 = 0xa7,
+            CU_AD_FORMAT_AYUV = 0xa8,
+            CU_AD_FORMAT_Y410 = 0xa9,
+            CU_AD_FORMAT_Y416 = 0xb1,
+            CU_AD_FORMAT_Y444_PLANAR8 = 0xb2,
+            CU_AD_FORMAT_Y444_PLANAR10 = 0xb3,
+            CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4,
+            CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5,
+            CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50,
         } CUarray_format;
 
 
@@ -555,15 +152,15 @@ where:
 
 Note that 2D CUDA arrays have different size requirements if the CUDA_ARRAY3D_TEXTURE_GATHER flag is set. `Width` and `Height` must not be greater than CU_DEVICE_ATTRIBUTE_MAXIMUM_TEXTURE2D_GATHER_WIDTH and CU_DEVICE_ATTRIBUTE_MAXIMUM_TEXTURE2D_GATHER_HEIGHT respectively, in that case.
 
-**CUDA array type** | **Valid extents that must always be met {(width range in elements), (height range), (depth range)}** | **Valid extents with CUDA_ARRAY3D_SURFACE_LDST set {(width range in elements), (height range), (depth range)}**
----|---|---
-1D  | { (1,TEXTURE1D_WIDTH), 0, 0 } | { (1,SURFACE1D_WIDTH), 0, 0 }
-2D  | { (1,TEXTURE2D_WIDTH), (1,TEXTURE2D_HEIGHT), 0 } | { (1,SURFACE2D_WIDTH), (1,SURFACE2D_HEIGHT), 0 }
-3D  | { (1,TEXTURE3D_WIDTH), (1,TEXTURE3D_HEIGHT), (1,TEXTURE3D_DEPTH) } OR { (1,TEXTURE3D_WIDTH_ALTERNATE), (1,TEXTURE3D_HEIGHT_ALTERNATE), (1,TEXTURE3D_DEPTH_ALTERNATE) } | { (1,SURFACE3D_WIDTH), (1,SURFACE3D_HEIGHT), (1,SURFACE3D_DEPTH) }
-1D Layered  | { (1,TEXTURE1D_LAYERED_WIDTH), 0, (1,TEXTURE1D_LAYERED_LAYERS) } | { (1,SURFACE1D_LAYERED_WIDTH), 0, (1,SURFACE1D_LAYERED_LAYERS) }
-2D Layered  | { (1,TEXTURE2D_LAYERED_WIDTH), (1,TEXTURE2D_LAYERED_HEIGHT), (1,TEXTURE2D_LAYERED_LAYERS) } | { (1,SURFACE2D_LAYERED_WIDTH), (1,SURFACE2D_LAYERED_HEIGHT), (1,SURFACE2D_LAYERED_LAYERS) }
-Cubemap  | { (1,TEXTURECUBEMAP_WIDTH), (1,TEXTURECUBEMAP_WIDTH), 6 } | { (1,SURFACECUBEMAP_WIDTH), (1,SURFACECUBEMAP_WIDTH), 6 }
-Cubemap Layered  | { (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_LAYERS) } | { (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_LAYERS) }
+| **CUDA array type** | **Valid extents that must always be met {(width range in elements), (height range), (depth range)}** | **Valid extents with CUDA_ARRAY3D_SURFACE_LDST set {(width range in elements), (height range), (depth range)}** |
+| --- | --- | --- |
+| 1D | { (1,TEXTURE1D_WIDTH), 0, 0 } | { (1,SURFACE1D_WIDTH), 0, 0 } |
+| 2D | { (1,TEXTURE2D_WIDTH), (1,TEXTURE2D_HEIGHT), 0 } | { (1,SURFACE2D_WIDTH), (1,SURFACE2D_HEIGHT), 0 } |
+| 3D | { (1,TEXTURE3D_WIDTH), (1,TEXTURE3D_HEIGHT), (1,TEXTURE3D_DEPTH) } OR { (1,TEXTURE3D_WIDTH_ALTERNATE), (1,TEXTURE3D_HEIGHT_ALTERNATE), (1,TEXTURE3D_DEPTH_ALTERNATE) } | { (1,SURFACE3D_WIDTH), (1,SURFACE3D_HEIGHT), (1,SURFACE3D_DEPTH) } |
+| 1D Layered | { (1,TEXTURE1D_LAYERED_WIDTH), 0, (1,TEXTURE1D_LAYERED_LAYERS) } | { (1,SURFACE1D_LAYERED_WIDTH), 0, (1,SURFACE1D_LAYERED_LAYERS) } |
+| 2D Layered | { (1,TEXTURE2D_LAYERED_WIDTH), (1,TEXTURE2D_LAYERED_HEIGHT), (1,TEXTURE2D_LAYERED_LAYERS) } | { (1,SURFACE2D_LAYERED_WIDTH), (1,SURFACE2D_LAYERED_HEIGHT), (1,SURFACE2D_LAYERED_LAYERS) } |
+| Cubemap | { (1,TEXTURECUBEMAP_WIDTH), (1,TEXTURECUBEMAP_WIDTH), 6 } | { (1,SURFACECUBEMAP_WIDTH), (1,SURFACECUBEMAP_WIDTH), 6 } |
+| Cubemap Layered | { (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_LAYERS) } | { (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_LAYERS) } |
 
 Here are examples of CUDA array descriptions:
 
@@ -606,6 +203,8 @@ cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuM
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -622,7 +221,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuArray3DGetDescriptor(CUDA_ARRAY3D_DESCRIPTOR *pArrayDescriptor, CUarray hArray)
 
 
-
 Get a 3D CUDA array descriptor.
 
 Returns in `*pArrayDescriptor` a descriptor containing information on the format and dimensions of the CUDA array `hArray`. It is useful for subroutines that have been passed a CUDA array, but need to know the CUDA array parameters for validation or other purposes.
@@ -634,6 +232,8 @@ See also
 cuArray3DCreate, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaArrayGetInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -649,7 +249,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_CONTEXT_IS_DESTROYED
 
 CUresult cuArrayCreate(CUarray *pHandle, const CUDA_ARRAY_DESCRIPTOR *pAllocateArray)
-
 
 
 Creates a 1D or 2D CUDA array.
@@ -672,71 +271,71 @@ where:
   * ::Format specifies the format of the elements; CUarray_format is defined as:
 
         typedef enum CUarray_format_enum {
-             CU_AD_FORMAT_UNSIGNED_INT8 = 0x01
-             CU_AD_FORMAT_UNSIGNED_INT16 = 0x02
-             CU_AD_FORMAT_UNSIGNED_INT32 = 0x03
-             CU_AD_FORMAT_SIGNED_INT8 = 0x08
-             CU_AD_FORMAT_SIGNED_INT16 = 0x09
-             CU_AD_FORMAT_SIGNED_INT32 = 0x0a
-             CU_AD_FORMAT_HALF = 0x10
-             CU_AD_FORMAT_FLOAT = 0x20
-             CU_AD_FORMAT_NV12 = 0xb0
-             CU_AD_FORMAT_UNORM_INT8X1 = 0xc0
-             CU_AD_FORMAT_UNORM_INT8X2 = 0xc1
-             CU_AD_FORMAT_UNORM_INT8X4 = 0xc2
-             CU_AD_FORMAT_UNORM_INT16X1 = 0xc3
-             CU_AD_FORMAT_UNORM_INT16X2 = 0xc4
-             CU_AD_FORMAT_UNORM_INT16X4 = 0xc5
-             CU_AD_FORMAT_SNORM_INT8X1 = 0xc6
-             CU_AD_FORMAT_SNORM_INT8X2 = 0xc7
-             CU_AD_FORMAT_SNORM_INT8X4 = 0xc8
-             CU_AD_FORMAT_SNORM_INT16X1 = 0xc9
-             CU_AD_FORMAT_SNORM_INT16X2 = 0xca
-             CU_AD_FORMAT_SNORM_INT16X4 = 0xcb
-             CU_AD_FORMAT_BC1_UNORM = 0x91
-             CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92
-             CU_AD_FORMAT_BC2_UNORM = 0x93
-             CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94
-             CU_AD_FORMAT_BC3_UNORM = 0x95
-             CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96
-             CU_AD_FORMAT_BC4_UNORM = 0x97
-             CU_AD_FORMAT_BC4_SNORM = 0x98
-             CU_AD_FORMAT_BC5_UNORM = 0x99
-             CU_AD_FORMAT_BC5_SNORM = 0x9a
-             CU_AD_FORMAT_BC6H_UF16 = 0x9b
-             CU_AD_FORMAT_BC6H_SF16 = 0x9c
-             CU_AD_FORMAT_BC7_UNORM = 0x9d
-             CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e
-             CU_AD_FORMAT_P010 = 0x9f
-             CU_AD_FORMAT_P016 = 0xa1
-             CU_AD_FORMAT_NV16 = 0xa2
-             CU_AD_FORMAT_P210 = 0xa3
-             CU_AD_FORMAT_P216 = 0xa4
-             CU_AD_FORMAT_YUY2 = 0xa5
-             CU_AD_FORMAT_Y210 = 0xa6
-             CU_AD_FORMAT_Y216 = 0xa7
-             CU_AD_FORMAT_AYUV = 0xa8
-             CU_AD_FORMAT_Y410 = 0xa9
-             CU_AD_FORMAT_Y416 = 0xb1
-             CU_AD_FORMAT_Y444_PLANAR8 = 0xb2
-             CU_AD_FORMAT_Y444_PLANAR10 = 0xb3
-             CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4
-             CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5
-             CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50
-             CU_AD_FORMAT_UINT8_PACKED_422 = 0x51
-             CU_AD_FORMAT_UINT8_PACKED_444 = 0x52
-             CU_AD_FORMAT_UINT8_SEMIPLANAR_420 = 0x53
-             CU_AD_FORMAT_UINT16_SEMIPLANAR_420 = 0x54
-             CU_AD_FORMAT_UINT8_SEMIPLANAR_422 = 0x55
-             CU_AD_FORMAT_UINT16_SEMIPLANAR_422 = 0x56
-             CU_AD_FORMAT_UINT8_SEMIPLANAR_444 = 0x57
-             CU_AD_FORMAT_UINT16_SEMIPLANAR_444 = 0x58
-             CU_AD_FORMAT_UINT8_PLANAR_420 = 0x59
-             CU_AD_FORMAT_UINT16_PLANAR_420 = 0x5a
-             CU_AD_FORMAT_UINT8_PLANAR_422 = 0x5b
-             CU_AD_FORMAT_UINT16_PLANAR_422 = 0x5c
-             CU_AD_FORMAT_UINT8_PLANAR_444 = 0x5d
-             CU_AD_FORMAT_UINT16_PLANAR_444 = 0x5e
+             CU_AD_FORMAT_UNSIGNED_INT8 = 0x01,
+             CU_AD_FORMAT_UNSIGNED_INT16 = 0x02,
+             CU_AD_FORMAT_UNSIGNED_INT32 = 0x03,
+             CU_AD_FORMAT_SIGNED_INT8 = 0x08,
+             CU_AD_FORMAT_SIGNED_INT16 = 0x09,
+             CU_AD_FORMAT_SIGNED_INT32 = 0x0a,
+             CU_AD_FORMAT_HALF = 0x10,
+             CU_AD_FORMAT_FLOAT = 0x20,
+             CU_AD_FORMAT_NV12 = 0xb0,
+             CU_AD_FORMAT_UNORM_INT8X1 = 0xc0,
+             CU_AD_FORMAT_UNORM_INT8X2 = 0xc1,
+             CU_AD_FORMAT_UNORM_INT8X4 = 0xc2,
+             CU_AD_FORMAT_UNORM_INT16X1 = 0xc3,
+             CU_AD_FORMAT_UNORM_INT16X2 = 0xc4,
+             CU_AD_FORMAT_UNORM_INT16X4 = 0xc5,
+             CU_AD_FORMAT_SNORM_INT8X1 = 0xc6,
+             CU_AD_FORMAT_SNORM_INT8X2 = 0xc7,
+             CU_AD_FORMAT_SNORM_INT8X4 = 0xc8,
+             CU_AD_FORMAT_SNORM_INT16X1 = 0xc9,
+             CU_AD_FORMAT_SNORM_INT16X2 = 0xca,
+             CU_AD_FORMAT_SNORM_INT16X4 = 0xcb,
+             CU_AD_FORMAT_BC1_UNORM = 0x91,
+             CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92,
+             CU_AD_FORMAT_BC2_UNORM = 0x93,
+             CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94,
+             CU_AD_FORMAT_BC3_UNORM = 0x95,
+             CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96,
+             CU_AD_FORMAT_BC4_UNORM = 0x97,
+             CU_AD_FORMAT_BC4_SNORM = 0x98,
+             CU_AD_FORMAT_BC5_UNORM = 0x99,
+             CU_AD_FORMAT_BC5_SNORM = 0x9a,
+             CU_AD_FORMAT_BC6H_UF16 = 0x9b,
+             CU_AD_FORMAT_BC6H_SF16 = 0x9c,
+             CU_AD_FORMAT_BC7_UNORM = 0x9d,
+             CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e,
+             CU_AD_FORMAT_P010 = 0x9f,
+             CU_AD_FORMAT_P016 = 0xa1,
+             CU_AD_FORMAT_NV16 = 0xa2,
+             CU_AD_FORMAT_P210 = 0xa3,
+             CU_AD_FORMAT_P216 = 0xa4,
+             CU_AD_FORMAT_YUY2 = 0xa5,
+             CU_AD_FORMAT_Y210 = 0xa6,
+             CU_AD_FORMAT_Y216 = 0xa7,
+             CU_AD_FORMAT_AYUV = 0xa8,
+             CU_AD_FORMAT_Y410 = 0xa9,
+             CU_AD_FORMAT_Y416 = 0xb1,
+             CU_AD_FORMAT_Y444_PLANAR8 = 0xb2,
+             CU_AD_FORMAT_Y444_PLANAR10 = 0xb3,
+             CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4,
+             CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5,
+             CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50,
+             CU_AD_FORMAT_UINT8_PACKED_422 = 0x51,
+             CU_AD_FORMAT_UINT8_PACKED_444 = 0x52,
+             CU_AD_FORMAT_UINT8_SEMIPLANAR_420 = 0x53,
+             CU_AD_FORMAT_UINT16_SEMIPLANAR_420 = 0x54,
+             CU_AD_FORMAT_UINT8_SEMIPLANAR_422 = 0x55,
+             CU_AD_FORMAT_UINT16_SEMIPLANAR_422 = 0x56,
+             CU_AD_FORMAT_UINT8_SEMIPLANAR_444 = 0x57,
+             CU_AD_FORMAT_UINT16_SEMIPLANAR_444 = 0x58,
+             CU_AD_FORMAT_UINT8_PLANAR_420 = 0x59,
+             CU_AD_FORMAT_UINT16_PLANAR_420 = 0x5a,
+             CU_AD_FORMAT_UINT8_PLANAR_422 = 0x5b,
+             CU_AD_FORMAT_UINT16_PLANAR_422 = 0x5c,
+             CU_AD_FORMAT_UINT8_PLANAR_444 = 0x5d,
+             CU_AD_FORMAT_UINT16_PLANAR_444 = 0x5e,
         } CUarray_format;
 
 
@@ -791,6 +390,8 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayDestroy, cuArrayGetDescriptor, c
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -807,7 +408,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuArrayDestroy(CUarray hArray)
 
 
-
 Destroys a CUDA array.
 
 Destroys the CUDA array `hArray`.
@@ -817,6 +417,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaFreeArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -831,7 +433,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuArrayGetDescriptor(CUDA_ARRAY_DESCRIPTOR *pArrayDescriptor, CUarray hArray)
 
 
-
 Get a 1D or 2D CUDA array descriptor.
 
 Returns in `*pArrayDescriptor` a descriptor containing information on the format and dimensions of the CUDA array `hArray`. It is useful for subroutines that have been passed a CUDA array, but need to know the CUDA array parameters for validation or other purposes.
@@ -841,6 +442,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaArrayGetInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -856,7 +459,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuArrayGetMemoryRequirements(CUDA_ARRAY_MEMORY_REQUIREMENTS *memoryRequirements, CUarray array, CUdevice device)
-
 
 
 Returns the memory requirements of a CUDA array.
@@ -887,7 +489,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuArrayGetPlane(CUarray *pPlaneArray, CUarray hArray, unsigned int planeIdx)
 
 
-
 Gets a CUDA array plane from a CUDA array.
 
 Returns in `pPlaneArray` a CUDA array that represents a single format plane of the CUDA array `hArray`.
@@ -901,6 +502,8 @@ See also
 cuArrayCreate, ::cudaArrayGetPlane
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -918,7 +521,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuArrayGetSparseProperties(CUDA_ARRAY_SPARSE_PROPERTIES *sparseProperties, CUarray array)
-
 
 
 Returns the layout properties of a sparse CUDA array.
@@ -947,7 +549,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuDeviceGetByPCIBusId(CUdevice *dev, const char *pciBusId)
 
 
-
 Returns a handle to a compute device.
 
 Returns in `*device` a device handle given a PCI bus ID string.
@@ -959,6 +560,8 @@ See also
 cuDeviceGet, cuDeviceGetAttribute, cuDeviceGetPCIBusId, ::cudaDeviceGetByPCIBusId
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -976,7 +579,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetPCIBusId(char *pciBusId, int len, CUdevice dev)
 
 
-
 Returns a PCI Bus Id string for the device.
 
 Returns an ASCII string identifying the device `dev` in the NULL-terminated string pointed to by `pciBusId`. `len` specifies the maximum length of the string that may be returned.
@@ -988,6 +590,8 @@ See also
 cuDeviceGet, cuDeviceGetAttribute, cuDeviceGetByPCIBusId, ::cudaDeviceGetPCIBusId
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1007,7 +611,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceRegisterAsyncNotification(CUdevice device, CUasyncCallback callbackFunc, void *userData, CUasyncCallbackHandle *callback)
 
 
-
 Registers a callback function to receive async notifications.
 
 Registers `callbackFunc` to receive async notifications.
@@ -1016,7 +619,7 @@ The `userData`
 
 parameter is passed to the callback function at async notification time.
 
-Likewise
+Likewise,
 
 `callback` is also passed to the callback function to distinguish between multiple registered callbacks.
 
@@ -1033,6 +636,8 @@ See also
 cuDeviceUnregisterAsyncNotification
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1054,7 +659,6 @@ CUDA_SUCCESS, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_IN
 CUresult cuDeviceUnregisterAsyncNotification(CUdevice device, CUasyncCallbackHandle callback)
 
 
-
 Unregisters an async notification callback.
 
 Unregisters `callback` so that the corresponding callback function will stop receiving async notifications.
@@ -1064,6 +668,8 @@ See also
 cuDeviceRegisterAsyncNotification
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1079,7 +685,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_UNKNOWN
 
 CUresult cuIpcCloseMemHandle(CUdeviceptr dptr)
-
 
 
 Attempts to close memory mapped with cuIpcOpenMemHandle.
@@ -1105,7 +710,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_MAP_FAILED, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuIpcGetEventHandle(CUipcEventHandle *pHandle, CUevent event)
-
 
 
 Gets an interprocess handle for a previously allocated event.
@@ -1136,7 +740,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_MA
 CUresult cuIpcGetMemHandle(CUipcMemHandle *pHandle, CUdeviceptr dptr)
 
 
-
 Gets an interprocess memory handle for an existing device memory allocation.
 
 Takes a pointer to the base of an existing device memory allocation created with cuMemAlloc and exports it for use in another process. This is a lightweight operation and may be called multiple times on an allocation without adverse effects.
@@ -1165,7 +768,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_
 CUresult cuIpcOpenEventHandle(CUevent *phEvent, CUipcEventHandle handle)
 
 
-
 Opens an interprocess event handle for use in the current process.
 
 Opens an interprocess event handle exported from another process with cuIpcGetEventHandle. This function returns a CUevent that behaves like a locally created event with the CU_EVENT_DISABLE_TIMING flag specified. This event must be freed with cuEventDestroy.
@@ -1192,7 +794,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_MAP_FAILED, CUDA_ERROR_PEER_ACCESS_UNSUPPORTED, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuIpcOpenMemHandle(CUdeviceptr *pdptr, CUipcMemHandle handle, unsigned int Flags)
-
 
 
 Opens an interprocess memory handle exported from another process and returns a device pointer usable in the local process.
@@ -1235,7 +836,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_MAP_FAILED, CUDA_ERROR_INVA
 CUresult cuMemAlloc(CUdeviceptr *dptr, size_t bytesize)
 
 
-
 Allocates device memory.
 
 Allocates `bytesize` bytes of linear memory on the device and returns in `*dptr` a pointer to the allocated memory. The allocated memory is suitably aligned for any kind of variable. The memory is not cleared. If `bytesize` is 0, cuMemAlloc() returns CUDA_ERROR_INVALID_VALUE.
@@ -1245,6 +845,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaMalloc
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1260,7 +862,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY CUDA_ERROR_EXTERNAL_DEVICE
 
 CUresult cuMemAllocHost(void **pp, size_t bytesize)
-
 
 
 Allocates page-locked host memory.
@@ -1279,6 +880,8 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1293,7 +896,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY CUDA_ERROR_EXTERNAL_DEVICE
 
 CUresult cuMemAllocManaged(CUdeviceptr *dptr, size_t bytesize, unsigned int flags)
-
 
 
 Allocates memory that will be automatically managed by the Unified Memory system.
@@ -1327,6 +929,8 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1343,7 +947,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuMemAllocPitch(CUdeviceptr *dptr, size_t *pPitch, size_t WidthInBytes, size_t Height, unsigned int ElementSizeBytes)
-
 
 
 Allocates pitched device memory.
@@ -1363,6 +966,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaMallocPitch
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1386,7 +991,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemBatchDecompressAsync(CUmemDecompressParams *paramsArray, size_t count, unsigned int flags, size_t *errorIndex, CUstream stream)
 
 
-
 Submit a batch of `count` independent decompression operations.
 
 Each of the `count` decompression operations is described by a single entry in the `paramsArray` array. Once the batch has been submitted, the function will return, and decompression will happen asynchronously w.r.t. the CPU. To the work completion tracking mechanisms in the CUDA driver, the batch will be considered a single unit of work and processed according to stream semantics, i.e., it is not possible to query the completion of individual decompression operations within a batch.
@@ -1406,7 +1010,7 @@ cuMemAlloc, cuMemPoolCreate, cuMemAllocFromPoolAsync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1438,7 +1042,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemFree(CUdeviceptr dptr)
 
 
-
 Frees device memory.
 
 Frees the memory space pointed to by `dptr`, which must have been returned by a previous call to one of the following memory allocation APIs - cuMemAlloc(), cuMemAllocPitch(), cuMemAllocManaged(), cuMemAllocAsync(), cuMemAllocFromPoolAsync()
@@ -1450,6 +1053,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemAllocManaged, cuMemAllocAsync, cuMemAllocFromPoolAsync, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemFreeAsync, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaFree
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1464,7 +1069,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemFreeHost(void *p)
 
 
-
 Frees page-locked host memory.
 
 Frees the memory space pointed to by `p`, which must have been returned by a previous call to cuMemAllocHost().
@@ -1474,6 +1078,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaFreeHost
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1488,7 +1094,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemGetAddressRange(CUdeviceptr *pbase, size_t *psize, CUdeviceptr dptr)
 
 
-
 Get information on memory allocations.
 
 Returns the base address in `*pbase` and size in `*psize` of the allocation that contains the input pointer `dptr`. Both parameters `pbase` and `psize` are optional. If one of them is NULL, it is ignored.
@@ -1498,6 +1103,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetInfo, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1515,7 +1122,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_NOT_FOUND, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemGetHandleForAddressRange(void *handle, CUdeviceptr dptr, size_t size, CUmemRangeHandleType handleType, unsigned long long flags)
-
 
 
 Retrieve handle for an address range.
@@ -1556,7 +1162,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 CUresult cuMemGetInfo(size_t *free, size_t *total)
 
 
-
 Gets free and total memory.
 
 Returns in `*total` the total amount of memory available to the the current context. Returns in `*free` the amount of memory on the device that is free according to the OS. CUDA is not guaranteed to be able to allocate all of the memory that the OS reports as free. In a multi-tenet situation, free estimate returned is prone to race condition where a new allocation/free done by a different process or a different thread in the same process between the time when free memory was estimated and reported, will result in deviation in free value reported and actual free memory.
@@ -1568,6 +1173,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemHostAlloc, cuMemHostGetDevicePointer, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaMemGetInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1583,7 +1190,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemHostAlloc(void **pp, size_t bytesize, unsigned int Flags)
-
 
 
 Allocates page-locked host memory.
@@ -1617,6 +1223,8 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1635,7 +1243,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemHostGetDevicePointer(CUdeviceptr *pdptr, void *p, unsigned int Flags)
 
 
-
 Passes back device pointer of mapped pinned memory.
 
 Passes back the device pointer `pdptr` corresponding to the mapped, pinned host buffer `p` allocated by cuMemHostAlloc.
@@ -1651,6 +1258,8 @@ See also
 cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayGetDescriptor, cuMemAlloc, cuMemAllocHost, cuMemAllocPitch, cuMemcpy2D, cuMemcpy2DAsync, cuMemcpy2DUnaligned, cuMemcpy3D, cuMemcpy3DAsync, cuMemcpyAtoA, cuMemcpyAtoD, cuMemcpyAtoH, cuMemcpyAtoHAsync, cuMemcpyDtoA, cuMemcpyDtoD, cuMemcpyDtoDAsync, cuMemcpyDtoH, cuMemcpyDtoHAsync, cuMemcpyHtoA, cuMemcpyHtoAAsync, cuMemcpyHtoD, cuMemcpyHtoDAsync, cuMemFree, cuMemFreeHost, cuMemGetAddressRange, cuMemGetInfo, cuMemHostAlloc, cuMemsetD2D8, cuMemsetD2D16, cuMemsetD2D32, cuMemsetD8, cuMemsetD16, cuMemsetD32, ::cudaHostGetDevicePointer
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1670,7 +1279,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemHostGetFlags(unsigned int *pFlags, void *p)
 
 
-
 Passes back flags that were used for a pinned allocation.
 
 Passes back the flags `pFlags` that were specified when allocating the pinned host buffer `p` allocated by cuMemHostAlloc.
@@ -1682,6 +1290,8 @@ See also
 cuMemAllocHost, cuMemHostAlloc, ::cudaHostGetFlags
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1697,7 +1307,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemHostRegister(void *p, size_t bytesize, unsigned int Flags)
-
 
 
 Registers an existing host memory range for use by CUDA.
@@ -1731,6 +1340,8 @@ cuMemHostUnregister, cuMemHostGetFlags, cuMemHostGetDevicePointer, ::cudaHostReg
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1749,7 +1360,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemHostUnregister(void *p)
 
 
-
 Unregisters a memory range that was registered with cuMemHostRegister.
 
 Unmaps the memory range whose base address is specified by `p`, and makes it pageable again.
@@ -1762,6 +1372,8 @@ cuMemHostRegister, ::cudaHostUnregister
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1770,10 +1382,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_HOST_MEMORY_NOT_REGISTERED
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_HOST_MEMORY_NOT_REGISTERED,
 
 CUresult cuMemcpy(CUdeviceptr dst, CUdeviceptr src, size_t ByteCount)
-
 
 
 Copies memory.
@@ -1786,7 +1397,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1812,7 +1423,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemcpy2D(const CUDA_MEMCPY2D *pCopy)
-
 
 
 Copies memory for 2D arrays.
@@ -1845,12 +1455,10 @@ where:
   * ::srcMemoryType and ::dstMemoryType specify the type of memory of the source and destination, respectively; ::CUmemorytype_enum is defined as:
 
 
-
-
     typedef enum CUmemorytype_enum {
-       CU_MEMORYTYPE_HOST = 0x01
-       CU_MEMORYTYPE_DEVICE = 0x02
-       CU_MEMORYTYPE_ARRAY = 0x03
+       CU_MEMORYTYPE_HOST = 0x01,
+       CU_MEMORYTYPE_DEVICE = 0x02,
+       CU_MEMORYTYPE_ARRAY = 0x03,
        CU_MEMORYTYPE_UNIFIED = 0x04
     } CUmemorytype;
 
@@ -1963,7 +1571,7 @@ cuMemcpy2D() returns an error if any pitch is greater than the maximum allowed (
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1980,7 +1588,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemcpy2DAsync(const CUDA_MEMCPY2D *pCopy, CUstream hStream)
-
 
 
 Copies memory for 2D arrays.
@@ -2011,12 +1618,10 @@ where:
   * ::srcMemoryType and ::dstMemoryType specify the type of memory of the source and destination, respectively; ::CUmemorytype_enum is defined as:
 
 
-
-
     typedef enum CUmemorytype_enum {
-       CU_MEMORYTYPE_HOST = 0x01
-       CU_MEMORYTYPE_DEVICE = 0x02
-       CU_MEMORYTYPE_ARRAY = 0x03
+       CU_MEMORYTYPE_HOST = 0x01,
+       CU_MEMORYTYPE_DEVICE = 0x02,
+       CU_MEMORYTYPE_ARRAY = 0x03,
        CU_MEMORYTYPE_UNIFIED = 0x04
     } CUmemorytype;
 
@@ -2133,7 +1738,7 @@ cuMemcpy2DAsync() returns an error if any pitch is greater than the maximum allo
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2157,7 +1762,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuMemcpy2DUnaligned(const CUDA_MEMCPY2D *pCopy)
-
 
 
 Copies memory for 2D arrays.
@@ -2188,12 +1792,10 @@ where:
   * ::srcMemoryType and ::dstMemoryType specify the type of memory of the source and destination, respectively; ::CUmemorytype_enum is defined as:
 
 
-
-
     typedef enum CUmemorytype_enum {
-       CU_MEMORYTYPE_HOST = 0x01
-       CU_MEMORYTYPE_DEVICE = 0x02
-       CU_MEMORYTYPE_ARRAY = 0x03
+       CU_MEMORYTYPE_HOST = 0x01,
+       CU_MEMORYTYPE_DEVICE = 0x02,
+       CU_MEMORYTYPE_ARRAY = 0x03,
        CU_MEMORYTYPE_UNIFIED = 0x04
     } CUmemorytype;
 
@@ -2306,7 +1908,7 @@ cuMemcpy2D() returns an error if any pitch is greater than the maximum allowed (
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2323,7 +1925,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemcpy3D(const CUDA_MEMCPY3D *pCopy)
-
 
 
 Copies memory for 3D arrays.
@@ -2362,12 +1963,10 @@ where:
   * ::srcMemoryType and ::dstMemoryType specify the type of memory of the source and destination, respectively; ::CUmemorytype_enum is defined as:
 
 
-
-
     typedef enum CUmemorytype_enum {
-       CU_MEMORYTYPE_HOST = 0x01
-       CU_MEMORYTYPE_DEVICE = 0x02
-       CU_MEMORYTYPE_ARRAY = 0x03
+       CU_MEMORYTYPE_HOST = 0x01,
+       CU_MEMORYTYPE_DEVICE = 0x02,
+       CU_MEMORYTYPE_ARRAY = 0x03,
        CU_MEMORYTYPE_UNIFIED = 0x04
     } CUmemorytype;
 
@@ -2484,7 +2083,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2501,7 +2100,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemcpy3DAsync(const CUDA_MEMCPY3D *pCopy, CUstream hStream)
-
 
 
 Copies memory for 3D arrays.
@@ -2540,12 +2138,10 @@ where:
   * ::srcMemoryType and ::dstMemoryType specify the type of memory of the source and destination, respectively; ::CUmemorytype_enum is defined as:
 
 
-
-
     typedef enum CUmemorytype_enum {
-       CU_MEMORYTYPE_HOST = 0x01
-       CU_MEMORYTYPE_DEVICE = 0x02
-       CU_MEMORYTYPE_ARRAY = 0x03
+       CU_MEMORYTYPE_HOST = 0x01,
+       CU_MEMORYTYPE_DEVICE = 0x02,
+       CU_MEMORYTYPE_ARRAY = 0x03,
        CU_MEMORYTYPE_UNIFIED = 0x04
     } CUmemorytype;
 
@@ -2662,7 +2258,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2688,7 +2284,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpy3DBatchAsync(size_t numOps, CUDA_MEMCPY3D_BATCH_OP *opList, unsigned long long flags, CUstream hStream)
 
 
-
 Performs a batch of 3D memory copies asynchronously.
 
 Performs a batch of memory copies. The batch as a whole executes in stream order but copies within a batch are not guaranteed to execute in any specific order. Note that this means specifying any dependent copies within a batch will result in undefined behavior.
@@ -2705,7 +2300,7 @@ The CUmemcpyAttributes::flags field can be used to specify certain flags for cop
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2735,7 +2330,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpy3DPeer(const CUDA_MEMCPY3D_PEER *pCopy)
 
 
-
 Copies memory between contexts.
 
 Perform a 3D memory copy according to the parameters specified in `pCopy`. See the definition of the CUDA_MEMCPY3D_PEER structure for documentation of its parameters.
@@ -2746,7 +2340,7 @@ cuMemcpyDtoD, cuMemcpyPeer, cuMemcpyDtoDAsync, cuMemcpyPeerAsync, cuMemcpy3DPeer
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2765,7 +2359,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpy3DPeerAsync(const CUDA_MEMCPY3D_PEER *pCopy, CUstream hStream)
 
 
-
 Copies memory between contexts asynchronously.
 
 Perform a 3D memory copy according to the parameters specified in `pCopy`. See the definition of the CUDA_MEMCPY3D_PEER structure for documentation of its parameters.
@@ -2776,7 +2369,7 @@ cuMemcpyDtoD, cuMemcpyPeer, cuMemcpyDtoDAsync, cuMemcpyPeerAsync, cuMemcpy3DPeer
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2802,7 +2395,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpy3DWithAttributesAsync(CUDA_MEMCPY3D_BATCH_OP *op, unsigned long long flags, CUstream hStream)
 
 
-
 Performs 3D memory copy with attributes asynchronously.
 
 Performs the copy operation specified in `op`. `flags` specifies the flags for the copy and `hStream` specifies the stream to enqueue the operation in.
@@ -2815,7 +2407,7 @@ cuMemcpy3DBatchAsync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2843,7 +2435,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyAsync(CUdeviceptr dst, CUdeviceptr src, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory asynchronously.
 
 Copies data between two pointers. `dst` and `src` are base pointers of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy. Note that this function infers the type of the transfer (host to host, host to device, device to device, or device to host) from the pointer values. This function is only allowed in contexts which support unified addressing.
@@ -2854,7 +2445,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2888,7 +2479,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyAtoA(CUarray dstArray, size_t dstOffset, CUarray srcArray, size_t srcOffset, size_t ByteCount)
 
 
-
 Copies memory from Array to Array.
 
 Copies from one 1D CUDA array to another. `dstArray` and `srcArray` specify the handles of the destination and source CUDA arrays for the copy, respectively. `dstOffset` and `srcOffset` specify the destination and source offsets in bytes into the CUDA arrays. `ByteCount` is the number of bytes to be copied. The size of the elements in the CUDA arrays need not be the same format, but the elements must be the same size; and count must be evenly divisible by that size.
@@ -2899,7 +2489,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2927,7 +2517,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyAtoD(CUdeviceptr dstDevice, CUarray srcArray, size_t srcOffset, size_t ByteCount)
 
 
-
 Copies memory from Array to Device.
 
 Copies from one 1D CUDA array to device memory. `dstDevice` specifies the base pointer of the destination and must be naturally aligned with the CUDA array elements. `srcArray` and `srcOffset` specify the CUDA array handle and the offset in bytes into the array where the copy is to begin. `ByteCount` specifies the number of bytes to copy and must be evenly divisible by the array element size.
@@ -2938,7 +2527,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2964,7 +2553,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyAtoH(void *dstHost, CUarray srcArray, size_t srcOffset, size_t ByteCount)
 
 
-
 Copies memory from Array to Host.
 
 Copies from one 1D CUDA array to host memory. `dstHost` specifies the base pointer of the destination. `srcArray` and `srcOffset` specify the CUDA array handle and starting offset in bytes of the source data. `ByteCount` specifies the number of bytes to copy.
@@ -2975,7 +2563,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3005,7 +2593,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyAtoHAsync(void *dstHost, CUarray srcArray, size_t srcOffset, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory from Array to Host.
 
 Copies from one 1D CUDA array to host memory. `dstHost` specifies the base pointer of the destination. `srcArray` and `srcOffset` specify the CUDA array handle and starting offset in bytes of the source data. `ByteCount` specifies the number of bytes to copy.
@@ -3016,7 +2603,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3052,7 +2639,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyBatchAsync(CUdeviceptr *dsts, CUdeviceptr *srcs, size_t *sizes, size_t count, CUmemcpyAttributes *attrs, size_t *attrsIdxs, size_t numAttrs, CUstream hStream)
 
 
-
 Performs a batch of memory copies asynchronously.
 
 Performs a batch of memory copies. The batch as a whole executes in stream order but copies within a batch are not guaranteed to execute in any specific order. This API only supports pointer-to-pointer copies. For copies involving CUDA arrays, please see cuMemcpy3DBatchAsync.
@@ -3069,7 +2655,7 @@ The CUmemcpyAttributes::flags field can be used to specify certain flags for cop
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3107,7 +2693,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyDtoA(CUarray dstArray, size_t dstOffset, CUdeviceptr srcDevice, size_t ByteCount)
 
 
-
 Copies memory from Device to Array.
 
 Copies from device memory to a 1D CUDA array. `dstArray` and `dstOffset` specify the CUDA array handle and starting index of the destination data. `srcDevice` specifies the base pointer of the source. `ByteCount` specifies the number of bytes to copy.
@@ -3118,7 +2703,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3144,7 +2729,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyDtoD(CUdeviceptr dstDevice, CUdeviceptr srcDevice, size_t ByteCount)
 
 
-
 Copies memory from Device to Device.
 
 Copies from device memory to device memory. `dstDevice` and `srcDevice` are the base pointers of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3155,7 +2739,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3179,7 +2763,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyDtoDAsync(CUdeviceptr dstDevice, CUdeviceptr srcDevice, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory from Device to Device.
 
 Copies from device memory to device memory. `dstDevice` and `srcDevice` are the base pointers of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3190,7 +2773,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3220,7 +2803,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyDtoH(void *dstHost, CUdeviceptr srcDevice, size_t ByteCount)
 
 
-
 Copies memory from Device to Host.
 
 Copies from device to host memory. `dstHost` and `srcDevice` specify the base pointers of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3231,7 +2813,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3259,7 +2841,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyDtoHAsync(void *dstHost, CUdeviceptr srcDevice, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory from Device to Host.
 
 Copies from device to host memory. `dstHost` and `srcDevice` specify the base pointers of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3270,7 +2851,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3304,7 +2885,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyHtoA(CUarray dstArray, size_t dstOffset, const void *srcHost, size_t ByteCount)
 
 
-
 Copies memory from Host to Array.
 
 Copies from host memory to a 1D CUDA array. `dstArray` and `dstOffset` specify the CUDA array handle and starting offset in bytes of the destination data. `pSrc` specifies the base address of the source. `ByteCount` specifies the number of bytes to copy.
@@ -3315,7 +2895,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3345,7 +2925,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyHtoAAsync(CUarray dstArray, size_t dstOffset, const void *srcHost, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory from Host to Array.
 
 Copies from host memory to a 1D CUDA array. `dstArray` and `dstOffset` specify the CUDA array handle and starting offset in bytes of the destination data. `srcHost` specifies the base address of the source. `ByteCount` specifies the number of bytes to copy.
@@ -3356,7 +2935,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3392,7 +2971,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyHtoD(CUdeviceptr dstDevice, const void *srcHost, size_t ByteCount)
 
 
-
 Copies memory from Host to Device.
 
 Copies from host memory to device memory. `dstDevice` and `srcHost` are the base addresses of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3403,7 +2981,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3431,7 +3009,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyHtoDAsync(CUdeviceptr dstDevice, const void *srcHost, size_t ByteCount, CUstream hStream)
 
 
-
 Copies memory from Host to Device.
 
 Copies from host memory to device memory. `dstDevice` and `srcHost` are the base addresses of the destination and source, respectively. `ByteCount` specifies the number of bytes to copy.
@@ -3442,7 +3019,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3476,7 +3053,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyPeer(CUdeviceptr dstDevice, CUcontext dstContext, CUdeviceptr srcDevice, CUcontext srcContext, size_t ByteCount)
 
 
-
 Copies device memory between two contexts.
 
 Copies from device memory in one context to device memory in another context. `dstDevice` is the base device pointer of the destination memory and `dstContext` is the destination context. `srcDevice` is the base device pointer of the source memory and `srcContext` is the source pointer. `ByteCount` specifies the number of bytes to copy.
@@ -3487,7 +3063,7 @@ cuMemcpyDtoD, cuMemcpy3DPeer, cuMemcpyDtoDAsync, cuMemcpyPeerAsync, cuMemcpy3DPe
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3515,7 +3091,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyPeerAsync(CUdeviceptr dstDevice, CUcontext dstContext, CUdeviceptr srcDevice, CUcontext srcContext, size_t ByteCount, CUstream hStream)
 
 
-
 Copies device memory between two contexts asynchronously.
 
 Copies from device memory in one context to device memory in another context. `dstDevice` is the base device pointer of the destination memory and `dstContext` is the destination context. `srcDevice` is the base device pointer of the source memory and `srcContext` is the source pointer. `ByteCount` specifies the number of bytes to copy.
@@ -3526,7 +3101,7 @@ cuMemcpyDtoD, cuMemcpyPeer, cuMemcpy3DPeer, cuMemcpyDtoDAsync, cuMemcpy3DPeerAsy
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3560,7 +3135,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemcpyWithAttributesAsync(CUdeviceptr dst, CUdeviceptr src, size_t size, CUmemcpyAttributes *attr, CUstream hStream)
 
 
-
 Performs asynchronous memory copy operation with the specified attributes.
 
 Performs asynchronous memory copy operation where `dst` and `src` are the destination and source pointers respectively. `size` specifies the number of bytes to copy. `attr` specifies the attributes for the copy and `hStream` specifies the stream to enqueue the operation in.
@@ -3573,7 +3147,7 @@ cuMemcpyBatchAsync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3605,7 +3179,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD16(CUdeviceptr dstDevice, unsigned short us, size_t N)
 
 
-
 Initializes device memory.
 
 Sets the memory range of `N` 16-bit values to the specified value `us`. The `dstDevice` pointer must be two byte aligned.
@@ -3616,7 +3189,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3640,7 +3213,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD16Async(CUdeviceptr dstDevice, unsigned short us, size_t N, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the memory range of `N` 16-bit values to the specified value `us`. The `dstDevice` pointer must be two byte aligned.
@@ -3651,7 +3223,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3681,7 +3253,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D16(CUdeviceptr dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height)
 
 
-
 Initializes device memory.
 
 Sets the 2D memory range of `Width` 16-bit values to the specified value `us`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. The `dstDevice` pointer and `dstPitch` offset must be two byte aligned. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3692,7 +3263,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3720,7 +3291,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D16Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned short us, size_t Width, size_t Height, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the 2D memory range of `Width` 16-bit values to the specified value `us`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. The `dstDevice` pointer and `dstPitch` offset must be two byte aligned. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3731,7 +3301,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3765,7 +3335,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D32(CUdeviceptr dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height)
 
 
-
 Initializes device memory.
 
 Sets the 2D memory range of `Width` 32-bit values to the specified value `ui`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. The `dstDevice` pointer and `dstPitch` offset must be four byte aligned. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3776,7 +3345,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3804,7 +3373,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D32Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned int ui, size_t Width, size_t Height, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the 2D memory range of `Width` 32-bit values to the specified value `ui`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. The `dstDevice` pointer and `dstPitch` offset must be four byte aligned. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3815,7 +3383,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3849,7 +3417,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D8(CUdeviceptr dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height)
 
 
-
 Initializes device memory.
 
 Sets the 2D memory range of `Width` 8-bit values to the specified value `uc`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3860,7 +3427,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3888,7 +3455,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD2D8Async(CUdeviceptr dstDevice, size_t dstPitch, unsigned char uc, size_t Width, size_t Height, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the 2D memory range of `Width` 8-bit values to the specified value `uc`. `Height` specifies the number of rows to set, and `dstPitch` specifies the number of bytes between each row. This function performs fastest when the pitch is one that has been passed back by cuMemAllocPitch().
@@ -3899,7 +3465,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3933,7 +3499,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD32(CUdeviceptr dstDevice, unsigned int ui, size_t N)
 
 
-
 Initializes device memory.
 
 Sets the memory range of `N` 32-bit values to the specified value `ui`. The `dstDevice` pointer must be four byte aligned.
@@ -3944,7 +3509,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -3968,7 +3533,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD32Async(CUdeviceptr dstDevice, unsigned int ui, size_t N, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the memory range of `N` 32-bit values to the specified value `ui`. The `dstDevice` pointer must be four byte aligned.
@@ -3979,7 +3543,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4009,7 +3573,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD8(CUdeviceptr dstDevice, unsigned char uc, size_t N)
 
 
-
 Initializes device memory.
 
 Sets the memory range of `N` 8-bit values to the specified value `uc`.
@@ -4020,7 +3583,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4044,7 +3607,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemsetD8Async(CUdeviceptr dstDevice, unsigned char uc, size_t N, CUstream hStream)
 
 
-
 Sets device memory.
 
 Sets the memory range of `N` 8-bit values to the specified value `uc`.
@@ -4055,7 +3617,7 @@ cuArray3DCreate, cuArray3DGetDescriptor, cuArrayCreate, cuArrayDestroy, cuArrayG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -4083,7 +3645,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMipmappedArrayCreate(CUmipmappedArray *pHandle, const CUDA_ARRAY3D_DESCRIPTOR *pMipmappedArrayDesc, unsigned int numMipmapLevels)
-
 
 
 Creates a CUDA mipmapped array.
@@ -4124,71 +3685,71 @@ where:
   * ::Format specifies the format of the elements; CUarray_format is defined as:
 
         typedef enum CUarray_format_enum {
-            CU_AD_FORMAT_UNSIGNED_INT8 = 0x01
-            CU_AD_FORMAT_UNSIGNED_INT16 = 0x02
-            CU_AD_FORMAT_UNSIGNED_INT32 = 0x03
-            CU_AD_FORMAT_SIGNED_INT8 = 0x08
-            CU_AD_FORMAT_SIGNED_INT16 = 0x09
-            CU_AD_FORMAT_SIGNED_INT32 = 0x0a
-            CU_AD_FORMAT_HALF = 0x10
-            CU_AD_FORMAT_FLOAT = 0x20
-            CU_AD_FORMAT_NV12 = 0xb0
-            CU_AD_FORMAT_UNORM_INT8X1 = 0xc0
-            CU_AD_FORMAT_UNORM_INT8X2 = 0xc1
-            CU_AD_FORMAT_UNORM_INT8X4 = 0xc2
-            CU_AD_FORMAT_UNORM_INT16X1 = 0xc3
-            CU_AD_FORMAT_UNORM_INT16X2 = 0xc4
-            CU_AD_FORMAT_UNORM_INT16X4 = 0xc5
-            CU_AD_FORMAT_SNORM_INT8X1 = 0xc6
-            CU_AD_FORMAT_SNORM_INT8X2 = 0xc7
-            CU_AD_FORMAT_SNORM_INT8X4 = 0xc8
-            CU_AD_FORMAT_SNORM_INT16X1 = 0xc9
-            CU_AD_FORMAT_SNORM_INT16X2 = 0xca
-            CU_AD_FORMAT_SNORM_INT16X4 = 0xcb
-            CU_AD_FORMAT_BC1_UNORM = 0x91
-            CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92
-            CU_AD_FORMAT_BC2_UNORM = 0x93
-            CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94
-            CU_AD_FORMAT_BC3_UNORM = 0x95
-            CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96
-            CU_AD_FORMAT_BC4_UNORM = 0x97
-            CU_AD_FORMAT_BC4_SNORM = 0x98
-            CU_AD_FORMAT_BC5_UNORM = 0x99
-            CU_AD_FORMAT_BC5_SNORM = 0x9a
-            CU_AD_FORMAT_BC6H_UF16 = 0x9b
-            CU_AD_FORMAT_BC6H_SF16 = 0x9c
-            CU_AD_FORMAT_BC7_UNORM = 0x9d
-            CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e
-            CU_AD_FORMAT_P010 = 0x9f
-            CU_AD_FORMAT_P016 = 0xa1
-            CU_AD_FORMAT_NV16 = 0xa2
-            CU_AD_FORMAT_P210 = 0xa3
-            CU_AD_FORMAT_P216 = 0xa4
-            CU_AD_FORMAT_YUY2 = 0xa5
-            CU_AD_FORMAT_Y210 = 0xa6
-            CU_AD_FORMAT_Y216 = 0xa7
-            CU_AD_FORMAT_AYUV = 0xa8
-            CU_AD_FORMAT_Y410 = 0xa9
-            CU_AD_FORMAT_Y416 = 0xb1
-            CU_AD_FORMAT_Y444_PLANAR8 = 0xb2
-            CU_AD_FORMAT_Y444_PLANAR10 = 0xb3
-            CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4
-            CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5
-            CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50
-            CU_AD_FORMAT_UINT8_PACKED_422 = 0x51
-            CU_AD_FORMAT_UINT8_PACKED_444 = 0x52
-            CU_AD_FORMAT_UINT8_SEMIPLANAR_420 = 0x53
-            CU_AD_FORMAT_UINT16_SEMIPLANAR_420 = 0x54
-            CU_AD_FORMAT_UINT8_SEMIPLANAR_422 = 0x55
-            CU_AD_FORMAT_UINT16_SEMIPLANAR_422 = 0x56
-            CU_AD_FORMAT_UINT8_SEMIPLANAR_444 = 0x57
-            CU_AD_FORMAT_UINT16_SEMIPLANAR_444 = 0x58
-            CU_AD_FORMAT_UINT8_PLANAR_420 = 0x59
-            CU_AD_FORMAT_UINT16_PLANAR_420 = 0x5a
-            CU_AD_FORMAT_UINT8_PLANAR_422 = 0x5b
-            CU_AD_FORMAT_UINT16_PLANAR_422 = 0x5c
-            CU_AD_FORMAT_UINT8_PLANAR_444 = 0x5d
-            CU_AD_FORMAT_UINT16_PLANAR_444 = 0x5e
+            CU_AD_FORMAT_UNSIGNED_INT8 = 0x01,
+            CU_AD_FORMAT_UNSIGNED_INT16 = 0x02,
+            CU_AD_FORMAT_UNSIGNED_INT32 = 0x03,
+            CU_AD_FORMAT_SIGNED_INT8 = 0x08,
+            CU_AD_FORMAT_SIGNED_INT16 = 0x09,
+            CU_AD_FORMAT_SIGNED_INT32 = 0x0a,
+            CU_AD_FORMAT_HALF = 0x10,
+            CU_AD_FORMAT_FLOAT = 0x20,
+            CU_AD_FORMAT_NV12 = 0xb0,
+            CU_AD_FORMAT_UNORM_INT8X1 = 0xc0,
+            CU_AD_FORMAT_UNORM_INT8X2 = 0xc1,
+            CU_AD_FORMAT_UNORM_INT8X4 = 0xc2,
+            CU_AD_FORMAT_UNORM_INT16X1 = 0xc3,
+            CU_AD_FORMAT_UNORM_INT16X2 = 0xc4,
+            CU_AD_FORMAT_UNORM_INT16X4 = 0xc5,
+            CU_AD_FORMAT_SNORM_INT8X1 = 0xc6,
+            CU_AD_FORMAT_SNORM_INT8X2 = 0xc7,
+            CU_AD_FORMAT_SNORM_INT8X4 = 0xc8,
+            CU_AD_FORMAT_SNORM_INT16X1 = 0xc9,
+            CU_AD_FORMAT_SNORM_INT16X2 = 0xca,
+            CU_AD_FORMAT_SNORM_INT16X4 = 0xcb,
+            CU_AD_FORMAT_BC1_UNORM = 0x91,
+            CU_AD_FORMAT_BC1_UNORM_SRGB = 0x92,
+            CU_AD_FORMAT_BC2_UNORM = 0x93,
+            CU_AD_FORMAT_BC2_UNORM_SRGB = 0x94,
+            CU_AD_FORMAT_BC3_UNORM = 0x95,
+            CU_AD_FORMAT_BC3_UNORM_SRGB = 0x96,
+            CU_AD_FORMAT_BC4_UNORM = 0x97,
+            CU_AD_FORMAT_BC4_SNORM = 0x98,
+            CU_AD_FORMAT_BC5_UNORM = 0x99,
+            CU_AD_FORMAT_BC5_SNORM = 0x9a,
+            CU_AD_FORMAT_BC6H_UF16 = 0x9b,
+            CU_AD_FORMAT_BC6H_SF16 = 0x9c,
+            CU_AD_FORMAT_BC7_UNORM = 0x9d,
+            CU_AD_FORMAT_BC7_UNORM_SRGB = 0x9e,
+            CU_AD_FORMAT_P010 = 0x9f,
+            CU_AD_FORMAT_P016 = 0xa1,
+            CU_AD_FORMAT_NV16 = 0xa2,
+            CU_AD_FORMAT_P210 = 0xa3,
+            CU_AD_FORMAT_P216 = 0xa4,
+            CU_AD_FORMAT_YUY2 = 0xa5,
+            CU_AD_FORMAT_Y210 = 0xa6,
+            CU_AD_FORMAT_Y216 = 0xa7,
+            CU_AD_FORMAT_AYUV = 0xa8,
+            CU_AD_FORMAT_Y410 = 0xa9,
+            CU_AD_FORMAT_Y416 = 0xb1,
+            CU_AD_FORMAT_Y444_PLANAR8 = 0xb2,
+            CU_AD_FORMAT_Y444_PLANAR10 = 0xb3,
+            CU_AD_FORMAT_YUV444_8bit_SemiPlanar = 0xb4,
+            CU_AD_FORMAT_YUV444_16bit_SemiPlanar = 0xb5,
+            CU_AD_FORMAT_UNORM_INT_101010_2 = 0x50,
+            CU_AD_FORMAT_UINT8_PACKED_422 = 0x51,
+            CU_AD_FORMAT_UINT8_PACKED_444 = 0x52,
+            CU_AD_FORMAT_UINT8_SEMIPLANAR_420 = 0x53,
+            CU_AD_FORMAT_UINT16_SEMIPLANAR_420 = 0x54,
+            CU_AD_FORMAT_UINT8_SEMIPLANAR_422 = 0x55,
+            CU_AD_FORMAT_UINT16_SEMIPLANAR_422 = 0x56,
+            CU_AD_FORMAT_UINT8_SEMIPLANAR_444 = 0x57,
+            CU_AD_FORMAT_UINT16_SEMIPLANAR_444 = 0x58,
+            CU_AD_FORMAT_UINT8_PLANAR_420 = 0x59,
+            CU_AD_FORMAT_UINT16_PLANAR_420 = 0x5a,
+            CU_AD_FORMAT_UINT8_PLANAR_422 = 0x5b,
+            CU_AD_FORMAT_UINT16_PLANAR_422 = 0x5c,
+            CU_AD_FORMAT_UINT8_PLANAR_444 = 0x5d,
+            CU_AD_FORMAT_UINT16_PLANAR_444 = 0x5e,
         } CUarray_format;
 
 
@@ -4207,21 +3768,23 @@ where:
 
 `Width`, `Height` and `Depth` must meet certain size requirements as listed in the following table. All values are specified in elements. Note that for brevity’s sake, the full name of the device attribute is not specified. For ex., TEXTURE1D_MIPMAPPED_WIDTH refers to the device attribute CU_DEVICE_ATTRIBUTE_MAXIMUM_TEXTURE1D_MIPMAPPED_WIDTH.
 
-**CUDA array type** | **Valid extents that must always be met {(width range in elements), (height range), (depth range)}** | **Valid extents with CUDA_ARRAY3D_SURFACE_LDST set {(width range in elements), (height range), (depth range)}**
----|---|---
-1D  | { (1,TEXTURE1D_MIPMAPPED_WIDTH), 0, 0 } | { (1,SURFACE1D_WIDTH), 0, 0 }
-2D  | { (1,TEXTURE2D_MIPMAPPED_WIDTH), (1,TEXTURE2D_MIPMAPPED_HEIGHT), 0 } | { (1,SURFACE2D_WIDTH), (1,SURFACE2D_HEIGHT), 0 }
-3D  | { (1,TEXTURE3D_WIDTH), (1,TEXTURE3D_HEIGHT), (1,TEXTURE3D_DEPTH) } OR { (1,TEXTURE3D_WIDTH_ALTERNATE), (1,TEXTURE3D_HEIGHT_ALTERNATE), (1,TEXTURE3D_DEPTH_ALTERNATE) } | { (1,SURFACE3D_WIDTH), (1,SURFACE3D_HEIGHT), (1,SURFACE3D_DEPTH) }
-1D Layered  | { (1,TEXTURE1D_LAYERED_WIDTH), 0, (1,TEXTURE1D_LAYERED_LAYERS) } | { (1,SURFACE1D_LAYERED_WIDTH), 0, (1,SURFACE1D_LAYERED_LAYERS) }
-2D Layered  | { (1,TEXTURE2D_LAYERED_WIDTH), (1,TEXTURE2D_LAYERED_HEIGHT), (1,TEXTURE2D_LAYERED_LAYERS) } | { (1,SURFACE2D_LAYERED_WIDTH), (1,SURFACE2D_LAYERED_HEIGHT), (1,SURFACE2D_LAYERED_LAYERS) }
-Cubemap  | { (1,TEXTURECUBEMAP_WIDTH), (1,TEXTURECUBEMAP_WIDTH), 6 } | { (1,SURFACECUBEMAP_WIDTH), (1,SURFACECUBEMAP_WIDTH), 6 }
-Cubemap Layered  | { (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_LAYERS) } | { (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_LAYERS) }
+| **CUDA array type** | **Valid extents that must always be met {(width range in elements), (height range), (depth range)}** | **Valid extents with CUDA_ARRAY3D_SURFACE_LDST set {(width range in elements), (height range), (depth range)}** |
+| --- | --- | --- |
+| 1D | { (1,TEXTURE1D_MIPMAPPED_WIDTH), 0, 0 } | { (1,SURFACE1D_WIDTH), 0, 0 } |
+| 2D | { (1,TEXTURE2D_MIPMAPPED_WIDTH), (1,TEXTURE2D_MIPMAPPED_HEIGHT), 0 } | { (1,SURFACE2D_WIDTH), (1,SURFACE2D_HEIGHT), 0 } |
+| 3D | { (1,TEXTURE3D_WIDTH), (1,TEXTURE3D_HEIGHT), (1,TEXTURE3D_DEPTH) } OR { (1,TEXTURE3D_WIDTH_ALTERNATE), (1,TEXTURE3D_HEIGHT_ALTERNATE), (1,TEXTURE3D_DEPTH_ALTERNATE) } | { (1,SURFACE3D_WIDTH), (1,SURFACE3D_HEIGHT), (1,SURFACE3D_DEPTH) } |
+| 1D Layered | { (1,TEXTURE1D_LAYERED_WIDTH), 0, (1,TEXTURE1D_LAYERED_LAYERS) } | { (1,SURFACE1D_LAYERED_WIDTH), 0, (1,SURFACE1D_LAYERED_LAYERS) } |
+| 2D Layered | { (1,TEXTURE2D_LAYERED_WIDTH), (1,TEXTURE2D_LAYERED_HEIGHT), (1,TEXTURE2D_LAYERED_LAYERS) } | { (1,SURFACE2D_LAYERED_WIDTH), (1,SURFACE2D_LAYERED_HEIGHT), (1,SURFACE2D_LAYERED_LAYERS) } |
+| Cubemap | { (1,TEXTURECUBEMAP_WIDTH), (1,TEXTURECUBEMAP_WIDTH), 6 } | { (1,SURFACECUBEMAP_WIDTH), (1,SURFACECUBEMAP_WIDTH), 6 } |
+| Cubemap Layered | { (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_WIDTH), (1,TEXTURECUBEMAP_LAYERED_LAYERS) } | { (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_WIDTH), (1,SURFACECUBEMAP_LAYERED_LAYERS) } |
 
 See also
 
 cuMipmappedArrayDestroy, cuMipmappedArrayGetLevel, cuArrayCreate, ::cudaMallocMipmappedArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4241,7 +3804,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMipmappedArrayDestroy(CUmipmappedArray hMipmappedArray)
 
 
-
 Destroys a CUDA mipmapped array.
 
 Destroys the CUDA mipmapped array `hMipmappedArray`.
@@ -4251,6 +3813,8 @@ See also
 cuMipmappedArrayCreate, cuMipmappedArrayGetLevel, cuArrayCreate, ::cudaFreeMipmappedArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4265,7 +3829,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMipmappedArrayGetLevel(CUarray *pLevelArray, CUmipmappedArray hMipmappedArray, unsigned int level)
 
 
-
 Gets a mipmap level of a CUDA mipmapped array.
 
 Returns in `*pLevelArray` a CUDA array that represents a single mipmap level of the CUDA mipmapped array `hMipmappedArray`.
@@ -4277,6 +3840,8 @@ See also
 cuMipmappedArrayCreate, cuMipmappedArrayDestroy, cuArrayCreate, ::cudaGetMipmappedArrayLevel
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -4294,7 +3859,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuMipmappedArrayGetMemoryRequirements(CUDA_ARRAY_MEMORY_REQUIREMENTS *memoryRequirements, CUmipmappedArray mipmap, CUdevice device)
-
 
 
 Returns the memory requirements of a CUDA mipmapped array.
@@ -4327,7 +3891,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMipmappedArrayGetSparseProperties(CUDA_ARRAY_SPARSE_PROPERTIES *sparseProperties, CUmipmappedArray mipmap)
-
 
 
 Returns the layout properties of a sparse CUDA mipmapped array.

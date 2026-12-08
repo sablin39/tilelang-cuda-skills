@@ -1,153 +1,12 @@
 # 6.44. Texture Reference Management [DEPRECATED]
 
-**Source:** group__CUDA__TEXREF__DEPRECATED.html
-
-
-#  6.44. Texture Reference Management [DEPRECATED]
+**Source:** [group__CUDA__TEXREF__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__TEXREF__DEPRECATED.html)
 
 This section describes the deprecated texture reference management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuTexRefCreate(CUtexref *pTexRef)
-
-
-Creates a texture reference.
-
-CUresult cuTexRefDestroy(CUtexref hTexRef)
-
-
-Destroys a texture reference.
-
-CUresult cuTexRefGetAddress(CUdeviceptr *pdptr, CUtexref hTexRef)
-
-
-Gets the address associated with a texture reference.
-
-CUresult cuTexRefGetAddressMode(CUaddress_mode *pam, CUtexref hTexRef, int dim)
-
-
-Gets the addressing mode used by a texture reference.
-
-CUresult cuTexRefGetArray(CUarray *phArray, CUtexref hTexRef)
-
-
-Gets the array bound to a texture reference.
-
-CUresult cuTexRefGetBorderColor(float *pBorderColor, CUtexref hTexRef)
-
-
-Gets the border color used by a texture reference.
-
-CUresult cuTexRefGetFilterMode(CUfilter_mode *pfm, CUtexref hTexRef)
-
-
-Gets the filter-mode used by a texture reference.
-
-CUresult cuTexRefGetFlags(unsigned int *pFlags, CUtexref hTexRef)
-
-
-Gets the flags used by a texture reference.
-
-CUresult cuTexRefGetFormat(CUarray_format *pFormat, int *pNumChannels, CUtexref hTexRef)
-
-
-Gets the format used by a texture reference.
-
-CUresult cuTexRefGetMaxAnisotropy(int *pmaxAniso, CUtexref hTexRef)
-
-
-Gets the maximum anisotropy for a texture reference.
-
-CUresult cuTexRefGetMipmapFilterMode(CUfilter_mode *pfm, CUtexref hTexRef)
-
-
-Gets the mipmap filtering mode for a texture reference.
-
-CUresult cuTexRefGetMipmapLevelBias(float *pbias, CUtexref hTexRef)
-
-
-Gets the mipmap level bias for a texture reference.
-
-CUresult cuTexRefGetMipmapLevelClamp(float *pminMipmapLevelClamp, float *pmaxMipmapLevelClamp, CUtexref hTexRef)
-
-
-Gets the min/max mipmap level clamps for a texture reference.
-
-CUresult cuTexRefGetMipmappedArray(CUmipmappedArray *phMipmappedArray, CUtexref hTexRef)
-
-
-Gets the mipmapped array bound to a texture reference.
-
-CUresult cuTexRefSetAddress(size_t *ByteOffset, CUtexref hTexRef, CUdeviceptr dptr, size_t bytes)
-
-
-Binds an address as a texture reference.
-
-CUresult cuTexRefSetAddress2D(CUtexref hTexRef, const CUDA_ARRAY_DESCRIPTOR *desc, CUdeviceptr dptr, size_t Pitch)
-
-
-Binds an address as a 2D texture reference.
-
-CUresult cuTexRefSetAddressMode(CUtexref hTexRef, int dim, CUaddress_mode am)
-
-
-Sets the addressing mode for a texture reference.
-
-CUresult cuTexRefSetArray(CUtexref hTexRef, CUarray hArray, unsigned int Flags)
-
-
-Binds an array as a texture reference.
-
-CUresult cuTexRefSetBorderColor(CUtexref hTexRef, float *pBorderColor)
-
-
-Sets the border color for a texture reference.
-
-CUresult cuTexRefSetFilterMode(CUtexref hTexRef, CUfilter_mode fm)
-
-
-Sets the filtering mode for a texture reference.
-
-CUresult cuTexRefSetFlags(CUtexref hTexRef, unsigned int Flags)
-
-
-Sets the flags for a texture reference.
-
-CUresult cuTexRefSetFormat(CUtexref hTexRef, CUarray_format fmt, int NumPackedComponents)
-
-
-Sets the format for a texture reference.
-
-CUresult cuTexRefSetMaxAnisotropy(CUtexref hTexRef, unsigned int maxAniso)
-
-
-Sets the maximum anisotropy for a texture reference.
-
-CUresult cuTexRefSetMipmapFilterMode(CUtexref hTexRef, CUfilter_mode fm)
-
-
-Sets the mipmap filtering mode for a texture reference.
-
-CUresult cuTexRefSetMipmapLevelBias(CUtexref hTexRef, float bias)
-
-
-Sets the mipmap level bias for a texture reference.
-
-CUresult cuTexRefSetMipmapLevelClamp(CUtexref hTexRef, float minMipmapLevelClamp, float maxMipmapLevelClamp)
-
-
-Sets the mipmap min/max mipmap level clamps for a texture reference.
-
-CUresult cuTexRefSetMipmappedArray(CUtexref hTexRef, CUmipmappedArray hMipmappedArray, unsigned int Flags)
-
-
-Binds a mipmapped array to a texture reference.
 
 ##  6.44.1. Functions
 
 CUresult cuTexRefCreate(CUtexref *pTexRef)
-
 
 
 Creates a texture reference.
@@ -174,7 +33,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefDestroy(CUtexref hTexRef)
 
 
-
 Destroys a texture reference.
 
 Deprecated:
@@ -197,7 +55,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetAddress(CUdeviceptr *pdptr, CUtexref hTexRef)
-
 
 
 Gets the address associated with a texture reference.
@@ -225,7 +82,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetAddressMode(CUaddress_mode *pam, CUtexref hTexRef, int dim)
-
 
 
 Gets the addressing mode used by a texture reference.
@@ -257,7 +113,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetArray(CUarray *phArray, CUtexref hTexRef)
 
 
-
 Gets the array bound to a texture reference.
 
 Deprecated:
@@ -283,7 +138,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetBorderColor(float *pBorderColor, CUtexref hTexRef)
-
 
 
 Gets the border color used by a texture reference.
@@ -313,7 +167,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetFilterMode(CUfilter_mode *pfm, CUtexref hTexRef)
 
 
-
 Gets the filter-mode used by a texture reference.
 
 Deprecated:
@@ -341,7 +194,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetFlags(unsigned int *pFlags, CUtexref hTexRef)
 
 
-
 Gets the flags used by a texture reference.
 
 Deprecated:
@@ -367,7 +219,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetFormat(CUarray_format *pFormat, int *pNumChannels, CUtexref hTexRef)
-
 
 
 Gets the format used by a texture reference.
@@ -399,7 +250,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetMaxAnisotropy(int *pmaxAniso, CUtexref hTexRef)
 
 
-
 Gets the maximum anisotropy for a texture reference.
 
 Deprecated:
@@ -425,7 +275,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetMipmapFilterMode(CUfilter_mode *pfm, CUtexref hTexRef)
-
 
 
 Gets the mipmap filtering mode for a texture reference.
@@ -455,7 +304,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetMipmapLevelBias(float *pbias, CUtexref hTexRef)
 
 
-
 Gets the mipmap level bias for a texture reference.
 
 Deprecated:
@@ -481,7 +329,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefGetMipmapLevelClamp(float *pminMipmapLevelClamp, float *pmaxMipmapLevelClamp, CUtexref hTexRef)
-
 
 
 Gets the min/max mipmap level clamps for a texture reference.
@@ -513,7 +360,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefGetMipmappedArray(CUmipmappedArray *phMipmappedArray, CUtexref hTexRef)
 
 
-
 Gets the mipmapped array bound to a texture reference.
 
 Deprecated:
@@ -539,7 +385,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetAddress(size_t *ByteOffset, CUtexref hTexRef, CUdeviceptr dptr, size_t bytes)
-
 
 
 Binds an address as a texture reference.
@@ -577,7 +422,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetAddress2D(CUtexref hTexRef, const CUDA_ARRAY_DESCRIPTOR *desc, CUdeviceptr dptr, size_t Pitch)
-
 
 
 Binds an address as a 2D texture reference.
@@ -621,7 +465,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetAddressMode(CUtexref hTexRef, int dim, CUaddress_mode am)
 
 
-
 Sets the addressing mode for a texture reference.
 
 Deprecated:
@@ -631,9 +474,9 @@ Specifies the addressing mode `am` for the given dimension `dim` of the texture 
 
 
     typedef enum CUaddress_mode_enum {
-       CU_TR_ADDRESS_MODE_WRAP = 0
-       CU_TR_ADDRESS_MODE_CLAMP = 1
-       CU_TR_ADDRESS_MODE_MIRROR = 2
+       CU_TR_ADDRESS_MODE_WRAP = 0,
+       CU_TR_ADDRESS_MODE_CLAMP = 1,
+       CU_TR_ADDRESS_MODE_MIRROR = 2,
        CU_TR_ADDRESS_MODE_BORDER = 3
     } CUaddress_mode;
 
@@ -660,7 +503,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetArray(CUtexref hTexRef, CUarray hArray, unsigned int Flags)
-
 
 
 Binds an array as a texture reference.
@@ -692,7 +534,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetBorderColor(CUtexref hTexRef, float *pBorderColor)
 
 
-
 Sets the border color for a texture reference.
 
 Deprecated:
@@ -722,7 +563,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetFilterMode(CUtexref hTexRef, CUfilter_mode fm)
 
 
-
 Sets the filtering mode for a texture reference.
 
 Deprecated:
@@ -732,7 +572,7 @@ Specifies the filtering mode `fm` to be used when reading memory through the tex
 
 
     typedef enum CUfilter_mode_enum {
-       CU_TR_FILTER_MODE_POINT = 0
+       CU_TR_FILTER_MODE_POINT = 0,
        CU_TR_FILTER_MODE_LINEAR = 1
     } CUfilter_mode;
 
@@ -759,7 +599,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetFlags(CUtexref hTexRef, unsigned int Flags)
 
 
-
 Sets the flags for a texture reference.
 
 Deprecated:
@@ -769,9 +608,9 @@ Specifies optional flags via `Flags` to specify the behavior of data returned th
 
   * CU_TRSF_READ_AS_INTEGER, which suppresses the default behavior of having the texture promote integer data to floating point data in the range [0, 1]. Note that texture with 32-bit integer format would not be promoted, regardless of whether or not this flag is specified;
 
-  * CU_TRSF_NORMALIZED_COORDINATES, which suppresses the default behavior of having the texture coordinates range from 0, Dim) where Dim is the width or height of the CUDA array. Instead, the texture coordinates [0, 1.0) reference the entire breadth of the array dimension;
+  * CU_TRSF_NORMALIZED_COORDINATES, which suppresses the default behavior of having the texture coordinates range from [0, Dim) where Dim is the width or height of the CUDA array. Instead, the texture coordinates [0, 1.0) reference the entire breadth of the array dimension;
 
-  * [CU_TRSF_DISABLE_TRILINEAR_OPTIMIZATION, which disables any trilinear filtering optimizations. Trilinear optimizations improve texture filtering performance by allowing bilinear filtering on textures in scenarios where it can closely approximate the expected results.
+  * CU_TRSF_DISABLE_TRILINEAR_OPTIMIZATION, which disables any trilinear filtering optimizations. Trilinear optimizations improve texture filtering performance by allowing bilinear filtering on textures in scenarios where it can closely approximate the expected results.
 
 
 See also
@@ -792,7 +631,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetFormat(CUtexref hTexRef, CUarray_format fmt, int NumPackedComponents)
-
 
 
 Sets the format for a texture reference.
@@ -824,7 +662,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetMaxAnisotropy(CUtexref hTexRef, unsigned int maxAniso)
 
 
-
 Sets the maximum anisotropy for a texture reference.
 
 Deprecated:
@@ -854,7 +691,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetMipmapFilterMode(CUtexref hTexRef, CUfilter_mode fm)
 
 
-
 Sets the mipmap filtering mode for a texture reference.
 
 Deprecated:
@@ -864,7 +700,7 @@ Specifies the mipmap filtering mode `fm` to be used when reading memory through 
 
 
     typedef enum CUfilter_mode_enum {
-       CU_TR_FILTER_MODE_POINT = 0
+       CU_TR_FILTER_MODE_POINT = 0,
        CU_TR_FILTER_MODE_LINEAR = 1
     } CUfilter_mode;
 
@@ -889,7 +725,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetMipmapLevelBias(CUtexref hTexRef, float bias)
-
 
 
 Sets the mipmap level bias for a texture reference.
@@ -921,7 +756,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexRefSetMipmapLevelClamp(CUtexref hTexRef, float minMipmapLevelClamp, float maxMipmapLevelClamp)
 
 
-
 Sets the mipmap min/max mipmap level clamps for a texture reference.
 
 Deprecated:
@@ -951,7 +785,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexRefSetMipmappedArray(CUtexref hTexRef, CUmipmappedArray hMipmappedArray, unsigned int Flags)
-
 
 
 Binds a mipmapped array to a texture reference.

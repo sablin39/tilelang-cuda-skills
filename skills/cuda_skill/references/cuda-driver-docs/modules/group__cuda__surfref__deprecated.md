@@ -1,28 +1,12 @@
 # 6.41. Surface Reference Management [DEPRECATED]
 
-**Source:** group__CUDA__SURFREF__DEPRECATED.html
-
-
-#  6.41. Surface Reference Management [DEPRECATED]
+**Source:** [group__CUDA__SURFREF__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__SURFREF__DEPRECATED.html)
 
 This section describes the surface reference management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuSurfRefGetArray(CUarray *phArray, CUsurfref hSurfRef)
-
-
-Passes back the CUDA array bound to a surface reference.
-
-CUresult cuSurfRefSetArray(CUsurfref hSurfRef, CUarray hArray, unsigned int Flags)
-
-
-Sets the CUDA array for a surface reference.
 
 ##  6.41.1. Functions
 
 CUresult cuSurfRefGetArray(CUarray *phArray, CUsurfref hSurfRef)
-
 
 
 Passes back the CUDA array bound to a surface reference.
@@ -50,7 +34,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuSurfRefSetArray(CUsurfref hSurfRef, CUarray hArray, unsigned int Flags)
-
 
 
 Sets the CUDA array for a surface reference.

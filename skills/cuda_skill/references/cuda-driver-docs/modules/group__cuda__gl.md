@@ -1,59 +1,21 @@
 # 6.32. OpenGL Interoperability
 
-**Source:** group__CUDA__GL.html
-
-
-#  6.32. OpenGL Interoperability
+**Source:** [group__CUDA__GL.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GL.html)
 
 This section describes the OpenGL interoperability functions of the low-level CUDA driver application programming interface.
 
 Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interoperability.
 
-Enumerations
-
-CUGLDeviceList
-
-
-CUDA devices corresponding to an OpenGL device.
-
-Functions
-
-CUresult cuGLGetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, CUGLDeviceList deviceList)
-
-
-Gets the CUDA devices associated with the current OpenGL context.
-
-CUresult cuGraphicsGLRegisterBuffer(CUgraphicsResource *pCudaResource, GLuint buffer, unsigned int Flags)
-
-
-Registers an OpenGL buffer object.
-
-CUresult cuGraphicsGLRegisterImage(CUgraphicsResource *pCudaResource, GLuint image, GLenum target, unsigned int Flags)
-
-
-Register an OpenGL texture or renderbuffer object.
-
-CUresult cuWGLGetDevice(CUdevice *pDevice, HGPUNV hGpu)
-
-
-Gets the CUDA device associated with hGpu.
-
 APIs
 
-[OpenGL Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GL__DEPRECATED.html#group__cuda__gl__deprecated)
+OpenGL Interoperability [DEPRECATED]
 
 
 This section describes deprecated OpenGL interoperability functionality.
 
-Typedefs
-
-HGPUNV
-
-
 ##  6.32.2. Enumerations
 
 enum CUGLDeviceList
-
 
 
 CUDA devices corresponding to an OpenGL device.
@@ -63,11 +25,9 @@ _Values:_
 enumerator CU_GL_DEVICE_LIST_ALL = 0x01
 
 
-
 The CUDA devices for all GPUs used by the current OpenGL context.
 
 enumerator CU_GL_DEVICE_LIST_CURRENT_FRAME = 0x02
-
 
 
 The CUDA devices for the GPUs used by the current OpenGL context in its currently rendering frame.
@@ -75,13 +35,11 @@ The CUDA devices for the GPUs used by the current OpenGL context in its currentl
 enumerator CU_GL_DEVICE_LIST_NEXT_FRAME = 0x03
 
 
-
 The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame.
 
 ##  6.32.3. Functions
 
 CUresult cuGLGetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, CUGLDeviceList deviceList)
-
 
 
 Gets the CUDA devices associated with the current OpenGL context.
@@ -103,6 +61,8 @@ cuWGLGetDevice, ::cudaGLGetDevices
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -123,7 +83,6 @@ CUDA_SUCCESS, CUDA_ERROR_NO_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID
 CUresult cuGraphicsGLRegisterBuffer(CUgraphicsResource *pCudaResource, GLuint buffer, unsigned int Flags)
 
 
-
 Registers an OpenGL buffer object.
 
 Registers the buffer object specified by `buffer` for access by CUDA. A handle to the registered object is returned as `pCudaResource`. The register flags `Flags` specify the intended usage, as follows:
@@ -141,6 +100,8 @@ cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsResourceGetMappe
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -157,7 +118,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
 
 CUresult cuGraphicsGLRegisterImage(CUgraphicsResource *pCudaResource, GLuint image, GLenum target, unsigned int Flags)
-
 
 
 Register an OpenGL texture or renderbuffer object.
@@ -207,6 +167,8 @@ cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsSubResourceGetMa
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -227,7 +189,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_I
 CUresult cuWGLGetDevice(CUdevice *pDevice, HGPUNV hGpu)
 
 
-
 Gets the CUDA device associated with hGpu.
 
 Returns in `*pDevice` the CUDA device associated with a `hGpu`, if applicable.
@@ -237,6 +198,8 @@ See also
 cuGLMapBufferObject, cuGLRegisterBufferObject, cuGLUnmapBufferObject, cuGLUnregisterBufferObject, cuGLUnmapBufferObjectAsync, cuGLSetBufferObjectMapFlags, ::cudaWGLGetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

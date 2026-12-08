@@ -1,38 +1,12 @@
 # 6.13. Error Handling
 
-**Source:** group__CUDART__ERROR.html
-
-
-#  6.13. Error Handling
+**Source:** [group__CUDART__ERROR.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__ERROR.html)
 
 This section describes the error handling functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ const char * cudaGetErrorName(cudaError_t error)
-
-
-Returns the string representation of an error code enum name.
-
-__host__ const char * cudaGetErrorString(cudaError_t error)
-
-
-Returns the description string for an error code.
-
-__host__ cudaError_t cudaGetLastError(void)
-
-
-Returns the last error from a runtime call.
-
-__host__ cudaError_t cudaPeekAtLastError(void)
-
-
-Returns the last error from a runtime call.
 
 ##  6.13.1. Functions
 
 __host__ const char *cudaGetErrorName(cudaError_t error)
-
 
 
 Returns the string representation of an error code enum name.
@@ -56,7 +30,6 @@ Returns
 __host__ const char *cudaGetErrorString(cudaError_t error)
 
 
-
 Returns the description string for an error code.
 
 Returns the description string for an error code. If the error code is not recognized, “unrecognized error code” is returned.
@@ -78,7 +51,6 @@ Returns
 __host__ cudaError_t cudaGetLastError(void)
 
 
-
 Returns the last error from a runtime call.
 
 Returns the last error that has been produced by any of the runtime calls in the same instance of the CUDA Runtime library in the host thread and resets it to cudaSuccess.
@@ -91,7 +63,7 @@ cudaPeekAtLastError, cudaGetErrorName, cudaGetErrorString, cudaError
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -109,7 +81,6 @@ cudaSuccess, cudaErrorMissingConfiguration, cudaErrorMemoryAllocation, cudaError
 __host__ cudaError_t cudaPeekAtLastError(void)
 
 
-
 Returns the last error from a runtime call.
 
 Returns the last error that has been produced by any of the runtime calls in the same instance of the CUDA Runtime library in the host thread. This call does not reset the error to cudaSuccess like cudaGetLastError().
@@ -122,7 +93,7 @@ cudaGetLastError, cudaGetErrorName, cudaGetErrorString, cudaError
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

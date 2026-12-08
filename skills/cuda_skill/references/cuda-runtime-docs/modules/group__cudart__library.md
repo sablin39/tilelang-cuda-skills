@@ -1,68 +1,12 @@
 # 6.23. Library Management
 
-**Source:** group__CUDART__LIBRARY.html
-
-
-#  6.23. Library Management
+**Source:** [group__CUDART__LIBRARY.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__LIBRARY.html)
 
 This section describes the library management functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaKernelSetAttributeForDevice(cudaKernel_t kernel, enum cudaFuncAttribute attr, int value, int device)
-
-
-Sets information about a kernel.
-
-__host__ cudaError_t cudaLibraryEnumerateKernels(cudaKernel_t *kernels, unsigned int numKernels, cudaLibrary_t lib)
-
-
-Retrieve the kernel handles within a library.
-
-__host__ cudaError_t cudaLibraryGetGlobal(void **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
-
-Returns a global device pointer.
-
-__host__ cudaError_t cudaLibraryGetKernel(cudaKernel_t *pKernel, cudaLibrary_t library, const char *name)
-
-
-Returns a kernel handle.
-
-__host__ cudaError_t cudaLibraryGetKernelCount(unsigned int *count, cudaLibrary_t lib)
-
-
-Returns the number of kernels within a library.
-
-__host__ cudaError_t cudaLibraryGetManaged(void **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
-
-Returns a pointer to managed memory.
-
-__host__ cudaError_t cudaLibraryGetUnifiedFunction(void **fptr, cudaLibrary_t library, const char *symbol)
-
-
-Returns a pointer to a unified function.
-
-__host__ cudaError_t cudaLibraryLoadData(cudaLibrary_t *library, const void *code, enum cudaJitOption *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, enum cudaLibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
-
-Load a library with specified code and options.
-
-__host__ cudaError_t cudaLibraryLoadFromFile(cudaLibrary_t *library, const char *fileName, enum cudaJitOption *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, enum cudaLibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
-
-Load a library with specified file and options.
-
-__host__ cudaError_t cudaLibraryUnload(cudaLibrary_t library)
-
-
-Unloads a library.
 
 ##  6.23.1. Functions
 
 __host__ cudaError_t cudaKernelSetAttributeForDevice(cudaKernel_t kernel, enum cudaFuncAttribute attr, int value, int device)
-
 
 
 Sets information about a kernel.
@@ -116,7 +60,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue
 __host__ cudaError_t cudaLibraryEnumerateKernels(cudaKernel_t *kernels, unsigned int numKernels, cudaLibrary_t lib)
 
 
-
 Retrieve the kernel handles within a library.
 
 Returns in `kernels` a maximum number of `numKernels` kernel handles within `lib`. The returned kernel handle becomes invalid when the library is unloaded.
@@ -141,7 +84,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaLibraryGetGlobal(void **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
 
 
 Returns a global device pointer.
@@ -172,7 +114,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 __host__ cudaError_t cudaLibraryGetKernel(cudaKernel_t *pKernel, cudaLibrary_t library, const char *name)
 
 
-
 Returns a kernel handle.
 
 Returns in `pKernel` the handle of the kernel with name `name` located in library `library`. If kernel handle is not found, the call returns cudaErrorSymbolNotFound.
@@ -199,7 +140,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 __host__ cudaError_t cudaLibraryGetKernelCount(unsigned int *count, cudaLibrary_t lib)
 
 
-
 Returns the number of kernels within a library.
 
 Returns in `count` the number of kernels in `lib`.
@@ -222,7 +162,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaLibraryGetManaged(void **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
 
 
 Returns a pointer to managed memory.
@@ -253,7 +192,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 __host__ cudaError_t cudaLibraryGetUnifiedFunction(void **fptr, cudaLibrary_t library, const char *symbol)
 
 
-
 Returns a pointer to a unified function.
 
 Returns in `*fptr` the function pointer to a unified function denoted by `symbol`. If no unified function with name `symbol` exists, the call returns cudaErrorSymbolNotFound. If there is no device with attribute cudaDeviceProp::unifiedFunctionPointers present in the system, the call may return cudaErrorSymbolNotFound.
@@ -278,7 +216,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorSymbolNotFound
 
 __host__ cudaError_t cudaLibraryLoadData(cudaLibrary_t *library, const void *code, enum cudaJitOption *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, enum cudaLibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
 
 
 Load a library with specified code and options.
@@ -330,7 +267,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorMemoryAllocation, cudaErrorInitiali
 __host__ cudaError_t cudaLibraryLoadFromFile(cudaLibrary_t *library, const char *fileName, enum cudaJitOption *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, enum cudaLibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
 
 
-
 Load a library with specified file and options.
 
 Takes a pointer `code` and loads the corresponding library `library` based on the application defined library loading mode:
@@ -378,7 +314,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorMemoryAllocation, cudaErrorInitializationError, cudaErrorCudartUnloading, cudaErrorInvalidPtx, cudaErrorUnsupportedPtxVersion, cudaErrorNoKernelImageForDevice, cudaErrorSharedObjectSymbolNotFound, cudaErrorSharedObjectInitFailed, cudaErrorJitCompilerNotFound
 
 __host__ cudaError_t cudaLibraryUnload(cudaLibrary_t library)
-
 
 
 Unloads a library.

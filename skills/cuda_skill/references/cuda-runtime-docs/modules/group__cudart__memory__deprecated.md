@@ -1,45 +1,14 @@
 # 6.26. Memory Management [DEPRECATED]
 
-**Source:** group__CUDART__MEMORY__DEPRECATED.html
-
-
-#  6.26. Memory Management [DEPRECATED]
+**Source:** [group__CUDART__MEMORY__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__MEMORY__DEPRECATED.html)
 
 This section describes deprecated memory management functions of the CUDA runtime application programming interface.
 
 Some functions have overloaded C++ API template versions documented separately in the C++ API Routines module.
 
-Functions
-
-__host__ cudaError_t cudaMemcpyArrayToArray(cudaArray_t dst, size_t wOffsetDst, size_t hOffsetDst, cudaArray_const_t src, size_t wOffsetSrc, size_t hOffsetSrc, size_t count, enum cudaMemcpyKind kind=cudaMemcpyDeviceToDevice)
-
-
-Copies data between host and device.
-
-__host__ cudaError_t cudaMemcpyFromArray(void *dst, cudaArray_const_t src, size_t wOffset, size_t hOffset, size_t count, enum cudaMemcpyKind kind)
-
-
-Copies data between host and device.
-
-__host__ cudaError_t cudaMemcpyFromArrayAsync(void *dst, cudaArray_const_t src, size_t wOffset, size_t hOffset, size_t count, enum cudaMemcpyKind kind, cudaStream_t stream=0)
-
-
-Copies data between host and device.
-
-__host__ cudaError_t cudaMemcpyToArray(cudaArray_t dst, size_t wOffset, size_t hOffset, const void *src, size_t count, enum cudaMemcpyKind kind)
-
-
-Copies data between host and device.
-
-__host__ cudaError_t cudaMemcpyToArrayAsync(cudaArray_t dst, size_t wOffset, size_t hOffset, const void *src, size_t count, enum cudaMemcpyKind kind, cudaStream_t stream=0)
-
-
-Copies data between host and device.
-
 ##  6.26.1. Functions
 
 __host__ cudaError_t cudaMemcpyArrayToArray(cudaArray_t dst, size_t wOffsetDst, size_t hOffsetDst, cudaArray_const_t src, size_t wOffsetSrc, size_t hOffsetSrc, size_t count, enum cudaMemcpyKind kind = cudaMemcpyDeviceToDevice)
-
 
 
 Copies data between host and device.
@@ -55,7 +24,7 @@ cudaMemcpy, cudaMemcpy2D, cudaMemcpyToArray, cudaMemcpy2DToArray, cudaMemcpyFrom
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -93,7 +62,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidMemcpyDirection
 __host__ cudaError_t cudaMemcpyFromArray(void *dst, cudaArray_const_t src, size_t wOffset, size_t hOffset, size_t count, enum cudaMemcpyKind kind)
 
 
-
 Copies data between host and device.
 
 Deprecated:
@@ -107,7 +75,7 @@ cudaMemcpy, cudaMemcpy2D, cudaMemcpyToArray, cudaMemcpy2DToArray, cudaMemcpy2DFr
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -145,7 +113,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidMemcpyDirection
 __host__ cudaError_t cudaMemcpyFromArrayAsync(void *dst, cudaArray_const_t src, size_t wOffset, size_t hOffset, size_t count, enum cudaMemcpyKind kind, cudaStream_t stream = 0)
 
 
-
 Copies data between host and device.
 
 Deprecated:
@@ -161,7 +128,7 @@ cudaMemcpy, cudaMemcpy2D, cudaMemcpyToArray, cudaMemcpy2DToArray, cudaMemcpyFrom
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -205,7 +172,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidMemcpyDirection
 __host__ cudaError_t cudaMemcpyToArray(cudaArray_t dst, size_t wOffset, size_t hOffset, const void *src, size_t count, enum cudaMemcpyKind kind)
 
 
-
 Copies data between host and device.
 
 Deprecated:
@@ -219,7 +185,7 @@ cudaMemcpy, cudaMemcpy2D, cudaMemcpy2DToArray, cudaMemcpyFromArray, cudaMemcpy2D
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -257,7 +223,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidMemcpyDirection
 __host__ cudaError_t cudaMemcpyToArrayAsync(cudaArray_t dst, size_t wOffset, size_t hOffset, const void *src, size_t count, enum cudaMemcpyKind kind, cudaStream_t stream = 0)
 
 
-
 Copies data between host and device.
 
 Deprecated:
@@ -273,7 +238,7 @@ cudaMemcpy, cudaMemcpy2D, cudaMemcpyToArray, cudaMemcpy2DToArray, cudaMemcpyFrom
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

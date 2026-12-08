@@ -1,12 +1,8 @@
 # 7.15. cudaEglFrame
 
-**Source:** structcudaEglFrame.html
-
-
-#  7.15. cudaEglFrame
+**Source:** [structcudaEglFrame.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaEglFrame.html)
 
 struct cudaEglFrame
-
 
 
 CUDA EGLFrame Descriptor - structure defining one frame of EGL.
@@ -30,15 +26,12 @@ Public Members
 cudaEglColorFormat eglColorFormat
 
 
-
 CUDA EGL Color Format.
 
 union cudaEglFrame::[anonymous] frame
 
 
-
 cudaEglFrameType frameType
-
 
 
 Array or Pitch.
@@ -46,11 +39,9 @@ Array or Pitch.
 cudaArray_t pArray[3]
 
 
-
 Array of CUDA arrays corresponding to each plane.
 
 unsigned int planeCount
-
 
 
 Number of planes.
@@ -58,11 +49,9 @@ Number of planes.
 cudaEglPlaneDesc planeDesc[3]
 
 
-
 CUDA EGL Plane Descriptor cudaEglPlaneDesc.
 
 struct cudaPitchedPtr pPitch[3]
-
 
 
 Array of Pointers corresponding to each plane.

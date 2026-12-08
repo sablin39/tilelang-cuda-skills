@@ -1,35 +1,8 @@
 # 6.19. Fabric Clique Information
 
-**Source:** group__CUDA__CLIQUE.html
-
-
-#  6.19. Fabric Clique Information
+**Source:** [group__CUDA__CLIQUE.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__CLIQUE.html)
 
 This section describes functions and data structures to retrieve fabric clique information.
-
-Enumerations
-
-CUcliqueType
-
-
-Fabric clique types.
-
-Functions
-
-CUresult cuDeviceGetCliqueCount(size_t *count, CUdevice dev)
-
-
-Retrieves the number of fabric cliques.
-
-CUresult cuDeviceGetCliqueInfo(CUcliqueInfo *cliqueInfo, size_t *count, CUdevice dev)
-
-
-Retrieves fabric clique information.
-
-CUresult cuDeviceGetFabricClusterUuid(CUuuid *uuid, CUdevice dev)
-
-
-Retrieves the fabric cluster UUID.
 
 Structs
 
@@ -43,7 +16,6 @@ Fabric clique information.
 enum CUcliqueType
 
 
-
 Fabric clique types.
 
 _Values:_
@@ -51,11 +23,9 @@ _Values:_
 enumerator CU_CLIQUE_TYPE_UNICAST_POINTER = 0
 
 
-
 Unicast pointer clique.
 
 enumerator CU_CLIQUE_TYPE_MULTICAST_POINTER = 1
-
 
 
 Multicast pointer clique.
@@ -63,11 +33,9 @@ Multicast pointer clique.
 enumerator CU_CLIQUE_TYPE_UNICAST_LOGICAL_ENDPOINT = 2
 
 
-
 Unicast logical endpoint clique.
 
 enumerator CU_CLIQUE_TYPE_MULTICAST_LOGICAL_ENDPOINT = 3
-
 
 
 Multicast logical endpoint clique.
@@ -75,7 +43,6 @@ Multicast logical endpoint clique.
 ##  6.19.2. Functions
 
 CUresult cuDeviceGetCliqueCount(size_t *count, CUdevice dev)
-
 
 
 Retrieves the number of fabric cliques.
@@ -98,7 +65,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_D
 CUresult cuDeviceGetCliqueInfo(CUcliqueInfo *cliqueInfo, size_t *count, CUdevice dev)
 
 
-
 Retrieves fabric clique information.
 
 Returns the fabric clique information for the cliques that the device is a part of. User must specify the size of the `cliqueInfo` array in `count`. The same parameter `count` will return the actual number of entries updated in the `cliqueInfo` array.
@@ -119,7 +85,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_PERMITTED, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuDeviceGetFabricClusterUuid(CUuuid *uuid, CUdevice dev)
-
 
 
 Retrieves the fabric cluster UUID.

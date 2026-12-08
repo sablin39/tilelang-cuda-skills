@@ -1,12 +1,8 @@
 # 7.47. cudaMemAllocNodeParams
 
-**Source:** structcudaMemAllocNodeParams.html
-
-
-#  7.47. cudaMemAllocNodeParams
+**Source:** [structcudaMemAllocNodeParams.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaMemAllocNodeParams.html)
 
 struct cudaMemAllocNodeParams
-
 
 
 Memory allocation node parameters.
@@ -16,11 +12,9 @@ Public Members
 size_t accessDescCount
 
 
-
 in: Number of `accessDescs`s
 
 const struct cudaMemAccessDesc *accessDescs
-
 
 
 in: number of memory access descriptors.
@@ -30,17 +24,14 @@ Must not exceed the number of GPUs.
 size_t bytesize
 
 
-
 in: size in bytes of the requested allocation
 
 void *dptr
 
 
-
 out: address of the allocation returned by CUDA
 
 struct cudaMemPoolProps poolProps
-
 
 
 in: location where the allocation should reside (specified in ::location).

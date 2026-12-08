@@ -1,53 +1,12 @@
 # 6.31. Occupancy
 
-**Source:** group__CUDA__OCCUPANCY.html
-
-
-#  6.31. Occupancy
+**Source:** [group__CUDA__OCCUPANCY.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__OCCUPANCY.html)
 
 This section describes the occupancy calculation functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuOccupancyAvailableDynamicSMemPerBlock(size_t *dynamicSmemSize, CUfunction func, int numBlocks, int blockSize)
-
-
-Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
-
-CUresult cuOccupancyMaxActiveBlocksPerMultiprocessor(int *numBlocks, CUfunction func, int blockSize, size_t dynamicSMemSize)
-
-
-Returns occupancy of a function.
-
-CUresult cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int *numBlocks, CUfunction func, int blockSize, size_t dynamicSMemSize, unsigned int flags)
-
-
-Returns occupancy of a function.
-
-CUresult cuOccupancyMaxActiveClusters(int *numClusters, CUfunction func, const CUlaunchConfig *config)
-
-
-Given the kernel function ( `func` ) and launch configuration ( `config` ), return the maximum number of clusters that could co-exist on the target device in `*numClusters` .
-
-CUresult cuOccupancyMaxPotentialBlockSize(int *minGridSize, int *blockSize, CUfunction func, CUoccupancyB2DSize blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit)
-
-
-Suggest a launch configuration with reasonable occupancy.
-
-CUresult cuOccupancyMaxPotentialBlockSizeWithFlags(int *minGridSize, int *blockSize, CUfunction func, CUoccupancyB2DSize blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit, unsigned int flags)
-
-
-Suggest a launch configuration with reasonable occupancy.
-
-CUresult cuOccupancyMaxPotentialClusterSize(int *clusterSize, CUfunction func, const CUlaunchConfig *config)
-
-
-Given the kernel function ( `func` ) and launch configuration ( `config` ), return the maximum cluster size in `*clusterSize` .
 
 ##  6.31.1. Functions
 
 CUresult cuOccupancyAvailableDynamicSMemPerBlock(size_t *dynamicSmemSize, CUfunction func, int numBlocks, int blockSize)
-
 
 
 Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
@@ -58,7 +17,7 @@ Note that the API can also be used with context-less kernel CUkernel by querying
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -80,7 +39,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuOccupancyMaxActiveBlocksPerMultiprocessor(int *numBlocks, CUfunction func, int blockSize, size_t dynamicSMemSize)
 
 
-
 Returns occupancy of a function.
 
 Returns in `*numBlocks` the number of the maximum active blocks per streaming multiprocessor.
@@ -92,6 +50,8 @@ See also
 ::cudaOccupancyMaxActiveBlocksPerMultiprocessor
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -113,7 +73,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int *numBlocks, CUfunction func, int blockSize, size_t dynamicSMemSize, unsigned int flags)
 
 
-
 Returns occupancy of a function.
 
 Returns in `*numBlocks` the number of the maximum active blocks per streaming multiprocessor.
@@ -132,6 +91,8 @@ See also
 ::cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -155,7 +116,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuOccupancyMaxActiveClusters(int *numClusters, CUfunction func, const CUlaunchConfig *config)
 
 
-
 Given the kernel function (`func`) and launch configuration (`config`), return the maximum number of clusters that could co-exist on the target device in `*numClusters`.
 
 If the function has required cluster size already set (see ::cudaFuncGetAttributes / cuFuncGetAttribute), the cluster size from config must either be unspecified or match the required size. Without required sizes, the cluster size must be specified in config, else the function will return an error.
@@ -169,6 +129,8 @@ See also
 ::cudaFuncGetAttributes, cuFuncGetAttribute
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -186,7 +148,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CLUSTER_SIZE, CUDA_ERROR_UNKNOWN
 
 CUresult cuOccupancyMaxPotentialBlockSize(int *minGridSize, int *blockSize, CUfunction func, CUoccupancyB2DSize blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit)
-
 
 
 Suggest a launch configuration with reasonable occupancy.
@@ -214,6 +175,8 @@ See also
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -238,7 +201,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuOccupancyMaxPotentialBlockSizeWithFlags(int *minGridSize, int *blockSize, CUfunction func, CUoccupancyB2DSize blockSizeToDynamicSMemSize, size_t dynamicSMemSize, int blockSizeLimit, unsigned int flags)
 
 
-
 Suggest a launch configuration with reasonable occupancy.
 
 An extended version of cuOccupancyMaxPotentialBlockSize. In addition to arguments passed to cuOccupancyMaxPotentialBlockSize, cuOccupancyMaxPotentialBlockSizeWithFlags also takes a `Flags` parameter.
@@ -257,6 +219,8 @@ See also
 ::cudaOccupancyMaxPotentialBlockSizeWithFlags
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -284,7 +248,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuOccupancyMaxPotentialClusterSize(int *clusterSize, CUfunction func, const CUlaunchConfig *config)
 
 
-
 Given the kernel function (`func`) and launch configuration (`config`), return the maximum cluster size in `*clusterSize`.
 
 The cluster dimensions in `config` are ignored. If func has a required cluster size set (see ::cudaFuncGetAttributes / cuFuncGetAttribute),`*clusterSize` will reflect the required cluster size.
@@ -300,6 +263,8 @@ See also
 ::cudaFuncGetAttributes, cuFuncGetAttribute
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

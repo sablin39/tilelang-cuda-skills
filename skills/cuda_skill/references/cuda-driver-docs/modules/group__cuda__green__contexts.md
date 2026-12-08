@@ -1,9 +1,6 @@
 # 6.23. Green Contexts
 
-**Source:** group__CUDA__GREEN__CONTEXTS.html
-
-
-#  6.23. Green Contexts
+**Source:** [group__CUDA__GREEN__CONTEXTS.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GREEN__CONTEXTS.html)
 
 This section describes the APIs for creation and manipulation of green contexts in the CUDA driver.
 
@@ -26,7 +23,7 @@ Here are the broad initial steps to follow to get started:
 
 There are two possible partition operations - with cuDevSmResourceSplitByCount the partitions created have to follow default SM count granularity requirements, so it will often be rounded up and aligned to a default value. On the other hand, cuDevSmResourceSplit is explicit and allows for creation of non-equal groups. It will not round up automatically - instead it is the developer’s responsibility to query and set the correct values. These requirements can be queried with cuDeviceGetDevResource to determine the alignment granularity (sm.smCoscheduledAlignment). A general guideline on the default values for each compute architecture:
 
-  * On all architectures
+  * On all architectures,
 
     * Portable code should set smCount to a multiple of the device’s alignment granularity (sm.smCoscheduledAlignment).
 
@@ -73,122 +70,6 @@ Additionally, there are two known scenarios, where its possible for the workload
 
 Green context restrictions apply to memory copy operations only when the copy is performed using a green context. For cross-device copies, green context restrictions may not be applied.
 
-Macros
-
-CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY
-
-
-Special value `localityDomainId` when cuDevSmResourceSplit is called with `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID` . Selects SMs from the union of all available locality domains in the input SM resource. See also: CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID for the set of SMs in a single locality domain.
-
-RESOURCE_ABI_BYTES
-
-
-RESOURCE_ABI_VERSION
-
-
-_CONCAT_INNER
-
-
-_CONCAT_OUTER
-
-
-Enumerations
-
-CUdevResourceType
-
-
-CUdevSmResourceGroup_flags
-
-
-CUdevSmResourceSplitByCount_flags
-
-
-CUdevWorkqueueConfigScope
-
-
-CUgreenCtxCreate_flags
-
-
-Functions
-
-struct CUdevResource_st _CONCAT_OUTER(CUdevResource_v, RESOURCE_ABI_VERSION)
-
-
-CUresult cuCtxFromGreenCtx(CUcontext *pContext, CUgreenCtx hCtx)
-
-
-Returns a CUcontext handle for a green context.
-
-CUresult cuCtxGetDevResource(CUcontext hCtx, CUdevResource *resource, CUdevResourceType type)
-
-
-Get context resources.
-
-CUresult cuDevResourceGenerateDesc(CUdevResourceDesc *phDesc, CUdevResource *resources, unsigned int nbResources)
-
-
-Generate a resource descriptor.
-
-CUresult cuDevSmResourceSplit(CUdevResource *result, unsigned int nbGroups, const CUdevResource *input, CUdevResource *remainder, unsigned int flags, CU_DEV_SM_RESOURCE_GROUP_PARAMS *groupParams)
-
-
-Splits a `CU_DEV_RESOURCE_TYPE_SM` resource into structured groups.
-
-CUresult cuDevSmResourceSplitByCount(CUdevResource *result, unsigned int *nbGroups, const CUdevResource *input, CUdevResource *remainder, unsigned int flags, unsigned int minCount)
-
-
-Splits `CU_DEV_RESOURCE_TYPE_SM` resources.
-
-CUresult cuDeviceGetDevResource(CUdevice device, CUdevResource *resource, CUdevResourceType type)
-
-
-Get device resources.
-
-CUresult cuGreenCtxCreate(CUgreenCtx *phCtx, CUdevResourceDesc desc, CUdevice dev, unsigned int flags)
-
-
-Creates a green context with a specified set of resources.
-
-CUresult cuGreenCtxDestroy(CUgreenCtx hCtx)
-
-
-Destroys a green context.
-
-CUresult cuGreenCtxGetDevResource(CUgreenCtx hCtx, CUdevResource *resource, CUdevResourceType type)
-
-
-Get green context resources.
-
-CUresult cuGreenCtxGetId(CUgreenCtx greenCtx, unsigned long long *greenCtxId)
-
-
-Returns the unique Id associated with the green context supplied.
-
-CUresult cuGreenCtxRecordEvent(CUgreenCtx hCtx, CUevent hEvent)
-
-
-Records an event.
-
-CUresult cuGreenCtxStreamCreate(CUstream *phStream, CUgreenCtx greenCtx, unsigned int flags, int priority)
-
-
-Create a stream for use in the green context.
-
-CUresult cuGreenCtxWaitEvent(CUgreenCtx hCtx, CUevent hEvent)
-
-
-Make a green context wait on an event.
-
-CUresult cuStreamGetDevResource(CUstream hStream, CUdevResource *resource, CUdevResourceType type)
-
-
-Get stream resources.
-
-CUresult cuStreamGetGreenCtx(CUstream hStream, CUgreenCtx *phCtx)
-
-
-Query the green context associated with a stream.
-
 Structs
 
 CU_DEV_SM_RESOURCE_GROUP_PARAMS
@@ -209,15 +90,9 @@ CUdevWorkqueueConfigResource
 CUdevWorkqueueResource
 
 
-Typedefs
-
-CUdevResourceDesc
-
-
 ##  6.23.1. Macros
 
 CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID_ANY (~0u)
-
 
 
 Special value `localityDomainId` when cuDevSmResourceSplit is called with `CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID`. Selects SMs from the union of all available locality domains in the input SM resource. See also: CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID for the set of SMs in a single locality domain.
@@ -225,23 +100,18 @@ Special value `localityDomainId` when cuDevSmResourceSplit is called with `CU_DE
 RESOURCE_ABI_BYTES 40
 
 
-
 RESOURCE_ABI_VERSION 1
-
 
 
 _CONCAT_INNER(x, y) x ## y
 
 
-
 _CONCAT_OUTER(x, y) _CONCAT_INNER(x, y)
-
 
 
 ##  6.23.2. Enumerations
 
 enum CUdevResourceType
-
 
 
 Type of resource
@@ -251,9 +121,7 @@ _Values:_
 enumerator CU_DEV_RESOURCE_TYPE_INVALID = 0
 
 
-
 enumerator CU_DEV_RESOURCE_TYPE_SM = 1
-
 
 
 Streaming multiprocessors related information.
@@ -261,17 +129,14 @@ Streaming multiprocessors related information.
 enumerator CU_DEV_RESOURCE_TYPE_WORKQUEUE_CONFIG = 1000
 
 
-
 Workqueue configuration related information.
 
 enumerator CU_DEV_RESOURCE_TYPE_WORKQUEUE = 10000
 
 
-
 Pre-existing workqueue related information.
 
 enum CUdevSmResourceGroup_flags
-
 
 
 Flags for a CUdevSmResource group
@@ -281,13 +146,10 @@ _Values:_
 enumerator CU_DEV_SM_RESOURCE_GROUP_DEFAULT = 0
 
 
-
 enumerator CU_DEV_SM_RESOURCE_GROUP_BACKFILL = 0x1
 
 
-
 enumerator CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID = 0x1 << 1
-
 
 
 The SMs must be located on a specific locality domain, specified by localityDomainId.
@@ -295,11 +157,9 @@ The SMs must be located on a specific locality domain, specified by localityDoma
 enumerator CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_SUPPLEMENTAL_SMS = 0x1 << 2
 
 
-
 Modifier to CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID which allows selection of SMs in the locality domain exceeding the ::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_LOCALITY_DOMAIN_MULTIPROCESSOR_COUNT.
 
 enum CUdevSmResourceSplitByCount_flags
-
 
 
 _Values:_
@@ -307,13 +167,10 @@ _Values:_
 enumerator CU_DEV_SM_RESOURCE_SPLIT_IGNORE_SM_COSCHEDULING = 0x1
 
 
-
 enumerator CU_DEV_SM_RESOURCE_SPLIT_MAX_POTENTIAL_CLUSTER_SIZE = 0x2
 
 
-
 enum CUdevWorkqueueConfigScope
-
 
 
 Sharing scope for workqueues
@@ -323,7 +180,6 @@ _Values:_
 enumerator CU_WORKQUEUE_SCOPE_DEVICE_CTX = 0
 
 
-
 Use all shared workqueue resources across all contexts.
 
 Default driver behaviour.
@@ -331,11 +187,9 @@ Default driver behaviour.
 enumerator CU_WORKQUEUE_SCOPE_GREEN_CTX_BALANCED = 1
 
 
-
 When possible, use non-overlapping workqueue resources with other balanced green contexts.
 
 enum CUgreenCtxCreate_flags
-
 
 
 Flags for green context creation
@@ -345,9 +199,7 @@ _Values:_
 enumerator CU_GREEN_CTX_NONE = 0x0
 
 
-
 enumerator CU_GREEN_CTX_DEFAULT_STREAM = 0x1
-
 
 
 Creates a default stream to use inside the green context.
@@ -357,9 +209,7 @@ Creates a default stream to use inside the green context.
 struct CUdevResource_st _CONCAT_OUTER(CUdevResource_v, RESOURCE_ABI_VERSION)
 
 
-
 CUresult cuCtxFromGreenCtx(CUcontext *pContext, CUgreenCtx hCtx)
-
 
 
 Returns a CUcontext handle for a green context.
@@ -397,7 +247,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuCtxGetDevResource(CUcontext hCtx, CUdevResource *resource, CUdevResourceType type)
 
 
-
 Get context resources.
 
 Get the `type` resources available to the context represented by `hCtx` Note: The API is not supported on 32-bit platforms.
@@ -422,7 +271,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_RESOURCE_TYPE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuDevResourceGenerateDesc(CUdevResourceDesc *phDesc, CUdevResource *resources, unsigned int nbResources)
-
 
 
 Generate a resource descriptor.
@@ -458,7 +306,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_RESOURCE_TYPE, CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION
 
 CUresult cuDevSmResourceSplit(CUdevResource *result, unsigned int nbGroups, const CUdevResource *input, CUdevResource *remainder, unsigned int flags, CU_DEV_SM_RESOURCE_GROUP_PARAMS *groupParams)
-
 
 
 Splits a `CU_DEV_RESOURCE_TYPE_SM` resource into structured groups.
@@ -506,12 +353,10 @@ A groupParams array element is defined in the following order:
     { .smCount, .coscheduledSmCount, .preferredCoscheduledSmCount, .flags, \/\* .reserved \*\/ }
 
 
-
     // Example 1
     // Will discover how many SMs are available without imposing a co-scheduled group-size constraint.
     // The rest is placed in the optional remainder.
     CU_DEV_SM_RESOURCE_GROUP_PARAMS params { 0, 0, 0, 0, 0 };
-
 
 
     // Example 2
@@ -522,14 +367,13 @@ A groupParams array element is defined in the following order:
     // as long as the SM count is less than or equal to the input resource SM count.
 
 
-
     // Example 3
     // A single piece is split-off, but instead of assigning the rest to the remainder, a second group contains everything else
-    // This assumes the device has 10+ SMs (8 of which are coscheduled in groups of 4)
+    // This assumes the device has 10+ SMs (8 of which are coscheduled in groups of 4),
     // otherwise the second group could end up with 0 SMs, which is not allowed.
     CU_DEV_SM_RESOURCE_GROUP_PARAMS params[] = {
-        {8, 4, 0, 0, 0}
-        {0, 2, 0, CU_DEV_SM_RESOURCE_GROUP_BACKFILL, 0}
+        {8, 4, 0, 0, 0},
+        {0, 2, 0, CU_DEV_SM_RESOURCE_GROUP_BACKFILL, 0},
     };
 
 
@@ -568,7 +412,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_RESOURCE_TYPE, CUDA_ERROR_INVALID_RESOURCE_CONFIGURATION
 
 CUresult cuDevSmResourceSplitByCount(CUdevResource *result, unsigned int *nbGroups, const CUdevResource *input, CUdevResource *remainder, unsigned int flags, unsigned int minCount)
-
 
 
 Splits `CU_DEV_RESOURCE_TYPE_SM` resources.
@@ -625,7 +468,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetDevResource(CUdevice device, CUdevResource *resource, CUdevResourceType type)
 
 
-
 Get device resources.
 
 Get the `type` resources available to the `device`. This may often be the starting point for further partitioning or configuring of resources.
@@ -652,7 +494,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_RESOURCE_TYPE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuGreenCtxCreate(CUgreenCtx *phCtx, CUdevResourceDesc desc, CUdevice dev, unsigned int flags)
-
 
 
 Creates a green context with a specified set of resources.
@@ -694,7 +535,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGreenCtxDestroy(CUgreenCtx hCtx)
 
 
-
 Destroys a green context.
 
 Destroys the green context, releasing the primary context of the device that this green context was created for. Any resources provisioned for this green context (that were initially available via the resource descriptor) are released as well. The API does not destroy streams created via cuGreenCtxStreamCreate, cuStreamCreate, or cuStreamCreateWithPriority. Users are expected to destroy these streams explicitly using cuStreamDestroy to avoid resource leaks. Once the green context is destroyed, any subsequent API calls involving these streams will return CUDA_ERROR_STREAM_DETACHED with the exception of the following APIs:
@@ -719,7 +559,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_CONTEXT_IS_DESTROYED
 
 CUresult cuGreenCtxGetDevResource(CUgreenCtx hCtx, CUdevResource *resource, CUdevResourceType type)
-
 
 
 Get green context resources.
@@ -748,7 +587,6 @@ CUDA_SUCCESS CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_IN
 CUresult cuGreenCtxGetId(CUgreenCtx greenCtx, unsigned long long *greenCtxId)
 
 
-
 Returns the unique Id associated with the green context supplied.
 
 Returns in `greenCtxId` the unique Id which is associated with a given green context. The Id is unique for the life of the program for this instance of CUDA. If green context is supplied as NULL and the current context is set to a green context, the Id of the current green context is returned.
@@ -758,6 +596,8 @@ See also
 cuGreenCtxCreate, cuGreenCtxDestroy, cuCtxGetId
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -773,7 +613,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_CONTEXT_IS_DESTROYED, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGreenCtxRecordEvent(CUgreenCtx hCtx, CUevent hEvent)
-
 
 
 Records an event.
@@ -804,7 +643,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGreenCtxStreamCreate(CUstream *phStream, CUgreenCtx greenCtx, unsigned int flags, int priority)
 
 
-
 Create a stream for use in the green context.
 
 Creates a stream for use in the specified green context `greenCtx` and returns a handle in `phStream`. The stream can be destroyed by calling cuStreamDestroy(). Note that the API ignores the context that is current to the calling thread and creates a stream in the specified green context `greenCtx`.
@@ -817,3 +655,138 @@ The supported values for `flags` are:
 Specifying `priority` affects the scheduling priority of work in the stream. Priorities provide a hint to preferentially run work with higher priority when possible, but do not preempt already-running work or provide any other functional guarantee on execution order. `priority` follows a convention where lower numbers represent higher priorities. ‘0’ represents default priority. The range of meaningful numerical priorities can be queried using cuCtxGetStreamPriorityRange. If the specified priority is outside the numerical range returned by cuCtxGetStreamPriorityRange, it will automatically be clamped to the lowest or the highest number in the range.
 
 See also
+
+cuStreamDestroy, cuGreenCtxCreate cuStreamCreate, cuStreamGetPriority, cuCtxGetStreamPriorityRange, cuStreamGetFlags, cuStreamGetDevice, cuStreamWaitEvent, cuStreamQuery, cuStreamSynchronize, cuStreamAddCallback, ::cudaStreamCreateWithPriority
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+In the current implementation, only compute kernels launched in priority streams are affected by the stream’s priority. Stream priorities have no effect on host-to-device and device-to-host memory operations.
+
+Parameters
+
+
+  * **phStream** – - Returned newly created stream
+
+  * **greenCtx** – - Green context for which to create the stream for
+
+  * **flags** – - Flags for stream creation. `CU_STREAM_NON_BLOCKING` must be specified.
+
+  * **priority** – - Stream priority. Lower numbers represent higher priorities. See cuCtxGetStreamPriorityRange for more information about meaningful stream priorities that can be passed.
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY
+
+CUresult cuGreenCtxWaitEvent(CUgreenCtx hCtx, CUevent hEvent)
+
+
+Make a green context wait on an event.
+
+Makes all future work submitted to green context `hCtx` wait for all work captured in `hEvent`. The synchronization will be performed on the device and will not block the calling CPU thread. See cuGreenCtxRecordEvent() or cuEventRecord(), for details on what is captured by an event.
+
+See also
+
+cuGreenCtxRecordEvent, cuStreamWaitEvent, cuCtxRecordEvent, cuCtxWaitEvent
+
+Note
+
+`hEvent` may be from a different context or device than `hCtx`.
+
+Note
+
+The API will return CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED and invalidate the capture if the specified event `hEvent` is part of an ongoing capture sequence or if the specified green context `hCtx` has a stream in the capture mode.
+
+Parameters
+
+
+  * **hCtx** – - Green context to wait
+
+  * **hEvent** – - Event to wait on
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED
+
+CUresult cuStreamGetDevResource(CUstream hStream, CUdevResource *resource, CUdevResourceType type)
+
+
+Get stream resources.
+
+Get the `type` resources available to the `hStream` and store them in `resource`.
+
+Note: The API will return CUDA_ERROR_INVALID_RESOURCE_TYPE is `type` is `CU_DEV_RESOURCE_TYPE_WORKQUEUE_CONFIG` or `CU_DEV_RESOURCE_TYPE_WORKQUEUE`.
+
+See also
+
+cuGreenCtxCreate, cuGreenCtxStreamCreate, cuStreamCreate, cuDevSmResourceSplitByCount, cuDevResourceGenerateDesc, ::cudaStreamGetDevResource
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **hStream** – - Stream to get resource for
+
+  * **resource** – - Output pointer to a CUdevResource structure
+
+  * **type** – - Type of resource to retrieve
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_RESOURCE_TYPE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
+
+CUresult cuStreamGetGreenCtx(CUstream hStream, CUgreenCtx *phCtx)
+
+
+Query the green context associated with a stream.
+
+Returns the CUDA green context that the stream is associated with, or NULL if the stream is not associated with any green context.
+
+The stream handle `hStream` can refer to any of the following:
+
+  * a stream created via any of the CUDA driver APIs such as cuStreamCreate, cuStreamCreateWithPriority and cuGreenCtxStreamCreate, or their runtime API equivalents such as ::cudaStreamCreate, ::cudaStreamCreateWithFlags and ::cudaStreamCreateWithPriority. If during stream creation the context that was active in the calling thread was obtained with cuCtxFromGreenCtx, that green context is returned in `phCtx`. Otherwise, `*phCtx` is set to NULL instead.
+
+  * special stream such as the NULL stream or CU_STREAM_LEGACY. In that case if context that is active in the calling thread was obtained with cuCtxFromGreenCtx, that green context is returned. Otherwise, `*phCtx` is set to NULL instead.
+
+
+Passing an invalid handle will result in undefined behavior.
+
+See also
+
+cuStreamDestroy, cuStreamCreate, cuStreamCreateWithPriority, cuStreamGetCtx, cuGreenCtxStreamCreate, cuStreamGetPriority, cuStreamGetFlags, cuStreamGetDevice, cuStreamWaitEvent, cuStreamQuery, cuStreamSynchronize, cuStreamAddCallback, ::cudaStreamCreate, ::cudaStreamCreateWithFlags
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Parameters
+
+
+  * **hStream** – - Handle to the stream to be queried
+
+  * **phCtx** – - Returned green context associated with the stream
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE,
+
+##  6.23.4. Typedefs
+
+typedef struct CUdevResourceDesc_st *CUdevResourceDesc
+
+
+An opaque descriptor handle. The descriptor encapsulates multiple created and configured resources. Created via cuDevResourceGenerateDesc

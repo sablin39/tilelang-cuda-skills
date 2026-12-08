@@ -1,9 +1,6 @@
 # 6.39. Stream Ordered Memory Allocator
 
-**Source:** group__CUDA__MALLOC__ASYNC.html
-
-
-#  6.39. Stream Ordered Memory Allocator
+**Source:** [group__CUDA__MALLOC__ASYNC.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MALLOC__ASYNC.html)
 
 This section describes the stream ordered memory allocator exposed by the low-level CUDA driver application programming interface.
 
@@ -17,97 +14,9 @@ The allocator is free to reallocate the memory as long as it can guarantee that 
 
 Whether or not a device supports the integrated stream ordered memory allocator may be queried by calling cuDeviceGetAttribute() with the device attribute CU_DEVICE_ATTRIBUTE_MEMORY_POOLS_SUPPORTED
 
-Functions
-
-CUresult cuMemAllocAsync(CUdeviceptr *dptr, size_t bytesize, CUstream hStream)
-
-
-Allocates memory with stream ordered semantics.
-
-CUresult cuMemAllocFromPoolAsync(CUdeviceptr *dptr, size_t bytesize, CUmemoryPool pool, CUstream hStream)
-
-
-Allocates memory from a specified pool with stream ordered semantics.
-
-CUresult cuMemFreeAsync(CUdeviceptr dptr, CUstream hStream)
-
-
-Frees memory with stream ordered semantics.
-
-CUresult cuMemGetDefaultMemPool(CUmemoryPool *pool_out, CUmemLocation *location, CUmemAllocationType type)
-
-
-Returns the default memory pool for a given location and allocation type.
-
-CUresult cuMemGetMemPool(CUmemoryPool *pool, CUmemLocation *location, CUmemAllocationType type)
-
-
-Gets the current memory pool for a memory location and of a particular allocation type.
-
-CUresult cuMemPoolCreate(CUmemoryPool *pool, const CUmemPoolProps *poolProps)
-
-
-Creates a memory pool.
-
-CUresult cuMemPoolDestroy(CUmemoryPool pool)
-
-
-Destroys the specified memory pool.
-
-CUresult cuMemPoolExportPointer(CUmemPoolPtrExportData *shareData_out, CUdeviceptr ptr)
-
-
-Export data to share a memory pool allocation between processes.
-
-CUresult cuMemPoolExportToShareableHandle(void *handle_out, CUmemoryPool pool, CUmemAllocationHandleType handleType, unsigned long long flags)
-
-
-Exports a memory pool to the requested handle type.
-
-CUresult cuMemPoolGetAccess(CUmemAccess_flags *flags, CUmemoryPool memPool, CUmemLocation *location)
-
-
-Returns the accessibility of a pool from a device.
-
-CUresult cuMemPoolGetAttribute(CUmemoryPool pool, CUmemPool_attribute attr, void *value)
-
-
-Gets attributes of a memory pool.
-
-CUresult cuMemPoolImportFromShareableHandle(CUmemoryPool *pool_out, void *handle, CUmemAllocationHandleType handleType, unsigned long long flags)
-
-
-imports a memory pool from a shared handle.
-
-CUresult cuMemPoolImportPointer(CUdeviceptr *ptr_out, CUmemoryPool pool, CUmemPoolPtrExportData *shareData)
-
-
-Import a memory pool allocation from another process.
-
-CUresult cuMemPoolSetAccess(CUmemoryPool pool, const CUmemAccessDesc *map, size_t count)
-
-
-Controls visibility of pools between devices.
-
-CUresult cuMemPoolSetAttribute(CUmemoryPool pool, CUmemPool_attribute attr, void *value)
-
-
-Sets attributes of a memory pool.
-
-CUresult cuMemPoolTrimTo(CUmemoryPool pool, size_t minBytesToKeep)
-
-
-Tries to release memory back to the OS.
-
-CUresult cuMemSetMemPool(CUmemLocation *location, CUmemAllocationType type, CUmemoryPool pool)
-
-
-Sets the current memory pool for a memory location and allocation type.
-
 ##  6.39.3. Functions
 
 CUresult cuMemAllocAsync(CUdeviceptr *dptr, size_t bytesize, CUstream hStream)
-
 
 
 Allocates memory with stream ordered semantics.
@@ -146,7 +55,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT (default stream specified with no current context), CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuMemAllocFromPoolAsync(CUdeviceptr *dptr, size_t bytesize, CUmemoryPool pool, CUstream hStream)
-
 
 
 Allocates memory from a specified pool with stream ordered semantics.
@@ -189,7 +97,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemFreeAsync(CUdeviceptr dptr, CUstream hStream)
 
 
-
 Frees memory with stream ordered semantics.
 
 Inserts a free operation into `hStream`. The allocation must not be accessed after stream execution reaches the free. After this API returns, accessing the memory from any subsequent work launched on the GPU or querying its pointer attributes results in undefined behavior.
@@ -214,7 +121,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuMemGetDefaultMemPool(CUmemoryPool *pool_out, CUmemLocation *location, CUmemAllocationType type)
 
 
-
 Returns the default memory pool for a given location and allocation type.
 
 The memory location can be of one of CU_MEM_LOCATION_TYPE_DEVICE, CU_MEM_LOCATION_TYPE_HOST, CU_MEM_LOCATION_TYPE_HOST_NUMA, or CU_MEM_LOCATION_TYPE_DEVICE_LOCALITY_DOMAIN. The allocation type can be one of CU_MEM_ALLOCATION_TYPE_PINNED or CU_MEM_ALLOCATION_TYPE_MANAGED. When the allocation type is CU_MEM_ALLOCATION_TYPE_MANAGED, the location type can also be CU_MEM_LOCATION_TYPE_NONE to indicate no preferred location for the managed memory pool. CU_MEM_ALLOCATION_TYPE_MANAGED can not be used with CU_MEM_LOCATION_TYPE_DEVICE_LOCALITY_DOMAIN.
@@ -225,13 +131,14 @@ cuMemAllocAsync, cuMemPoolTrimTo, cuMemPoolGetAttribute, cuMemPoolSetAttribute, 
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Returns
 
 
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuMemGetMemPool(CUmemoryPool *pool, CUmemLocation *location, CUmemAllocationType type)
-
 
 
 Gets the current memory pool for a memory location and of a particular allocation type.
@@ -250,7 +157,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuMemPoolCreate(CUmemoryPool *pool, const CUmemPoolProps *poolProps)
-
 
 
 Creates a memory pool.
@@ -291,7 +197,6 @@ CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_O
 CUresult cuMemPoolDestroy(CUmemoryPool pool)
 
 
-
 Destroys the specified memory pool.
 
 If any pointers obtained from this pool haven’t been freed or the pool has free operations that haven’t completed when cuMemPoolDestroy is invoked, the function will return immediately and the resources associated with the pool will be released automatically once there are no more outstanding allocations.
@@ -312,7 +217,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemPoolExportPointer(CUmemPoolPtrExportData *shareData_out, CUdeviceptr ptr)
-
 
 
 Export data to share a memory pool allocation between processes.
@@ -337,7 +241,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuMemPoolExportToShareableHandle(void *handle_out, CUmemoryPool pool, CUmemAllocationHandleType handleType, unsigned long long flags)
-
 
 
 Exports a memory pool to the requested handle type.
@@ -372,7 +275,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_O
 CUresult cuMemPoolGetAccess(CUmemAccess_flags *flags, CUmemoryPool memPool, CUmemLocation *location)
 
 
-
 Returns the accessibility of a pool from a device.
 
 Returns the accessibility of the pool’s memory from the specified location.
@@ -392,7 +294,6 @@ Parameters
 
 
 CUresult cuMemPoolGetAttribute(CUmemoryPool pool, CUmemPool_attribute attr, void *value)
-
 
 
 Gets attributes of a memory pool.
@@ -459,7 +360,6 @@ CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 CUresult cuMemPoolImportFromShareableHandle(CUmemoryPool *pool_out, void *handle, CUmemAllocationHandleType handleType, unsigned long long flags)
 
 
-
 imports a memory pool from a shared handle.
 
 Specific allocations can be imported from the imported pool with cuMemPoolImportPointer.
@@ -494,7 +394,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_O
 CUresult cuMemPoolImportPointer(CUdeviceptr *ptr_out, CUmemoryPool pool, CUmemPoolPtrExportData *shareData)
 
 
-
 Import a memory pool allocation from another process.
 
 Returns in `ptr_out` a pointer to the imported memory. The imported memory must not be accessed before the allocation operation completes in the exporting process. The imported memory must be freed from all importing processes before being freed in the exporting process. The pointer may be freed with cuMemFree or cuMemFreeAsync. If cuMemFreeAsync is used, the free must be completed on the importing process before the free operation on the exporting process.
@@ -525,7 +424,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_O
 CUresult cuMemPoolSetAccess(CUmemoryPool pool, const CUmemAccessDesc *map, size_t count)
 
 
-
 Controls visibility of pools between devices.
 
 See also
@@ -548,7 +446,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuMemPoolSetAttribute(CUmemoryPool pool, CUmemPool_attribute attr, void *value)
-
 
 
 Sets attributes of a memory pool.
@@ -590,7 +487,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuMemPoolTrimTo(CUmemoryPool pool, size_t minBytesToKeep)
 
 
-
 Tries to release memory back to the OS.
 
 Releases memory back to the OS until the pool contains fewer than minBytesToKeep reserved bytes, or there is no more memory that the allocator can safely release. The allocator cannot release OS allocations that back outstanding asynchronous allocations. The OS allocations may happen at different granularity from the user allocations.
@@ -621,7 +517,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuMemSetMemPool(CUmemLocation *location, CUmemAllocationType type, CUmemoryPool pool)
-
 
 
 Sets the current memory pool for a memory location and allocation type.

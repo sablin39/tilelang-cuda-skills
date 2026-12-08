@@ -1,9 +1,6 @@
 # 6.9. Direct3D 9 Interoperability
 
-**Source:** group__CUDART__D3D9.html
-
-
-#  6.9. Direct3D 9 Interoperability
+**Source:** [group__CUDART__D3D9.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__D3D9.html)
 
 impl_private
 
@@ -11,44 +8,9 @@ impl_private
 
 This section describes the Direct3D 9 interoperability functions of the CUDA runtime application programming interface. Note that mapping of Direct3D 9 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
-Enumerations
-
-cudaD3D9DeviceList
-
-
-CUDA devices corresponding to a D3D9 device.
-
-Functions
-
-__host__ cudaError_t cudaD3D9GetDevice(int *device, const char *pszAdapterName)
-
-
-Gets the device number for an adapter.
-
-__host__ cudaError_t cudaD3D9GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, IDirect3DDevice9 *pD3D9Device, enum cudaD3D9DeviceList deviceList)
-
-
-Gets the CUDA devices corresponding to a Direct3D 9 device.
-
-__host__ cudaError_t cudaD3D9GetDirect3DDevice(IDirect3DDevice9 **ppD3D9Device)
-
-
-Gets the Direct3D device against which the current CUDA context was created.
-
-__host__ cudaError_t cudaD3D9SetDirect3DDevice(IDirect3DDevice9 *pD3D9Device, int device=-1)
-
-
-Sets the Direct3D 9 device to use for interoperability with a CUDA device.
-
-__host__ cudaError_t cudaGraphicsD3D9RegisterResource(struct cudaGraphicsResource **resource, IDirect3DResource9 *pD3DResource, unsigned int flags)
-
-
-Register a Direct3D 9 resource for access by CUDA.
-
 ##  6.9.1. Enumerations
 
 enum cudaD3D9DeviceList
-
 
 
 CUDA devices corresponding to a D3D9 device.
@@ -58,11 +20,9 @@ _Values:_
 enumerator cudaD3D9DeviceListAll = 1
 
 
-
 The CUDA devices for all GPUs used by a D3D9 device.
 
 enumerator cudaD3D9DeviceListCurrentFrame = 2
-
 
 
 The CUDA devices for the GPUs used by a D3D9 device in its currently rendering frame.
@@ -70,13 +30,11 @@ The CUDA devices for the GPUs used by a D3D9 device in its currently rendering f
 enumerator cudaD3D9DeviceListNextFrame = 3
 
 
-
 The CUDA devices for the GPUs to be used by a D3D9 device in the next frame
 
 ##  6.9.2. Functions
 
 __host__ cudaError_t cudaD3D9GetDevice(int *device, const char *pszAdapterName)
-
 
 
 Gets the device number for an adapter.
@@ -88,6 +46,8 @@ See also
 cudaD3D9SetDirect3DDevice, cudaGraphicsD3D9RegisterResource, ::cuD3D9GetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -105,7 +65,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 __host__ cudaError_t cudaD3D9GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, IDirect3DDevice9 *pD3D9Device, enum cudaD3D9DeviceList deviceList)
 
 
-
 Gets the CUDA devices corresponding to a Direct3D 9 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices corresponding to the Direct3D 9 device `pD3D9Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the the CUDA-compatible devices corresponding to the Direct3D 9 device `pD3D9Device`.
@@ -117,6 +76,8 @@ See also
 cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuD3D9GetDevices
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -140,7 +101,6 @@ cudaSuccess, cudaErrorNoDevice, cudaErrorUnknown
 __host__ cudaError_t cudaD3D9GetDirect3DDevice(IDirect3DDevice9 **ppD3D9Device)
 
 
-
 Gets the Direct3D device against which the current CUDA context was created.
 
 Returns in `*ppD3D9Device` the Direct3D device against which this CUDA context was created in cudaD3D9SetDirect3DDevice().
@@ -150,6 +110,8 @@ See also
 cudaD3D9SetDirect3DDevice, ::cuD3D9GetDirect3DDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -162,7 +124,6 @@ Returns
 cudaSuccess, cudaErrorInvalidGraphicsContext, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9SetDirect3DDevice(IDirect3DDevice9 *pD3D9Device, int device = -1)
-
 
 
 Sets the Direct3D 9 device to use for interoperability with a CUDA device.
@@ -183,6 +144,8 @@ cudaD3D9GetDevice, cudaGraphicsD3D9RegisterResource, cudaDeviceReset
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -197,7 +160,6 @@ Returns
 cudaSuccess, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorSetOnActiveProcess
 
 __host__ cudaError_t cudaGraphicsD3D9RegisterResource(struct cudaGraphicsResource **resource, IDirect3DResource9 *pD3DResource, unsigned int flags)
-
 
 
 Register a Direct3D 9 resource for access by CUDA.
@@ -283,6 +245,8 @@ See also
 cudaD3D9SetDirect3DDevice, cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuGraphicsD3D9RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

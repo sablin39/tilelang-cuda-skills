@@ -1,53 +1,12 @@
 # 6.15. Event Management
 
-**Source:** group__CUDA__EVENT.html
-
-
-#  6.15. Event Management
+**Source:** [group__CUDA__EVENT.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EVENT.html)
 
 This section describes the event management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuEventCreate(CUevent *phEvent, unsigned int Flags)
-
-
-Creates an event.
-
-CUresult cuEventDestroy(CUevent hEvent)
-
-
-Destroys an event.
-
-CUresult cuEventElapsedTime(float *pMilliseconds, CUevent hStart, CUevent hEnd)
-
-
-Computes the elapsed time between two events.
-
-CUresult cuEventQuery(CUevent hEvent)
-
-
-Queries an event's status.
-
-CUresult cuEventRecord(CUevent hEvent, CUstream hStream)
-
-
-Records an event.
-
-CUresult cuEventRecordWithFlags(CUevent hEvent, CUstream hStream, unsigned int flags)
-
-
-Records an event.
-
-CUresult cuEventSynchronize(CUevent hEvent)
-
-
-Waits for an event to complete.
 
 ##  6.15.1. Functions
 
 CUresult cuEventCreate(CUevent *phEvent, unsigned int Flags)
-
 
 
 Creates an event.
@@ -69,6 +28,8 @@ cuEventRecord, cuEventQuery, cuEventSynchronize, cuEventDestroy, cuEventElapsedT
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -85,7 +46,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuEventDestroy(CUevent hEvent)
 
 
-
 Destroys an event.
 
 Destroys the event specified by `hEvent`.
@@ -98,6 +58,8 @@ cuEventCreate, cuEventRecord, cuEventQuery, cuEventSynchronize, cuEventElapsedTi
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -109,7 +71,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuEventElapsedTime(float *pMilliseconds, CUevent hStart, CUevent hEnd)
-
 
 
 Computes the elapsed time between two events.
@@ -125,6 +86,8 @@ See also
 cuEventCreate, cuEventRecord, cuEventQuery, cuEventSynchronize, cuEventDestroy, ::cudaEventElapsedTime
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -144,7 +107,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuEventQuery(CUevent hEvent)
 
 
-
 Queries an event’s status.
 
 Queries the status of all work currently captured by `hEvent`. See cuEventRecord() for details on what is captured by an event.
@@ -159,6 +121,8 @@ cuEventCreate, cuEventRecord, cuEventSynchronize, cuEventDestroy, cuEventElapsed
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -170,7 +134,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_READY
 
 CUresult cuEventRecord(CUevent hEvent, CUstream hStream)
-
 
 
 Records an event.
@@ -189,6 +152,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -203,7 +168,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuEventRecordWithFlags(CUevent hEvent, CUstream hStream, unsigned int flags)
-
 
 
 Records an event.
@@ -229,6 +193,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -247,7 +213,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuEventSynchronize(CUevent hEvent)
 
 
-
 Waits for an event to complete.
 
 Waits until the completion of all work currently captured in `hEvent`. See cuEventRecord() for details on what is captured by an event.
@@ -259,6 +224,8 @@ See also
 cuEventCreate, cuEventRecord, cuEventQuery, cuEventDestroy, cuEventElapsedTime, ::cudaEventSynchronize
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

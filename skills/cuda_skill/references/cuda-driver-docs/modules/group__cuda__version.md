@@ -1,23 +1,12 @@
 # 6.47. Version Management
 
-**Source:** group__CUDA__VERSION.html
-
-
-#  6.47. Version Management
+**Source:** [group__CUDA__VERSION.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__VERSION.html)
 
 This section describes the version management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuDriverGetVersion(int *driverVersion)
-
-
-Returns the latest CUDA version supported by driver.
 
 ##  6.47.1. Functions
 
 CUresult cuDriverGetVersion(int *driverVersion)
-
 
 
 Returns the latest CUDA version supported by driver.
@@ -31,6 +20,8 @@ See also
 ::cudaDriverGetVersion, ::cudaRuntimeGetVersion
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

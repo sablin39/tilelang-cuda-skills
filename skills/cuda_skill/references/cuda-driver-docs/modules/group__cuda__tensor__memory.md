@@ -1,45 +1,14 @@
 # 6.42. Tensor Map Object Managment
 
-**Source:** group__CUDA__TENSOR__MEMORY.html
-
-
-#  6.42. Tensor Map Object Managment
+**Source:** [group__CUDA__TENSOR__MEMORY.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__TENSOR__MEMORY.html)
 
 This section describes the tensor map object management functions of the low-level CUDA driver application programming interface.
 
 The tensor core API is only supported on devices of compute capability 9.0 or higher.
 
-Functions
-
-CUresult cuTensorMapEncodeIm2col(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, const int *pixelBoxLowerCorner, const int *pixelBoxUpperCorner, cuuint32_t channelsPerPixel, cuuint32_t pixelsPerColumn, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
-
-Create a tensor map descriptor object representing im2col memory region.
-
-CUresult cuTensorMapEncodeIm2colWide(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, int pixelBoxLowerCornerWidth, int pixelBoxUpperCornerWidth, cuuint32_t channelsPerPixel, cuuint32_t pixelsPerColumn, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapIm2ColWideMode mode, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
-
-Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
-
-CUresult cuTensorMapEncodeTiled(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, const cuuint32_t *boxDim, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
-
-Create a tensor map descriptor object representing tiled memory region.
-
-CUresult cuTensorMapReplaceAddress(CUtensorMap *tensorMap, void *globalAddress)
-
-
-Modify an existing tensor map descriptor with an updated global address.
-
-CUresult cuTensorMapSetAllocationClass(CUtensorMap *tensorMap, CUtensorMapAllocClass allocClass, CUtensorMapAllocClass *outAllocClass)
-
-
-Sets the allocation class of an already-encoded tensor map.
-
 ##  6.42.1. Functions
 
 CUresult cuTensorMapEncodeIm2col(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, const int *pixelBoxLowerCorner, const int *pixelBoxUpperCorner, cuuint32_t channelsPerPixel, cuuint32_t pixelsPerColumn, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
 
 
 Create a tensor map descriptor object representing im2col memory region.
@@ -128,8 +97,8 @@ CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B copies ‘16 x U4’ packed values to memor
   * `interleave` specifies the interleaved layout of type CUtensorMapInterleave, which is defined as:
 
         typedef enum CUtensorMapInterleave_enum {
-            CU_TENSOR_MAP_INTERLEAVE_NONE = 0
-            CU_TENSOR_MAP_INTERLEAVE_16B
+            CU_TENSOR_MAP_INTERLEAVE_NONE = 0,
+            CU_TENSOR_MAP_INTERLEAVE_16B,
             CU_TENSOR_MAP_INTERLEAVE_32B
         } CUtensorMapInterleave;
 
@@ -144,7 +113,7 @@ TMA supports interleaved layouts like NC/8HWC8 where C8 utilizes 16 bytes in mem
   * `swizzle`, which specifies the shared memory bank swizzling pattern, has to be of type CUtensorMapSwizzle which is defined as:
 
         typedef enum CUtensorMapSwizzle_enum {
-            CU_TENSOR_MAP_SWIZZLE_NONE = 0
+            CU_TENSOR_MAP_SWIZZLE_NONE = 0,
             CU_TENSOR_MAP_SWIZZLE_32B,                   // Swizzle 16B chunks within 32B  span
             CU_TENSOR_MAP_SWIZZLE_64B,                   // Swizzle 16B chunks within 64B  span
             CU_TENSOR_MAP_SWIZZLE_128B,                  // Swizzle 16B chunks within 128B span
@@ -172,9 +141,9 @@ Data are organized in a specific order in global memory; however, this may not m
   * `l2Promotion` specifies L2 fetch size which indicates the byte granularity at which L2 requests are filled from DRAM. It must be of type CUtensorMapL2promotion, which is defined as:
 
         typedef enum CUtensorMapL2promotion_enum {
-            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0
-            CU_TENSOR_MAP_L2_PROMOTION_L2_64B
-            CU_TENSOR_MAP_L2_PROMOTION_L2_128B
+            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_64B,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_128B,
             CU_TENSOR_MAP_L2_PROMOTION_L2_256B
         } CUtensorMapL2promotion;
 
@@ -182,7 +151,7 @@ Data are organized in a specific order in global memory; however, this may not m
   * `oobFill`, which indicates whether zero or a special NaN constant should be used to fill out-of-bound elements, must be of type CUtensorMapFloatOOBfill which is defined as:
 
         typedef enum CUtensorMapFloatOOBfill_enum {
-            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0
+            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0,
             CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
         } CUtensorMapFloatOOBfill;
 
@@ -234,7 +203,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTensorMapEncodeIm2colWide(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, int pixelBoxLowerCornerWidth, int pixelBoxUpperCornerWidth, cuuint32_t channelsPerPixel, cuuint32_t pixelsPerColumn, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapIm2ColWideMode mode, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
 
 
 Create a tensor map descriptor object representing im2col memory region, but where the elements are exclusively loaded along the W dimension.
@@ -300,7 +268,6 @@ CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B copies ‘16 x U4’ packed values to memor
             assert(globalStrides[i] >= globalDim[i]);
 
 
-
 `pixelBoxLowerCornerWidth` specifies the coordinate offset W of the bounding box from left corner. The offset must be within range [-32768, 32767].
 
   * `pixelBoxUpperCornerWidth` specifies the coordinate offset W of the bounding box from right corner. The offset must be within range [-32768, 32767].
@@ -317,8 +284,8 @@ The bounding box specified by `pixelBoxLowerCornerWidth` and `pixelBoxUpperCorne
   * `interleave` specifies the interleaved layout of type CUtensorMapInterleave, which is defined as:
 
         typedef enum CUtensorMapInterleave_enum {
-            CU_TENSOR_MAP_INTERLEAVE_NONE = 0
-            CU_TENSOR_MAP_INTERLEAVE_16B
+            CU_TENSOR_MAP_INTERLEAVE_NONE = 0,
+            CU_TENSOR_MAP_INTERLEAVE_16B,
             CU_TENSOR_MAP_INTERLEAVE_32B
         } CUtensorMapInterleave;
 
@@ -330,7 +297,7 @@ TMA supports interleaved layouts like NC/8HWC8 where C8 utilizes 16 bytes in mem
 
   * `mode`, which describes loading of elements loaded along the W dimension, has to be one of the following CUtensorMapIm2ColWideMode types:
 
-        CU_TENSOR_MAP_IM2COL_WIDE_MODE_W
+        CU_TENSOR_MAP_IM2COL_WIDE_MODE_W,
         CU_TENSOR_MAP_IM2COL_WIDE_MODE_W128
 
 
@@ -361,9 +328,9 @@ Additionally, ::CU_TENSOR_MAP_SWIZZLE_96B is supported only when `mode` is CU_TE
   * `l2Promotion` specifies L2 fetch size which indicates the byte granularity at which L2 requests are filled from DRAM. It must be of type CUtensorMapL2promotion, which is defined as:
 
         typedef enum CUtensorMapL2promotion_enum {
-            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0
-            CU_TENSOR_MAP_L2_PROMOTION_L2_64B
-            CU_TENSOR_MAP_L2_PROMOTION_L2_128B
+            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_64B,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_128B,
             CU_TENSOR_MAP_L2_PROMOTION_L2_256B
         } CUtensorMapL2promotion;
 
@@ -371,7 +338,7 @@ Additionally, ::CU_TENSOR_MAP_SWIZZLE_96B is supported only when `mode` is CU_TE
   * `oobFill`, which indicates whether zero or a special NaN constant should be used to fill out-of-bound elements, must be of type CUtensorMapFloatOOBfill which is defined as:
 
         typedef enum CUtensorMapFloatOOBfill_enum {
-            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0
+            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0,
             CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
         } CUtensorMapFloatOOBfill;
 
@@ -425,7 +392,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTensorMapEncodeTiled(CUtensorMap *tensorMap, CUtensorMapDataType tensorDataType, cuuint32_t tensorRank, void *globalAddress, const cuuint64_t *globalDim, const cuuint64_t *globalStrides, const cuuint32_t *boxDim, const cuuint32_t *elementStrides, CUtensorMapInterleave interleave, CUtensorMapSwizzle swizzle, CUtensorMapL2promotion l2Promotion, CUtensorMapFloatOOBfill oobFill)
-
 
 
 Create a tensor map descriptor object representing tiled memory region.
@@ -491,7 +457,6 @@ CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B copies ‘16 x U4’ packed values to memor
             assert(globalStrides[i] >= globalDim[i]);
 
 
-
 `boxDim` array, which specifies number of elements to be traversed along each of the `tensorRank` dimensions, must be non-zero and less than or equal to 256. Additionally, the following requirements need to be met:
 
   * When `interleave` is CU_TENSOR_MAP_INTERLEAVE_NONE, { `boxDim`[0] * elementSizeInBytes( `tensorDataType` ) } must be a multiple of 16 bytes.
@@ -504,8 +469,8 @@ CU_TENSOR_MAP_DATA_TYPE_16U4_ALIGN8B copies ‘16 x U4’ packed values to memor
   * `interleave` specifies the interleaved layout of type CUtensorMapInterleave, which is defined as:
 
         typedef enum CUtensorMapInterleave_enum {
-            CU_TENSOR_MAP_INTERLEAVE_NONE = 0
-            CU_TENSOR_MAP_INTERLEAVE_16B
+            CU_TENSOR_MAP_INTERLEAVE_NONE = 0,
+            CU_TENSOR_MAP_INTERLEAVE_16B,
             CU_TENSOR_MAP_INTERLEAVE_32B
         } CUtensorMapInterleave;
 
@@ -520,7 +485,7 @@ TMA supports interleaved layouts like NC/8HWC8 where C8 utilizes 16 bytes in mem
   * `swizzle`, which specifies the shared memory bank swizzling pattern, has to be of type CUtensorMapSwizzle which is defined as:
 
         typedef enum CUtensorMapSwizzle_enum {
-            CU_TENSOR_MAP_SWIZZLE_NONE = 0
+            CU_TENSOR_MAP_SWIZZLE_NONE = 0,
             CU_TENSOR_MAP_SWIZZLE_32B,                   // Swizzle 16B chunks within 32B  span
             CU_TENSOR_MAP_SWIZZLE_64B,                   // Swizzle 16B chunks within 64B  span
             CU_TENSOR_MAP_SWIZZLE_128B,                  // Swizzle 16B chunks within 128B span
@@ -548,9 +513,9 @@ Data are organized in a specific order in global memory; however, this may not m
   * `l2Promotion` specifies L2 fetch size which indicates the byte granurality at which L2 requests is filled from DRAM. It must be of type CUtensorMapL2promotion, which is defined as:
 
         typedef enum CUtensorMapL2promotion_enum {
-            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0
-            CU_TENSOR_MAP_L2_PROMOTION_L2_64B
-            CU_TENSOR_MAP_L2_PROMOTION_L2_128B
+            CU_TENSOR_MAP_L2_PROMOTION_NONE = 0,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_64B,
+            CU_TENSOR_MAP_L2_PROMOTION_L2_128B,
             CU_TENSOR_MAP_L2_PROMOTION_L2_256B
         } CUtensorMapL2promotion;
 
@@ -558,7 +523,7 @@ Data are organized in a specific order in global memory; however, this may not m
   * `oobFill`, which indicates whether zero or a special NaN constant should be used to fill out-of-bound elements, must be of type CUtensorMapFloatOOBfill which is defined as:
 
         typedef enum CUtensorMapFloatOOBfill_enum {
-            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0
+            CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE = 0,
             CU_TENSOR_MAP_FLOAT_OOB_FILL_NAN_REQUEST_ZERO_FMA
         } CUtensorMapFloatOOBfill;
 
@@ -606,7 +571,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTensorMapReplaceAddress(CUtensorMap *tensorMap, void *globalAddress)
 
 
-
 Modify an existing tensor map descriptor with an updated global address.
 
 Modifies the descriptor for Tensor Memory Access (TMA) object passed in `tensorMap` with an updated `globalAddress`.
@@ -631,7 +595,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTensorMapSetAllocationClass(CUtensorMap *tensorMap, CUtensorMapAllocClass allocClass, CUtensorMapAllocClass *outAllocClass)
-
 
 
 Sets the allocation class of an already-encoded tensor map.

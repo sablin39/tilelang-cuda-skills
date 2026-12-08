@@ -1,28 +1,12 @@
 # 6.29. Module Management [DEPRECATED]
 
-**Source:** group__CUDA__MODULE__DEPRECATED.html
-
-
-#  6.29. Module Management [DEPRECATED]
+**Source:** [group__CUDA__MODULE__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MODULE__DEPRECATED.html)
 
 This section describes the deprecated module management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuModuleGetSurfRef(CUsurfref *pSurfRef, CUmodule hmod, const char *name)
-
-
-Returns a handle to a surface reference.
-
-CUresult cuModuleGetTexRef(CUtexref *pTexRef, CUmodule hmod, const char *name)
-
-
-Returns a handle to a texture reference.
 
 ##  6.29.1. Functions
 
 CUresult cuModuleGetSurfRef(CUsurfref *pSurfRef, CUmodule hmod, const char *name)
-
 
 
 Returns a handle to a surface reference.
@@ -37,6 +21,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -56,7 +42,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleGetTexRef(CUtexref *pTexRef, CUmodule hmod, const char *name)
 
 
-
 Returns a handle to a texture reference.
 
 Deprecated:
@@ -69,6 +54,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetSurfRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,100 +1,12 @@
 # 6.28. Module Management
 
-**Source:** group__CUDA__MODULE.html
-
-
-#  6.28. Module Management
+**Source:** [group__CUDA__MODULE.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MODULE.html)
 
 This section describes the module management functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUmoduleLoadingMode
-
-
-CUDA Lazy Loading status.
-
-Functions
-
-CUresult cuLinkAddData(CUlinkState state, CUjitInputType type, void *data, size_t size, const char *name, unsigned int numOptions, CUjit_option *options, void **optionValues)
-
-
-Add an input to a pending linker invocation.
-
-CUresult cuLinkAddFile(CUlinkState state, CUjitInputType type, const char *path, unsigned int numOptions, CUjit_option *options, void **optionValues)
-
-
-Add a file input to a pending linker invocation.
-
-CUresult cuLinkComplete(CUlinkState state, void **cubinOut, size_t *sizeOut)
-
-
-Complete a pending linker invocation.
-
-CUresult cuLinkCreate(unsigned int numOptions, CUjit_option *options, void **optionValues, CUlinkState *stateOut)
-
-
-Creates a pending JIT linker invocation.
-
-CUresult cuLinkDestroy(CUlinkState state)
-
-
-Destroys state for a JIT linker invocation.
-
-CUresult cuModuleEnumerateFunctions(CUfunction *functions, unsigned int numFunctions, CUmodule mod)
-
-
-Returns the function handles within a module.
-
-CUresult cuModuleGetFunction(CUfunction *hfunc, CUmodule hmod, const char *name)
-
-
-Returns a function handle.
-
-CUresult cuModuleGetFunctionCount(unsigned int *count, CUmodule mod)
-
-
-Returns the number of functions within a module.
-
-CUresult cuModuleGetGlobal(CUdeviceptr *dptr, size_t *bytes, CUmodule hmod, const char *name)
-
-
-Returns a global pointer from a module.
-
-CUresult cuModuleGetLoadingMode(CUmoduleLoadingMode *mode)
-
-
-Query lazy loading mode.
-
-CUresult cuModuleLoad(CUmodule *module, const char *fname)
-
-
-Loads a compute module.
-
-CUresult cuModuleLoadData(CUmodule *module, const void *image)
-
-
-Load a module's data.
-
-CUresult cuModuleLoadDataEx(CUmodule *module, const void *image, unsigned int numOptions, CUjit_option *options, void **optionValues)
-
-
-Load a module's data with options.
-
-CUresult cuModuleLoadFatBinary(CUmodule *module, const void *fatCubin)
-
-
-Load a module's data.
-
-CUresult cuModuleUnload(CUmodule hmod)
-
-
-Unloads a module.
 
 ##  6.28.1. Enumerations
 
 enum CUmoduleLoadingMode
-
 
 
 CUDA Lazy Loading status.
@@ -104,11 +16,9 @@ _Values:_
 enumerator CU_MODULE_EAGER_LOADING = 0x1
 
 
-
 Lazy Kernel Loading is not enabled.
 
 enumerator CU_MODULE_LAZY_LOADING = 0x2
-
 
 
 Lazy Kernel Loading is enabled.
@@ -116,7 +26,6 @@ Lazy Kernel Loading is enabled.
 ##  6.28.2. Functions
 
 CUresult cuLinkAddData(CUlinkState state, CUjitInputType type, void *data, size_t size, const char *name, unsigned int numOptions, CUjit_option *options, void **optionValues)
-
 
 
 Add an input to a pending linker invocation.
@@ -161,7 +70,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_IN
 CUresult cuLinkAddFile(CUlinkState state, CUjitInputType type, const char *path, unsigned int numOptions, CUjit_option *options, void **optionValues)
 
 
-
 Add a file input to a pending linker invocation.
 
 No reference is retained to any inputs after this call returns.
@@ -202,7 +110,6 @@ CUDA_SUCCESS, CUDA_ERROR_FILE_NOT_FOUND CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_IN
 CUresult cuLinkComplete(CUlinkState state, void **cubinOut, size_t *sizeOut)
 
 
-
 Complete a pending linker invocation.
 
 Completes the pending linker action and returns the cubin image for the linked device code, which can be used with cuModuleLoadData. The cubin is owned by `state`, so it should be loaded before `state` is destroyed via cuLinkDestroy. This call does not destroy `state`.
@@ -229,7 +136,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 CUresult cuLinkCreate(unsigned int numOptions, CUjit_option *options, void **optionValues, CUlinkState *stateOut)
 
 
-
 Creates a pending JIT linker invocation.
 
 If the call is successful, the caller owns the returned CUlinkState, which should eventually be destroyed with cuLinkDestroy. The device code machine size (32 or 64 bit) will match the calling application.
@@ -249,6 +155,8 @@ Note
 For LTO-IR input, only LTO-IR compiled with toolkits prior to CUDA 12.0 will be accepted
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -270,7 +178,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLinkDestroy(CUlinkState state)
 
 
-
 Destroys state for a JIT linker invocation.
 
 See also
@@ -288,7 +195,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuModuleEnumerateFunctions(CUfunction *functions, unsigned int numFunctions, CUmodule mod)
-
 
 
 Returns the function handles within a module.
@@ -317,7 +223,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_
 CUresult cuModuleGetFunction(CUfunction *hfunc, CUmodule hmod, const char *name)
 
 
-
 Returns a function handle.
 
 Returns in `*hfunc` the handle of the function of name `name` located in module `hmod`. If no function of that name exists, cuModuleGetFunction() returns CUDA_ERROR_NOT_FOUND.
@@ -327,6 +232,8 @@ See also
 cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -344,7 +251,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_FOUND
 
 CUresult cuModuleGetFunctionCount(unsigned int *count, CUmodule mod)
-
 
 
 Returns the number of functions within a module.
@@ -367,7 +273,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 CUresult cuModuleGetGlobal(CUdeviceptr *dptr, size_t *bytes, CUmodule hmod, const char *name)
 
 
-
 Returns a global pointer from a module.
 
 Returns in `*dptr` and `*bytes` the base pointer and size of the global of name `name` located in module `hmod`. If no variable of that name exists, cuModuleGetGlobal() returns CUDA_ERROR_NOT_FOUND. One of the parameters `dptr` or `bytes` (not both) can be NULL in which case it is ignored.
@@ -377,6 +282,8 @@ See also
 cuModuleGetFunction, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload, ::cudaGetSymbolAddress, ::cudaGetSymbolSize
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -398,16 +305,17 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleGetLoadingMode(CUmoduleLoadingMode *mode)
 
 
-
 Query lazy loading mode.
 
 Returns lazy loading mode Module loading mode is controlled by CUDA_MODULE_LOADING env variable
 
 See also
 
-cuModuleLoad
+cuModuleLoad,
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -417,10 +325,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuModuleLoad(CUmodule *module, const char *fname)
-
 
 
 Loads a compute module.
@@ -432,6 +339,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoadData, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -449,7 +358,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleLoadData(CUmodule *module, const void *image)
 
 
-
 Load a module’s data.
 
 Takes a pointer `image` and loads the corresponding module `module` into the current context. The `image` may be a _cubin_ or _fatbin_ as output by **nvcc** , or a NULL-terminated _PTX_ , either as output by **nvcc** or hand-written, or _Tile_ IR data.
@@ -459,6 +367,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadDataEx, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -476,7 +386,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleLoadDataEx(CUmodule *module, const void *image, unsigned int numOptions, CUjit_option *options, void **optionValues)
 
 
-
 Load a module’s data with options.
 
 Takes a pointer `image` and loads the corresponding module `module` into the current context. The `image` may be a _cubin_ or _fatbin_ as output by **nvcc** , or a NULL-terminated _PTX_ , either as output by **nvcc** or hand-written, or _Tile_ IR data.
@@ -486,6 +395,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadFatBinary, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -509,7 +420,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleLoadFatBinary(CUmodule *module, const void *fatCubin)
 
 
-
 Load a module’s data.
 
 Takes a pointer `fatCubin` and loads the corresponding module `module` into the current context. The pointer represents a _fat binary_ object, which is a collection of different _cubin_ and/or _PTX_ files, all representing the same device code, but compiled and optimized for different architectures.
@@ -521,6 +431,8 @@ See also
 cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModuleLoadData, cuModuleLoadDataEx, cuModuleUnload
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -538,7 +450,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuModuleUnload(CUmodule hmod)
 
 
-
 Unloads a module.
 
 Unloads a module `hmod` from the current context. Attempting to unload a module which was obtained from the Library Management API such as cuLibraryGetModule will return CUDA_ERROR_NOT_PERMITTED.
@@ -549,7 +460,7 @@ cuModuleGetFunction, cuModuleGetGlobal, cuModuleGetTexRef, cuModuleLoad, cuModul
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

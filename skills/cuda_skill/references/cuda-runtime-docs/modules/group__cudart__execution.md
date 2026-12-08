@@ -1,95 +1,14 @@
 # 6.17. Execution Control
 
-**Source:** group__CUDART__EXECUTION.html
-
-
-#  6.17. Execution Control
+**Source:** [group__CUDART__EXECUTION.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EXECUTION.html)
 
 This section describes the execution control functions of the CUDA runtime application programming interface.
 
 Some functions have overloaded C++ API template versions documented separately in the C++ API Routines module.
 
-Functions
-
-__host__ cudaError_t cudaFuncGetAttributes(struct cudaFuncAttributes *attr, const void *func)
-
-
-Find out attributes for a given function.
-
-__host__ cudaError_t cudaFuncGetName(const char **name, const void *func)
-
-
-Returns the function name for a device entry function pointer.
-
-__host__ cudaError_t cudaFuncGetParamCount(const void *func, size_t *paramCount)
-
-
-Returns the number of parameters used by the function.
-
-__host__ cudaError_t cudaFuncGetParamInfo(const void *func, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
-
-
-Returns the offset and size of a kernel parameter in the device-side parameter layout.
-
-__host__ cudaError_t cudaFuncSetAttribute(const void *func, enum cudaFuncAttribute attr, int value)
-
-
-Set attributes for a given function.
-
-__host__ cudaError_t cudaFuncSetCacheConfig(const void *func, enum cudaFuncCache cacheConfig)
-
-
-Sets the preferred cache configuration for a device function.
-
-__device__ void * cudaGetParameterBuffer(size_t alignment, size_t size)
-
-
-Obtains a parameter buffer.
-
-__device__ void cudaGridDependencySynchronize(void)
-
-
-Programmatic grid dependency synchronization.
-
-__host__ cudaError_t cudaLaunchCooperativeKernel(const void *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem, cudaStream_t stream)
-
-
-Launches a device function where thread blocks can cooperate and synchronize as they execute.
-
-__device__ cudaError_t cudaLaunchDevice(void *func, void *parameterBuffer, dim3 gridDimension, dim3 blockDimension, unsigned int sharedMemSize, cudaStream_t stream)
-
-
-Launches a specified kernel.
-
-__host__ cudaError_t cudaLaunchHostFunc(cudaStream_t stream, cudaHostFn_t fn, void *userData)
-
-
-Enqueues a host function call in a stream.
-
-__host__ cudaError_t cudaLaunchHostFunc_v2(cudaStream_t stream, cudaHostFn_t fn, void *userData, unsigned int syncMode)
-
-
-Enqueues a host function call in a stream.
-
-__host__ cudaError_t cudaLaunchKernel(const void *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem, cudaStream_t stream)
-
-
-Launches a device function.
-
-__host__ cudaError_t cudaLaunchKernelExC(const cudaLaunchConfig_t *config, const void *func, void **args)
-
-
-Launches a CUDA function with launch-time configuration.
-
-__device__ void cudaTriggerProgrammaticLaunchCompletion(void)
-
-
-Programmatic dependency trigger.
-
 ##  6.17.1. Functions
 
 __host__ cudaError_t cudaFuncGetAttributes(struct cudaFuncAttributes *attr, const void *func)
-
 
 
 Find out attributes for a given function.
@@ -104,7 +23,7 @@ cudaFuncSetCacheConfig (C API), cudaFuncGetAttributes (C++ API), cudaLaunchKerne
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -142,7 +61,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction
 __host__ cudaError_t cudaFuncGetName(const char **name, const void *func)
 
 
-
 Returns the function name for a device entry function pointer.
 
 Returns in `**name` the function name associated with the symbol `func` . The function name is returned as a null-terminated string. This API may return a mangled name if the function is not declared as having C linkage. If `**name` is NULL, cudaErrorInvalidValue is returned. If `func` is not a device entry function, then it is assumed to be a cudaKernel_t and used as is.
@@ -151,7 +69,7 @@ cudaFuncGetName (C++ API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -185,14 +103,13 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDeviceFunction
 __host__ cudaError_t cudaFuncGetParamCount(const void *func, size_t *paramCount)
 
 
-
 Returns the number of parameters used by the function.
 
 Queries the number of kernel parameters used by `func` and returns it in `paramCount`.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -213,10 +130,9 @@ Parameters
 Returns
 
 
-::CUDA_SUCCESS, ::CUDA_ERROR_INVALID_VALUE
+::CUDA_SUCCESS, ::CUDA_ERROR_INVALID_VALUE,
 
 __host__ cudaError_t cudaFuncGetParamInfo(const void *func, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
-
 
 
 Returns the offset and size of a kernel parameter in the device-side parameter layout.
@@ -225,7 +141,7 @@ Queries the kernel parameter at `paramIndex` in `func's` list of parameters and 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -250,10 +166,9 @@ Parameters
 Returns
 
 
-::CUDA_SUCCESS, ::CUDA_ERROR_INVALID_VALUE
+::CUDA_SUCCESS, ::CUDA_ERROR_INVALID_VALUE,
 
 __host__ cudaError_t cudaFuncSetAttribute(const void *func, enum cudaFuncAttribute attr, int value)
-
 
 
 Set attributes for a given function.
@@ -277,11 +192,11 @@ Valid values for `attr` are:
   * cudaFuncAttributeClusterSchedulingPolicyPreference: The block scheduling policy of a function. The value type is cudaClusterSchedulingPolicy.
 
 
-cudaLaunchKernel (C++ API), cudaFuncSetCacheConfig (C++ API), cudaFuncGetAttributes (C API)
+cudaLaunchKernel (C++ API), cudaFuncSetCacheConfig (C++ API), cudaFuncGetAttributes (C API),
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -317,7 +232,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue
 __host__ cudaError_t cudaFuncSetCacheConfig(const void *func, enum cudaFuncCache cacheConfig)
 
 
-
 Sets the preferred cache configuration for a device function.
 
 On devices where the L1 cache and shared memory use the same hardware resources, this sets through `cacheConfig` the preferred cache configuration for the function specified via `func`. This is only a preference. The runtime will use the requested configuration if possible, but it is free to choose a different configuration if required to execute `func`.
@@ -345,7 +259,7 @@ cudaFuncSetCacheConfig (C++ API), cudaFuncGetAttributes (C API), cudaLaunchKerne
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -379,7 +293,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction
 __device__ void *cudaGetParameterBuffer(size_t alignment, size_t size)
 
 
-
 Obtains a parameter buffer.
 
 Obtains a parameter buffer which can be filled with parameters for a kernel launch. Parameters passed to cudaLaunchDevice must be allocated via this function.
@@ -391,6 +304,8 @@ See also
 cudaLaunchDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -408,13 +323,11 @@ Returns pointer to the allocated parameterBuffer
 __device__ inline void cudaGridDependencySynchronize(void)
 
 
-
 Programmatic grid dependency synchronization.
 
 This device function will block the thread until all direct grid dependencies have completed. This API is intended to use in conjuncture with programmatic / launch event / dependency. See ::cudaLaunchAttributeID::cudaLaunchAttributeProgrammaticStreamSerialization and ::cudaLaunchAttributeID::cudaLaunchAttributeProgrammaticEvent for more information.
 
 __host__ cudaError_t cudaLaunchCooperativeKernel(const void *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem, cudaStream_t stream)
-
 
 
 Launches a device function where thread blocks can cooperate and synchronize as they execute.
@@ -445,7 +358,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -487,7 +400,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidConfiguration, cuda
 __device__ cudaError_t cudaLaunchDevice(void *func, void *parameterBuffer, dim3 gridDimension, dim3 blockDimension, unsigned int sharedMemSize, cudaStream_t stream)
 
 
-
 Launches a specified kernel.
 
 Launches a specified kernel with the specified parameter buffer. A parameter buffer can be obtained by calling cudaGetParameterBuffer().
@@ -499,6 +411,8 @@ See also
 cudaGetParameterBuffer
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Please refer to Execution Configuration and Parameter Buffer Layout from the CUDA Programming Guide for the detailed descriptions of launch configuration and parameter layout respectively.
 
@@ -526,7 +440,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorLaunchMaxDepthExceeded, cudaErrorI
 __host__ cudaError_t cudaLaunchHostFunc(cudaStream_t stream, cudaHostFn_t fn, void *userData)
 
 
-
 Enqueues a host function call in a stream.
 
 Enqueues a host function to run in a stream. The function will be called after currently enqueued work and will block work added after it.
@@ -556,7 +469,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -584,7 +497,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorInvalidValue, cudaErrorNot
 __host__ cudaError_t cudaLaunchHostFunc_v2(cudaStream_t stream, cudaHostFn_t fn, void *userData, unsigned int syncMode)
 
 
-
 Enqueues a host function call in a stream.
 
 Enqueues a host function to run in a stream. The function will be called after currently enqueued work and will block work added after it.
@@ -614,7 +526,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -644,7 +556,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorInvalidValue, cudaErrorNot
 __host__ cudaError_t cudaLaunchKernel(const void *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem, cudaStream_t stream)
 
 
-
 Launches a device function.
 
 The function invokes kernel `func` on `gridDim` (`gridDim.x``gridDim.y``gridDim.z`) grid of blocks. Each block contains `blockDim` (`blockDim.x``blockDim.y``blockDim.z`) threads.
@@ -667,7 +578,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -709,7 +620,6 @@ cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidConfiguration, cuda
 __host__ cudaError_t cudaLaunchKernelExC(const cudaLaunchConfig_t *config, const void *func, void **args)
 
 
-
 Launches a CUDA function with launch-time configuration.
 
 Note that the functionally equivalent variadic template cudaLaunchKernelEx is available for C++11 and newer.
@@ -738,7 +648,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -772,7 +682,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidConfiguration, cudaErrorLaunchFailure, cudaErrorLaunchTimeout, cudaErrorLaunchOutOfResources, cudaErrorSharedObjectInitFailed, cudaErrorInvalidPtx, cudaErrorUnsupportedPtxVersion, cudaErrorNoKernelImageForDevice, cudaErrorJitCompilerNotFound, cudaErrorJitCompilationDisabled
 
 __device__ inline void cudaTriggerProgrammaticLaunchCompletion(void)
-
 
 
 Programmatic dependency trigger.

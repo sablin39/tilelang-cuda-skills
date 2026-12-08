@@ -1,78 +1,12 @@
 # 6.12. EGL Interoperability
 
-**Source:** group__CUDART__EGL.html
-
-
-#  6.12. EGL Interoperability
+**Source:** [group__CUDART__EGL.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EGL.html)
 
 This section describes the EGL interoperability functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaEGLStreamConsumerAcquireFrame(cudaEglStreamConnection *conn, cudaGraphicsResource_t *pCudaResource, cudaStream_t *pStream, unsigned int timeout)
-
-
-Acquire an image frame from the EGLStream with CUDA as a consumer.
-
-__host__ cudaError_t cudaEGLStreamConsumerConnect(cudaEglStreamConnection *conn, EGLStreamKHR eglStream)
-
-
-Connect CUDA to EGLStream as a consumer.
-
-__host__ cudaError_t cudaEGLStreamConsumerConnectWithFlags(cudaEglStreamConnection *conn, EGLStreamKHR eglStream, unsigned int flags)
-
-
-Connect CUDA to EGLStream as a consumer with given flags.
-
-__host__ cudaError_t cudaEGLStreamConsumerDisconnect(cudaEglStreamConnection *conn)
-
-
-Disconnect CUDA as a consumer to EGLStream .
-
-__host__ cudaError_t cudaEGLStreamConsumerReleaseFrame(cudaEglStreamConnection *conn, cudaGraphicsResource_t pCudaResource, cudaStream_t *pStream)
-
-
-Releases the last frame acquired from the EGLStream.
-
-__host__ cudaError_t cudaEGLStreamProducerConnect(cudaEglStreamConnection *conn, EGLStreamKHR eglStream, EGLint width, EGLint height)
-
-
-Connect CUDA to EGLStream as a producer.
-
-__host__ cudaError_t cudaEGLStreamProducerDisconnect(cudaEglStreamConnection *conn)
-
-
-Disconnect CUDA as a producer to EGLStream .
-
-__host__ cudaError_t cudaEGLStreamProducerPresentFrame(cudaEglStreamConnection *conn, cudaEglFrame eglframe, cudaStream_t *pStream)
-
-
-Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
-
-__host__ cudaError_t cudaEGLStreamProducerReturnFrame(cudaEglStreamConnection *conn, cudaEglFrame *eglframe, cudaStream_t *pStream)
-
-
-Return the CUDA eglFrame to the EGLStream last released by the consumer.
-
-__host__ cudaError_t cudaEventCreateFromEGLSync(cudaEvent_t *phEvent, EGLSyncKHR eglSync, unsigned int flags)
-
-
-Creates an event from EGLSync object.
-
-__host__ cudaError_t cudaGraphicsEGLRegisterImage(struct cudaGraphicsResource **pCudaResource, EGLImageKHR image, unsigned int flags)
-
-
-Registers an EGL image.
-
-__host__ cudaError_t cudaGraphicsResourceGetMappedEglFrame(cudaEglFrame *eglFrame, cudaGraphicsResource_t resource, unsigned int index, unsigned int mipLevel)
-
-
-Get an eglFrame through which to access a registered EGL graphics resource.
 
 ##  6.12.1. Functions
 
 __host__ cudaError_t cudaEGLStreamConsumerAcquireFrame(cudaEglStreamConnection *conn, cudaGraphicsResource_t *pCudaResource, cudaStream_t *pStream, unsigned int timeout)
-
 
 
 Acquire an image frame from the EGLStream with CUDA as a consumer.
@@ -103,7 +37,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown, cudaErrorLaunchTimeout
 __host__ cudaError_t cudaEGLStreamConsumerConnect(cudaEglStreamConnection *conn, EGLStreamKHR eglStream)
 
 
-
 Connect CUDA to EGLStream as a consumer.
 
 Connect CUDA as a consumer to EGLStreamKHR specified by `eglStream`.
@@ -128,7 +61,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaEGLStreamConsumerConnectWithFlags(cudaEglStreamConnection *conn, EGLStreamKHR eglStream, unsigned int flags)
-
 
 
 Connect CUDA to EGLStream as a consumer with given flags.
@@ -159,7 +91,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 __host__ cudaError_t cudaEGLStreamConsumerDisconnect(cudaEglStreamConnection *conn)
 
 
-
 Disconnect CUDA as a consumer to EGLStream .
 
 Disconnect CUDA as a consumer to EGLStreamKHR.
@@ -179,7 +110,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaEGLStreamConsumerReleaseFrame(cudaEglStreamConnection *conn, cudaGraphicsResource_t pCudaResource, cudaStream_t *pStream)
-
 
 
 Releases the last frame acquired from the EGLStream.
@@ -206,7 +136,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaEGLStreamProducerConnect(cudaEglStreamConnection *conn, EGLStreamKHR eglStream, EGLint width, EGLint height)
-
 
 
 Connect CUDA to EGLStream as a producer.
@@ -239,7 +168,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 __host__ cudaError_t cudaEGLStreamProducerDisconnect(cudaEglStreamConnection *conn)
 
 
-
 Disconnect CUDA as a producer to EGLStream .
 
 Disconnect CUDA as a producer to EGLStreamKHR.
@@ -259,7 +187,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaEGLStreamProducerPresentFrame(cudaEglStreamConnection *conn, cudaEglFrame eglframe, cudaStream_t *pStream)
-
 
 
 Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
@@ -303,7 +230,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 __host__ cudaError_t cudaEGLStreamProducerReturnFrame(cudaEglStreamConnection *conn, cudaEglFrame *eglframe, cudaStream_t *pStream)
 
 
-
 Return the CUDA eglFrame to the EGLStream last released by the consumer.
 
 This API can potentially return cudaErrorLaunchTimeout if the consumer has not returned a frame to EGL stream. If timeout is returned the application can retry.
@@ -328,7 +254,6 @@ Returns
 cudaSuccess, cudaErrorLaunchTimeout, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaEventCreateFromEGLSync(cudaEvent_t *phEvent, EGLSyncKHR eglSync, unsigned int flags)
-
 
 
 Creates an event from EGLSync object.
@@ -364,7 +289,6 @@ Returns
 cudaSuccess, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorLaunchFailure, cudaErrorMemoryAllocation
 
 __host__ cudaError_t cudaGraphicsEGLRegisterImage(struct cudaGraphicsResource **pCudaResource, EGLImageKHR image, unsigned int flags)
-
 
 
 Registers an EGL image.
@@ -404,7 +328,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorInvalidValue, cudaErrorUnknown
 
 __host__ cudaError_t cudaGraphicsResourceGetMappedEglFrame(cudaEglFrame *eglFrame, cudaGraphicsResource_t resource, unsigned int index, unsigned int mipLevel)
-
 
 
 Get an eglFrame through which to access a registered EGL graphics resource.

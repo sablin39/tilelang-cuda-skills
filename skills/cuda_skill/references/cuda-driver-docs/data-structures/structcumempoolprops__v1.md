@@ -1,14 +1,10 @@
 # 7.86. CUmemPoolProps_v1
 
-**Source:** structCUmemPoolProps__v1.html
-
-
-#  7.86. CUmemPoolProps_v1
+**Source:** [structCUmemPoolProps__v1.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/structCUmemPoolProps__v1.html)
 
 Defined in cuda.h
 
 struct CUmemPoolProps_v1
-
 
 
 Specifies the properties of allocations made from the pool.
@@ -18,7 +14,6 @@ Public Members
 CUmemAllocationType allocType
 
 
-
 Allocation type.
 
 Currently must be specified as CU_MEM_ALLOCATION_TYPE_PINNED
@@ -26,17 +21,14 @@ Currently must be specified as CU_MEM_ALLOCATION_TYPE_PINNED
 CUmemAllocationHandleType handleTypes
 
 
-
 Handle types that will be supported by allocations from the pool.
 
 CUmemLocation location
 
 
-
 Location where allocations should reside.
 
 void *win32SecurityAttributes
-
 
 
 Windows-specific LPSECURITYATTRIBUTES required when CU_MEM_HANDLE_TYPE_WIN32 is specified.
@@ -46,7 +38,6 @@ This security attribute defines the scope of which exported allocations may be t
 size_t maxSize
 
 
-
 Maximum pool size.
 
 When set to 0, defaults to a system dependent value.
@@ -54,11 +45,9 @@ When set to 0, defaults to a system dependent value.
 unsigned short usage
 
 
-
 Bitmask indicating intended usage for the pool.
 
 unsigned char gpuDirectRDMACapable
-
 
 
 Allocation hint for requesting GPUDirect RDMA capable memory.
@@ -71,7 +60,6 @@ On devices that support GPUDirect RDMA, this flag indicates that the memory will
 
 
 unsigned char reserved[53]
-
 
 
 reserved for future use, must be 0

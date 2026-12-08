@@ -1,28 +1,12 @@
 # 6.31. Profiler Control
 
-**Source:** group__CUDART__PROFILER.html
-
-
-#  6.31. Profiler Control
+**Source:** [group__CUDART__PROFILER.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__PROFILER.html)
 
 This section describes the profiler control functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaProfilerStart(void)
-
-
-Enable profiling.
-
-__host__ cudaError_t cudaProfilerStop(void)
-
-
-Disable profiling.
 
 ##  6.31.1. Functions
 
 __host__ cudaError_t cudaProfilerStart(void)
-
 
 
 Enable profiling.
@@ -37,13 +21,14 @@ cudaProfilerStop, ::cuProfilerStart
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Returns
 
 
 cudaSuccess
 
 __host__ cudaError_t cudaProfilerStop(void)
-
 
 
 Disable profiling.
@@ -57,6 +42,8 @@ See also
 cudaProfilerStart, ::cuProfilerStop
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Returns
 

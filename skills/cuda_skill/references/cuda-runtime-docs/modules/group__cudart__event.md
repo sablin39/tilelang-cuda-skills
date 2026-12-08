@@ -1,58 +1,12 @@
 # 6.15. Event Management
 
-**Source:** group__CUDART__EVENT.html
-
-
-#  6.15. Event Management
+**Source:** [group__CUDART__EVENT.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EVENT.html)
 
 This section describes the event management functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaEventCreate(cudaEvent_t *event)
-
-
-Creates an event object.
-
-__host__ cudaError_t cudaEventCreateWithFlags(cudaEvent_t *event, unsigned int flags)
-
-
-Creates an event object with the specified flags.
-
-__host__ cudaError_t cudaEventDestroy(cudaEvent_t event)
-
-
-Destroys an event object.
-
-__host__ cudaError_t cudaEventElapsedTime(float *ms, cudaEvent_t start, cudaEvent_t end)
-
-
-Computes the elapsed time between events.
-
-__host__ cudaError_t cudaEventQuery(cudaEvent_t event)
-
-
-Queries an event's status.
-
-__host__ cudaError_t cudaEventRecord(cudaEvent_t event, cudaStream_t stream=0)
-
-
-Records an event.
-
-__host__ cudaError_t cudaEventRecordWithFlags(cudaEvent_t event, cudaStream_t stream=0, unsigned int flags=0)
-
-
-Records an event.
-
-__host__ cudaError_t cudaEventSynchronize(cudaEvent_t event)
-
-
-Waits for an event to complete.
 
 ##  6.15.1. Functions
 
 __host__ cudaError_t cudaEventCreate(cudaEvent_t *event)
-
 
 
 Creates an event object.
@@ -65,7 +19,7 @@ cudaEventCreate (C++ API), cudaEventCreateWithFlags, cudaEventRecord, cudaEventQ
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -88,7 +42,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorLaunchFailure, cudaErrorMemoryAlloc
 __host__ cudaError_t cudaEventCreateWithFlags(cudaEvent_t *event, unsigned int flags)
 
 
-
 Creates an event object with the specified flags.
 
 Creates an event object for the current device with the specified flags. Valid flags include:
@@ -108,7 +61,7 @@ cudaEventCreate (C API), cudaEventSynchronize, cudaEventDestroy, cudaEventElapse
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -134,7 +87,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorLaunchFailure, cudaErrorMemoryAlloc
 __host__ cudaError_t cudaEventDestroy(cudaEvent_t event)
 
 
-
 Destroys an event object.
 
 Destroys the event specified by `event`.
@@ -147,7 +99,7 @@ cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventQuery, cudaEventSync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -178,7 +130,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorLau
 __host__ cudaError_t cudaEventElapsedTime(float *ms, cudaEvent_t start, cudaEvent_t end)
 
 
-
 Computes the elapsed time between events.
 
 Computes the elapsed time between two events (in milliseconds with a resolution of around 0.5 microseconds). Note this API is not guaranteed to return the latest errors for pending work. As such this API is intended to serve as a elapsed time calculation only and polling for completion on the events to be compared should be done with cudaEventQuery instead.
@@ -193,7 +144,7 @@ cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventQuery, cudaEventSync
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -225,7 +176,6 @@ cudaSuccess, cudaErrorNotReady, cudaErrorInvalidValue, cudaErrorInvalidResourceH
 __host__ cudaError_t cudaEventQuery(cudaEvent_t event)
 
 
-
 Queries an event’s status.
 
 Queries the status of all work currently captured by `event`. See cudaEventRecord() for details on what is captured by an event.
@@ -240,7 +190,7 @@ cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventRecord, cudaEventSyn
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -267,7 +217,6 @@ cudaSuccess, cudaErrorNotReady, cudaErrorInvalidValue, cudaErrorInvalidResourceH
 __host__ cudaError_t cudaEventRecord(cudaEvent_t event, cudaStream_t stream = 0)
 
 
-
 Records an event.
 
 Captures in `event` the contents of `stream` at the time of this call. `event` and `stream` must be on the same CUDA context. Calls such as cudaEventQuery() or cudaStreamWaitEvent() will then examine or wait for completion of the work that was captured. Uses of `stream` after this call do not modify `event`. See note on default stream behavior for what is captured in the default case.
@@ -284,7 +233,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -314,7 +263,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorLau
 __host__ cudaError_t cudaEventRecordWithFlags(cudaEvent_t event, cudaStream_t stream = 0, unsigned int flags = 0)
 
 
-
 Records an event.
 
 Captures in `event` the contents of `stream` at the time of this call. `event` and `stream` must be on the same CUDA context. Calls such as cudaEventQuery() or cudaStreamWaitEvent() will then examine or wait for completion of the work that was captured. Uses of `stream` after this call do not modify `event`. See note on default stream behavior for what is captured in the default case.
@@ -330,7 +278,7 @@ flags include:
 
 See also
 
-cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventQuery, cudaEventSynchronize, cudaEventDestroy, cudaEventElapsedTime, cudaStreamWaitEvent, cudaEventRecord, ::cuEventRecord
+cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventQuery, cudaEventSynchronize, cudaEventDestroy, cudaEventElapsedTime, cudaStreamWaitEvent, cudaEventRecord, ::cuEventRecord,
 
 Note
 
@@ -338,7 +286,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -370,7 +318,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorLau
 __host__ cudaError_t cudaEventSynchronize(cudaEvent_t event)
 
 
-
 Waits for an event to complete.
 
 Waits until the completion of all work currently captured in `event`. See cudaEventRecord() for details on what is captured by an event.
@@ -383,7 +330,7 @@ cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventRecord, cudaEventQue
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

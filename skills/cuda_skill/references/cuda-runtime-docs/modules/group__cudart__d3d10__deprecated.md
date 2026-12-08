@@ -1,90 +1,12 @@
 # 6.6. Direct3D 10 Interoperability [DEPRECATED]
 
-**Source:** group__CUDART__D3D10__DEPRECATED.html
-
-
-#  6.6. Direct3D 10 Interoperability [DEPRECATED]
+**Source:** [group__CUDART__D3D10__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__D3D10__DEPRECATED.html)
 
 This section describes deprecated Direct3D 10 interoperability functions.
-
-Enumerations
-
-cudaD3D10MapFlags
-
-
-CUDA D3D10 Map Flags.
-
-cudaD3D10RegisterFlags
-
-
-CUDA D3D10 Register Flags.
-
-Functions
-
-__host__ cudaError_t cudaD3D10GetDirect3DDevice(ID3D10Device **ppD3D10Device)
-
-
-Gets the Direct3D device against which the current CUDA context was created.
-
-__host__ cudaError_t cudaD3D10MapResources(int count, ID3D10Resource **ppResources)
-
-
-Maps Direct3D Resources for access by CUDA.
-
-__host__ cudaError_t cudaD3D10RegisterResource(ID3D10Resource *pResource, unsigned int flags)
-
-
-Registers a Direct3D 10 resource for access by CUDA.
-
-__host__ cudaError_t cudaD3D10ResourceGetMappedArray(cudaArray **ppArray, ID3D10Resource *pResource, unsigned int subResource)
-
-
-Gets an array through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D10ResourceGetMappedPitch(size_t *pPitch, size_t *pPitchSlice, ID3D10Resource *pResource, unsigned int subResource)
-
-
-Gets the pitch of a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D10ResourceGetMappedPointer(void **pPointer, ID3D10Resource *pResource, unsigned int subResource)
-
-
-Gets a pointer through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D10ResourceGetMappedSize(size_t *pSize, ID3D10Resource *pResource, unsigned int subResource)
-
-
-Gets the size of a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D10ResourceGetSurfaceDimensions(size_t *pWidth, size_t *pHeight, size_t *pDepth, ID3D10Resource *pResource, unsigned int subResource)
-
-
-Gets the dimensions of a registered Direct3D surface.
-
-__host__ cudaError_t cudaD3D10ResourceSetMapFlags(ID3D10Resource *pResource, unsigned int flags)
-
-
-Set usage flags for mapping a Direct3D resource.
-
-__host__ cudaError_t cudaD3D10SetDirect3DDevice(ID3D10Device *pD3D10Device, int device=-1)
-
-
-Sets the Direct3D 10 device to use for interoperability with a CUDA device.
-
-__host__ cudaError_t cudaD3D10UnmapResources(int count, ID3D10Resource **ppResources)
-
-
-Unmaps Direct3D resources.
-
-__host__ cudaError_t cudaD3D10UnregisterResource(ID3D10Resource *pResource)
-
-
-Unregisters a Direct3D resource.
 
 ##  6.6.1. Enumerations
 
 enum cudaD3D10MapFlags
-
 
 
 CUDA D3D10 Map Flags.
@@ -94,11 +16,9 @@ _Values:_
 enumerator cudaD3D10MapFlagsNone = 0
 
 
-
 Default; Assume resource can be read/written.
 
 enumerator cudaD3D10MapFlagsReadOnly = 1
-
 
 
 CUDA kernels will not write to this resource.
@@ -106,11 +26,9 @@ CUDA kernels will not write to this resource.
 enumerator cudaD3D10MapFlagsWriteDiscard = 2
 
 
-
 CUDA kernels will only write to and will not read from this resource.
 
 enum cudaD3D10RegisterFlags
-
 
 
 CUDA D3D10 Register Flags.
@@ -120,11 +38,9 @@ _Values:_
 enumerator cudaD3D10RegisterFlagsNone = 0
 
 
-
 Default; Resource can be accessed through a void*.
 
 enumerator cudaD3D10RegisterFlagsArray = 1
-
 
 
 Resource can be accessed through a CUarray*.
@@ -132,7 +48,6 @@ Resource can be accessed through a CUarray*.
 ##  6.6.2. Functions
 
 __host__ cudaError_t cudaD3D10GetDirect3DDevice(ID3D10Device **ppD3D10Device)
-
 
 
 Gets the Direct3D device against which the current CUDA context was created.
@@ -150,6 +65,8 @@ cudaD3D10SetDirect3DDevice
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -161,7 +78,6 @@ Returns
 cudaSuccess, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10MapResources(int count, ID3D10Resource **ppResources)
-
 
 
 Maps Direct3D Resources for access by CUDA.
@@ -185,6 +101,8 @@ cudaGraphicsMapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -199,7 +117,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10RegisterResource(ID3D10Resource *pResource, unsigned int flags)
-
 
 
 Registers a Direct3D 10 resource for access by CUDA.
@@ -252,6 +169,8 @@ cudaGraphicsD3D10RegisterResource
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -266,7 +185,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10ResourceGetMappedArray(cudaArray **ppArray, ID3D10Resource *pResource, unsigned int subResource)
-
 
 
 Gets an array through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -288,6 +206,8 @@ cudaGraphicsSubResourceGetMappedArray
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -304,7 +224,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10ResourceGetMappedPitch(size_t *pPitch, size_t *pPitchSlice, ID3D10Resource *pResource, unsigned int subResource)
-
 
 
 Gets the pitch of a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -338,6 +257,8 @@ cudaGraphicsSubResourceGetMappedArray
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -356,7 +277,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10ResourceGetMappedPointer(void **pPointer, ID3D10Resource *pResource, unsigned int subResource)
-
 
 
 Gets a pointer through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -378,6 +298,8 @@ cudaGraphicsResourceGetMappedPointer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -394,7 +316,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10ResourceGetMappedSize(size_t *pSize, ID3D10Resource *pResource, unsigned int subResource)
-
 
 
 Gets the size of a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -416,6 +337,8 @@ cudaGraphicsResourceGetMappedPointer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -432,7 +355,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10ResourceGetSurfaceDimensions(size_t *pWidth, size_t *pHeight, size_t *pDepth, ID3D10Resource *pResource, unsigned int subResource)
-
 
 
 Gets the dimensions of a registered Direct3D surface.
@@ -458,6 +380,8 @@ cudaGraphicsSubResourceGetMappedArray
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -475,10 +399,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle,
 
 __host__ cudaError_t cudaD3D10ResourceSetMapFlags(ID3D10Resource *pResource, unsigned int flags)
-
 
 
 Set usage flags for mapping a Direct3D resource.
@@ -507,6 +430,8 @@ cudaGraphicsResourceSetMapFlags
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -518,10 +443,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown,
 
 __host__ cudaError_t cudaD3D10SetDirect3DDevice(ID3D10Device *pD3D10Device, int device = -1)
-
 
 
 Sets the Direct3D 10 device to use for interoperability with a CUDA device.
@@ -541,6 +465,8 @@ cudaD3D10GetDevice, cudaGraphicsD3D10RegisterResource, cudaDeviceReset
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -555,7 +481,6 @@ Returns
 cudaSuccess, cudaErrorInitializationError, cudaErrorInvalidValue, cudaErrorSetOnActiveProcess
 
 __host__ cudaError_t cudaD3D10UnmapResources(int count, ID3D10Resource **ppResources)
-
 
 
 Unmaps Direct3D resources.
@@ -577,6 +502,8 @@ cudaGraphicsUnmapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -591,7 +518,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D10UnregisterResource(ID3D10Resource *pResource)
-
 
 
 Unregisters a Direct3D resource.
@@ -610,6 +536,8 @@ See also
 cudaGraphicsUnregisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,9 +1,6 @@
 # 6.1. CUDA Checkpointing
 
-**Source:** group__CUDA__CHECKPOINT.html
-
-
-#  6.1. CUDA Checkpointing
+**Source:** [group__CUDA__CHECKPOINT.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__CHECKPOINT.html)
 
 CUDA API versioning support.
 
@@ -13,47 +10,9 @@ The CUDA checkpoint and restore API’s provide a way to save and restore GPU st
 
 Checkpoint and restore capabilities are currently restricted to Linux.
 
-Functions
-
-CUresult cuCheckpointOperationComplete(CUcheckpointOperationHandle handle)
-
-
-Complete a custom-storage checkpoint or restore operation.
-
-CUresult cuCheckpointProcessCheckpoint(int pid, CUcheckpointCheckpointArgs *args)
-
-
-Checkpoint a CUDA process's GPU memory contents.
-
-CUresult cuCheckpointProcessGetRestoreThreadId(int pid, int *tid)
-
-
-Returns the restore thread ID for a CUDA process.
-
-CUresult cuCheckpointProcessGetState(int pid, CUprocessState *state)
-
-
-Returns the process state of a CUDA process.
-
-CUresult cuCheckpointProcessLock(int pid, CUcheckpointLockArgs *args)
-
-
-Lock a running CUDA process.
-
-CUresult cuCheckpointProcessRestore(int pid, CUcheckpointRestoreArgs *args)
-
-
-Restore a CUDA process's GPU memory contents from its last checkpoint.
-
-CUresult cuCheckpointProcessUnlock(int pid, CUcheckpointUnlockArgs *args)
-
-
-Unlock a CUDA process to allow CUDA API calls.
-
 ##  6.1.1. Functions
 
 CUresult cuCheckpointOperationComplete(CUcheckpointOperationHandle handle)
-
 
 
 Complete a custom-storage checkpoint or restore operation.
@@ -75,7 +34,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_ILLEGAL_STATE CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuCheckpointProcessCheckpoint(int pid, CUcheckpointCheckpointArgs *args)
-
 
 
 Checkpoint a CUDA process’s GPU memory contents.
@@ -111,7 +69,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_ILLE
 CUresult cuCheckpointProcessGetRestoreThreadId(int pid, int *tid)
 
 
-
 Returns the restore thread ID for a CUDA process.
 
 Returns in `*tid` the thread ID of the CUDA restore thread for the process specified by `pid`.
@@ -132,7 +89,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_NOT_
 CUresult cuCheckpointProcessGetState(int pid, CUprocessState *state)
 
 
-
 Returns the process state of a CUDA process.
 
 Returns in `*state` the current state of the CUDA process specified by `pid`.
@@ -151,7 +107,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuCheckpointProcessLock(int pid, CUcheckpointLockArgs *args)
-
 
 
 Lock a running CUDA process.
@@ -176,7 +131,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_ILLEGAL_STATE CUDA_ERROR_NOT_SUPPORTED CUDA_ERROR_NOT_READY
 
 CUresult cuCheckpointProcessRestore(int pid, CUcheckpointRestoreArgs *args)
-
 
 
 Restore a CUDA process’s GPU memory contents from its last checkpoint.
@@ -226,7 +180,6 @@ Returns
 CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE CUDA_ERROR_NOT_INITIALIZED CUDA_ERROR_ILLEGAL_STATE CUDA_ERROR_NOT_SUPPORTED CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuCheckpointProcessUnlock(int pid, CUcheckpointUnlockArgs *args)
-
 
 
 Unlock a CUDA process to allow CUDA API calls.

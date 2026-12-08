@@ -1,41 +1,14 @@
 # 6.9. Direct3D 11 Interoperability
 
-**Source:** group__CUDA__D3D11.html
-
-
-#  6.9. Direct3D 11 Interoperability
+**Source:** [group__CUDA__D3D11.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D11.html)
 
 This section describes the Direct3D 11 interoperability functions of the low-level CUDA driver application programming interface.
 
 Note that mapping of Direct3D 11 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interoperability.
 
-Enumerations
-
-CUd3d11DeviceList
-
-
-CUDA devices corresponding to a D3D11 device.
-
-Functions
-
-CUresult cuD3D11GetDevice(CUdevice *pCudaDevice, IDXGIAdapter *pAdapter)
-
-
-Gets the CUDA device corresponding to a display adapter.
-
-CUresult cuD3D11GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, ID3D11Device *pD3D11Device, CUd3d11DeviceList deviceList)
-
-
-Gets the CUDA devices corresponding to a Direct3D 11 device.
-
-CUresult cuGraphicsD3D11RegisterResource(CUgraphicsResource *pCudaResource, ID3D11Resource *pD3DResource, unsigned int Flags)
-
-
-Register a Direct3D 11 resource for access by CUDA.
-
 APIs
 
-[Direct3D 11 Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__D3D11__DEPRECATED.html#group__cuda__d3d11__deprecated)
+Direct3D 11 Interoperability [DEPRECATED]
 
 
 This section describes deprecated Direct3D 11 interoperability functionality.
@@ -45,7 +18,6 @@ This section describes deprecated Direct3D 11 interoperability functionality.
 enum CUd3d11DeviceList
 
 
-
 CUDA devices corresponding to a D3D11 device.
 
 _Values:_
@@ -53,11 +25,9 @@ _Values:_
 enumerator CU_D3D11_DEVICE_LIST_ALL = 0x01
 
 
-
 The CUDA devices for all GPUs used by a D3D11 device.
 
 enumerator CU_D3D11_DEVICE_LIST_CURRENT_FRAME = 0x02
-
 
 
 The CUDA devices for the GPUs used by a D3D11 device in its currently rendering frame.
@@ -65,13 +35,11 @@ The CUDA devices for the GPUs used by a D3D11 device in its currently rendering 
 enumerator CU_D3D11_DEVICE_LIST_NEXT_FRAME = 0x03
 
 
-
 The CUDA devices for the GPUs to be used by a D3D11 device in the next frame.
 
 ##  6.9.3. Functions
 
 CUresult cuD3D11GetDevice(CUdevice *pCudaDevice, IDXGIAdapter *pAdapter)
-
 
 
 Gets the CUDA device corresponding to a display adapter.
@@ -85,6 +53,8 @@ See also
 cuD3D11GetDevices, ::cudaD3D11GetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -102,7 +72,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuD3D11GetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, ID3D11Device *pD3D11Device, CUd3d11DeviceList deviceList)
 
 
-
 Gets the CUDA devices corresponding to a Direct3D 11 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible device corresponding to the Direct3D 11 device `pD3D11Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the CUDA-compatible devices corresponding to the Direct3D 11 device `pD3D11Device`.
@@ -114,6 +83,8 @@ See also
 cuD3D11GetDevice, ::cudaD3D11GetDevices
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -135,7 +106,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NO_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_FOUND, CUDA_ERROR_UNKNOWN
 
 CUresult cuGraphicsD3D11RegisterResource(CUgraphicsResource *pCudaResource, ID3D11Resource *pD3DResource, unsigned int Flags)
-
 
 
 Register a Direct3D 11 resource for access by CUDA.
@@ -211,6 +181,8 @@ See also
 cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsSubResourceGetMappedArray, cuGraphicsResourceGetMappedPointer, ::cudaGraphicsD3D11RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

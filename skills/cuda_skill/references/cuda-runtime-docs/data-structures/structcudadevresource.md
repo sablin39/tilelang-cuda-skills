@@ -1,12 +1,8 @@
 # 7.9. cudaDevResource
 
-**Source:** structcudaDevResource.html
-
-
-#  7.9. cudaDevResource
+**Source:** [structcudaDevResource.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaDevResource.html)
 
 struct cudaDevResource
-
 
 
 A tagged union describing different resources identified by the type field.
@@ -38,21 +34,16 @@ Public Members
 union cudaDevResource::[anonymous] [anonymous]
 
 
-
 unsigned char _internal_padding[92]
-
 
 
 unsigned char _oversize[40]
 
 
-
 struct cudaDevResource_st *nextResource
 
 
-
 struct cudaDevSmResource sm
-
 
 
 Resource corresponding to cudaDevResourceTypeSm `type`.
@@ -60,17 +51,14 @@ Resource corresponding to cudaDevResourceTypeSm `type`.
 enum cudaDevResourceType type
 
 
-
 Type of resource, dictates which union field was last set.
 
 struct cudaDevWorkqueueResource wq
 
 
-
 Resource corresponding to cudaDevResourceTypeWorkqueue `type`.
 
 struct cudaDevWorkqueueConfigResource wqConfig
-
 
 
 Resource corresponding to cudaDevResourceTypeWorkqueueConfig `type`.

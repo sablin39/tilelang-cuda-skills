@@ -1,9 +1,6 @@
 # 6.16. Execution Context Management
 
-**Source:** group__CUDART__EXECUTION__CONTEXT.html
-
-
-#  6.16. Execution Context Management
+**Source:** [group__CUDART__EXECUTION__CONTEXT.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EXECUTION__CONTEXT.html)
 
 This section describes the execution context management functions of the CUDA runtime application programming interface.
 
@@ -111,87 +108,9 @@ Additionally, there are two known scenarios, where its possible for the workload
 
 Green context restrictions apply to memory copy operations only when the copy is performed using a green context. For cross-device copies, green context restrictions may not be applied.
 
-Functions
-
-__host__ cudaError_t cudaDevResourceGenerateDesc(cudaDevResourceDesc_t *phDesc, cudaDevResource *resources, unsigned int nbResources)
-
-
-Generate a resource descriptor.
-
-__host__ cudaError_t cudaDevSmResourceSplit(cudaDevResource *result, unsigned int nbGroups, const cudaDevResource *input, cudaDevResource *remainder, unsigned int flags, cudaDevSmResourceGroupParams *groupParams)
-
-
-Splits a `cudaDevResourceTypeSm` resource into structured groups.
-
-__host__ cudaError_t cudaDevSmResourceSplitByCount(cudaDevResource *result, unsigned int *nbGroups, const cudaDevResource *input, cudaDevResource *remaining, unsigned int flags, unsigned int minCount)
-
-
-Splits `cudaDevResourceTypeSm` resources.
-
-__host__ cudaError_t cudaDeviceGetDevResource(int device, cudaDevResource *resource, enum cudaDevResourceType type)
-
-
-Get device resources.
-
-__host__ cudaError_t cudaDeviceGetExecutionCtx(cudaExecutionContext_t *ctx, int device)
-
-
-Returns the execution context for a device.
-
-__host__ cudaError_t cudaExecutionCtxDestroy(cudaExecutionContext_t ctx)
-
-
-Destroy a execution context.
-
-__host__ cudaError_t cudaExecutionCtxGetDevResource(cudaExecutionContext_t ctx, cudaDevResource *resource, enum cudaDevResourceType type)
-
-
-Get context resources.
-
-__host__ cudaError_t cudaExecutionCtxGetDevice(int *device, cudaExecutionContext_t ctx)
-
-
-Returns the device handle for the execution context.
-
-__host__ cudaError_t cudaExecutionCtxGetId(cudaExecutionContext_t ctx, unsigned long long *ctxId)
-
-
-Returns the unique Id associated with the execution context supplied.
-
-__host__ cudaError_t cudaExecutionCtxRecordEvent(cudaExecutionContext_t ctx, cudaEvent_t event)
-
-
-Records an event for the specified execution context.
-
-__host__ cudaError_t cudaExecutionCtxStreamCreate(cudaStream_t *phStream, cudaExecutionContext_t ctx, unsigned int flags, int priority)
-
-
-Creates a stream and initializes it for the given execution context.
-
-__host__ cudaError_t cudaExecutionCtxSynchronize(cudaExecutionContext_t ctx)
-
-
-Block for the specified execution context's tasks to complete.
-
-__host__ cudaError_t cudaExecutionCtxWaitEvent(cudaExecutionContext_t ctx, cudaEvent_t event)
-
-
-Make an execution context wait on an event.
-
-__host__ cudaError_t cudaGreenCtxCreate(cudaExecutionContext_t *phCtx, cudaDevResourceDesc_t desc, int device, unsigned int flags)
-
-
-Creates a green context with a specified set of resources.
-
-__host__ cudaError_t cudaStreamGetDevResource(cudaStream_t hStream, cudaDevResource *resource, enum cudaDevResourceType type)
-
-
-Get stream resources.
-
 ##  6.16.5. Functions
 
 __host__ cudaError_t cudaDevResourceGenerateDesc(cudaDevResourceDesc_t *phDesc, cudaDevResource *resources, unsigned int nbResources)
-
 
 
 Generate a resource descriptor.
@@ -229,7 +148,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, cudaErrorInvalidResourceType, cudaErrorInvalidResourceConfiguration, cudaErrorNotSupported, ::cudaErrorOutOfMemory, cudaErrorCudartUnloading, cudaErrorInitializationError
 
 __host__ cudaError_t cudaDevSmResourceSplit(cudaDevResource *result, unsigned int nbGroups, const cudaDevResource *input, cudaDevResource *remainder, unsigned int flags, cudaDevSmResourceGroupParams *groupParams)
-
 
 
 Splits a `cudaDevResourceTypeSm` resource into structured groups.
@@ -277,12 +195,10 @@ A groupParams array element is defined in the following order:
     { .smCount, .coscheduledSmCount, .preferredCoscheduledSmCount, .flags, \/\* .reserved \*\/ }
 
 
-
     // Example 1
     // Will discover how many SMs there are, that are co-scheduled in groups of smCoscheduledAlignment.
     // The rest is placed in the optional remainder.
     cudaDevSmResourceGroupParams params { 0, 0, 0, 0 };
-
 
 
     // Example 2
@@ -293,14 +209,13 @@ A groupParams array element is defined in the following order:
     // as long as the SM count is less than or equal to the input resource SM count.
 
 
-
     // Example 3
     // A single piece is split-off, but instead of assigning the rest to the remainder, a second group contains everything else
-    // This assumes the device has 10+ SMs (8 of which are coscheduled in groups of 4)
+    // This assumes the device has 10+ SMs (8 of which are coscheduled in groups of 4),
     // otherwise the second group could end up with 0 SMs, which is not allowed.
     cudaDevSmResourceGroupParams params[] = {
-        {8, 4, 0, 0}
-        {0, 2, 0, cudaDevSmResourceGroupBackfill}
+        {8, 4, 0, 0},
+        {0, 2, 0, cudaDevSmResourceGroupBackfill},
     };
 
 
@@ -343,7 +258,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, cudaErrorInvalidResourceType, cudaErrorInvalidResourceConfiguration, cudaErrorNotSupported, cudaErrorCudartUnloading, cudaErrorInitializationError
 
 __host__ cudaError_t cudaDevSmResourceSplitByCount(cudaDevResource *result, unsigned int *nbGroups, const cudaDevResource *input, cudaDevResource *remaining, unsigned int flags, unsigned int minCount)
-
 
 
 Splits `cudaDevResourceTypeSm` resources.
@@ -404,7 +318,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, cudaErrorInvalidResou
 __host__ cudaError_t cudaDeviceGetDevResource(int device, cudaDevResource *resource, enum cudaDevResourceType type)
 
 
-
 Get device resources.
 
 Get the `type` resources available to the `device`. This may often be the starting point for further partitioning or configuring of resources.
@@ -437,7 +350,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, cudaErrorInvalidDevic
 __host__ cudaError_t cudaDeviceGetExecutionCtx(cudaExecutionContext_t *ctx, int device)
 
 
-
 Returns the execution context for a device.
 
 Returns in `ctx` the execution context for the specified device. This is the device’s primary context. The returned context can then be passed to APIs that take in a cudaExecutionContext_t enabling explicit context-based programming without relying on thread-local state.
@@ -462,7 +374,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDevice
 
 __host__ cudaError_t cudaExecutionCtxDestroy(cudaExecutionContext_t ctx)
-
 
 
 Destroy a execution context.
@@ -505,7 +416,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, cudaErrorCudartUnload
 __host__ cudaError_t cudaExecutionCtxGetDevResource(cudaExecutionContext_t ctx, cudaDevResource *resource, enum cudaDevResourceType type)
 
 
-
 Get context resources.
 
 Get the `type` resources available to context represented by `ctx`.
@@ -518,7 +428,7 @@ cudaDeviceGetDevResource, cudaDevSmResourceSplit, cudaDevResourceGenerateDesc, c
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -546,7 +456,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported, cudaErrorNotPermitted
 __host__ cudaError_t cudaExecutionCtxGetDevice(int *device, cudaExecutionContext_t ctx)
 
 
-
 Returns the device handle for the execution context.
 
 Returns in `*device` the handle of the specified execution context’s device. The execution context should not be NULL.
@@ -557,7 +466,7 @@ cudaGreenCtxCreate, cudaExecutionCtxDestroy, ::cuCtxGetDevice
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -583,7 +492,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 __host__ cudaError_t cudaExecutionCtxGetId(cudaExecutionContext_t ctx, unsigned long long *ctxId)
 
 
-
 Returns the unique Id associated with the execution context supplied.
 
 Returns in `ctxId` the unique Id which is associated with a given context. The Id is unique for the life of the program for this instance of CUDA. The execution context should not be NULL.
@@ -594,7 +502,7 @@ cudaGreenCtxCreate, cudaExecutionCtxDestroy, cudaExecutionCtxGetDevice, ::cuCtxG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -620,7 +528,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 __host__ cudaError_t cudaExecutionCtxRecordEvent(cudaExecutionContext_t ctx, cudaEvent_t event)
 
 
-
 Records an event for the specified execution context.
 
 Captures in `event` all the activities of the execution context `ctx` at the time of this call. `event` and `ctx` must be from the same CUDA device, otherwise ::cudaErrorInvalidHandle will be returned. Calls such as cudaEventQuery() or cudaExecutionCtxWaitEvent() will then examine or wait for completion of the work that was captured. Uses of `ctx` after this call do not modify `event`. If the execution context passed to `ctx` is the device (primary) context obtained via cudaDeviceGetExecutionCtx(), `event` will capture all the activities of the green contexts created on the device as well.
@@ -635,7 +542,7 @@ The API will return cudaErrorStreamCaptureUnsupported if the specified execution
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -661,7 +568,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, ::cudaError
 __host__ cudaError_t cudaExecutionCtxStreamCreate(cudaStream_t *phStream, cudaExecutionContext_t ctx, unsigned int flags, int priority)
 
 
-
 Creates a stream and initializes it for the given execution context.
 
 The API creates a CUDA stream with the specified `flags` and `priority`, initializing it with resources as defined at the time of creating the specified `ctx`. Additionally, the API also enables work submitted to to the stream to be tracked under `ctx`.
@@ -681,7 +587,7 @@ cudaStreamDestroy, cudaGreenCtxCreate, cudaDeviceGetStreamPriorityRange, cudaStr
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -715,7 +621,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotPermitted, ::cudaErrorOutOfMemor
 __host__ cudaError_t cudaExecutionCtxSynchronize(cudaExecutionContext_t ctx)
 
 
-
 Block for the specified execution context’s tasks to complete.
 
 Blocks until the specified execution context has completed all preceding requested tasks. If the specified execution context is the device (primary) context obtained via cudaDeviceGetExecutionCtx, green contexts that have been created on the device will also be synchronized.
@@ -728,7 +633,7 @@ cudaGreenCtxCreate, cudaExecutionCtxDestroy, cudaDeviceSynchronize, ::cuCtxSynch
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -751,7 +656,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorDeviceUninitialized, cudaErrorIn
 __host__ cudaError_t cudaExecutionCtxWaitEvent(cudaExecutionContext_t ctx, cudaEvent_t event)
 
 
-
 Make an execution context wait on an event.
 
 Makes all future work submitted to execution context `ctx` wait for all work captured in `event`. The synchronization will be performed on the device and will not block the calling CPU thread. See cudaExecutionCtxRecordEvent() for details on what is captured by an event. If the execution context passed to `ctx` is the device (primary) context obtained via cudaDeviceGetExecutionCtx(), all green contexts created on the device will wait for `event` as well.
@@ -770,7 +674,7 @@ The API will return cudaErrorStreamCaptureUnsupported and invalidate the capture
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -794,7 +698,6 @@ Returns
 cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, ::cudaErrorInvalidHandle, cudaErrorStreamCaptureUnsupported
 
 __host__ cudaError_t cudaGreenCtxCreate(cudaExecutionContext_t *phCtx, cudaDevResourceDesc_t desc, int device, unsigned int flags)
-
 
 
 Creates a green context with a specified set of resources.
@@ -835,7 +738,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidDevice, cudaErrorNotPermitte
 __host__ cudaError_t cudaStreamGetDevResource(cudaStream_t hStream, cudaDevResource *resource, enum cudaDevResourceType type)
 
 
-
 Get stream resources.
 
 Get the `type` resources available to the `hStream` and store them in `resource`.
@@ -848,7 +750,7 @@ cudaGreenCtxCreate, cudaExecutionCtxStreamCreate, cudaStreamCreate, cudaDevSmRes
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -867,4 +769,4 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorDeviceUninitialized, cudaErrorInvalidResourceType, cudaErrorInvalidValue, ::cudaErrorInvalidHandle, cudaErrorNotPermitted, cudaErrorCallRequiresNewerDriver
+cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorDeviceUninitialized, cudaErrorInvalidResourceType, cudaErrorInvalidValue, ::cudaErrorInvalidHandle, cudaErrorNotPermitted, cudaErrorCallRequiresNewerDriver,

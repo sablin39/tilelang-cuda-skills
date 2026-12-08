@@ -1,38 +1,12 @@
 # 6.37. VDPAU Interoperability
 
-**Source:** group__CUDART__VDPAU.html
-
-
-#  6.37. VDPAU Interoperability
+**Source:** [group__CUDART__VDPAU.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__VDPAU.html)
 
 This section describes the VDPAU interoperability functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaGraphicsVDPAURegisterOutputSurface(struct cudaGraphicsResource **resource, VdpOutputSurface vdpSurface, unsigned int flags)
-
-
-Register a VdpOutputSurface object.
-
-__host__ cudaError_t cudaGraphicsVDPAURegisterVideoSurface(struct cudaGraphicsResource **resource, VdpVideoSurface vdpSurface, unsigned int flags)
-
-
-Register a VdpVideoSurface object.
-
-__host__ cudaError_t cudaVDPAUGetDevice(int *device, VdpDevice vdpDevice, VdpGetProcAddress *vdpGetProcAddress)
-
-
-Gets the CUDA device associated with a VdpDevice.
-
-__host__ cudaError_t cudaVDPAUSetVDPAUDevice(int device, VdpDevice vdpDevice, VdpGetProcAddress *vdpGetProcAddress)
-
-
-Sets a CUDA device to use VDPAU interoperability.
 
 ##  6.37.1. Functions
 
 __host__ cudaError_t cudaGraphicsVDPAURegisterOutputSurface(struct cudaGraphicsResource **resource, VdpOutputSurface vdpSurface, unsigned int flags)
-
 
 
 Register a VdpOutputSurface object.
@@ -52,6 +26,8 @@ cudaVDPAUSetVDPAUDevice, cudaGraphicsUnregisterResource, cudaGraphicsSubResource
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -68,7 +44,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaGraphicsVDPAURegisterVideoSurface(struct cudaGraphicsResource **resource, VdpVideoSurface vdpSurface, unsigned int flags)
-
 
 
 Register a VdpVideoSurface object.
@@ -88,6 +63,8 @@ cudaVDPAUSetVDPAUDevice, cudaGraphicsUnregisterResource, cudaGraphicsSubResource
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -106,7 +83,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidReso
 __host__ cudaError_t cudaVDPAUGetDevice(int *device, VdpDevice vdpDevice, VdpGetProcAddress *vdpGetProcAddress)
 
 
-
 Gets the CUDA device associated with a VdpDevice.
 
 Returns the CUDA device associated with a VdpDevice, if applicable.
@@ -116,6 +92,8 @@ See also
 cudaVDPAUSetVDPAUDevice, ::cuVDPAUGetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -135,7 +113,6 @@ cudaSuccess
 __host__ cudaError_t cudaVDPAUSetVDPAUDevice(int device, VdpDevice vdpDevice, VdpGetProcAddress *vdpGetProcAddress)
 
 
-
 Sets a CUDA device to use VDPAU interoperability.
 
 Records `vdpDevice` as the VdpDevice for VDPAU interoperability with the CUDA device `device` and sets `device` as the current device for the calling host thread.
@@ -149,6 +126,8 @@ See also
 cudaGraphicsVDPAURegisterVideoSurface, cudaGraphicsVDPAURegisterOutputSurface, cudaDeviceReset
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,9 +1,6 @@
 # 6.5. Direct3D 10 Interoperability
 
-**Source:** group__CUDART__D3D10.html
-
-
-#  6.5. Direct3D 10 Interoperability
+**Source:** [group__CUDART__D3D10.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__D3D10.html)
 
 impl_private
 
@@ -11,34 +8,9 @@ impl_private
 
 This section describes the Direct3D 10 interoperability functions of the CUDA runtime application programming interface. Note that mapping of Direct3D 10 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
-Enumerations
-
-cudaD3D10DeviceList
-
-
-CUDA devices corresponding to a D3D10 device.
-
-Functions
-
-__host__ cudaError_t cudaD3D10GetDevice(int *device, IDXGIAdapter *pAdapter)
-
-
-Gets the device number for an adapter.
-
-__host__ cudaError_t cudaD3D10GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, ID3D10Device *pD3D10Device, enum cudaD3D10DeviceList deviceList)
-
-
-Gets the CUDA devices corresponding to a Direct3D 10 device.
-
-__host__ cudaError_t cudaGraphicsD3D10RegisterResource(struct cudaGraphicsResource **resource, ID3D10Resource *pD3DResource, unsigned int flags)
-
-
-Registers a Direct3D 10 resource for access by CUDA.
-
 ##  6.5.1. Enumerations
 
 enum cudaD3D10DeviceList
-
 
 
 CUDA devices corresponding to a D3D10 device.
@@ -48,11 +20,9 @@ _Values:_
 enumerator cudaD3D10DeviceListAll = 1
 
 
-
 The CUDA devices for all GPUs used by a D3D10 device.
 
 enumerator cudaD3D10DeviceListCurrentFrame = 2
-
 
 
 The CUDA devices for the GPUs used by a D3D10 device in its currently rendering frame.
@@ -60,13 +30,11 @@ The CUDA devices for the GPUs used by a D3D10 device in its currently rendering 
 enumerator cudaD3D10DeviceListNextFrame = 3
 
 
-
 The CUDA devices for the GPUs to be used by a D3D10 device in the next frame
 
 ##  6.5.2. Functions
 
 __host__ cudaError_t cudaD3D10GetDevice(int *device, IDXGIAdapter *pAdapter)
-
 
 
 Gets the device number for an adapter.
@@ -78,6 +46,8 @@ See also
 cudaGraphicsD3D10RegisterResource, ::cuD3D10GetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -95,7 +65,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
 __host__ cudaError_t cudaD3D10GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, ID3D10Device *pD3D10Device, enum cudaD3D10DeviceList deviceList)
 
 
-
 Gets the CUDA devices corresponding to a Direct3D 10 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices corresponding to the Direct3D 10 device `pD3D10Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the the CUDA-compatible devices corresponding to the Direct3D 10 device `pD3D10Device`.
@@ -107,6 +76,8 @@ See also
 cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuD3D10GetDevices
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -128,7 +99,6 @@ Returns
 cudaSuccess, cudaErrorNoDevice, cudaErrorUnknown
 
 __host__ cudaError_t cudaGraphicsD3D10RegisterResource(struct cudaGraphicsResource **resource, ID3D10Resource *pD3DResource, unsigned int flags)
-
 
 
 Registers a Direct3D 10 resource for access by CUDA.
@@ -206,6 +176,8 @@ See also
 cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuGraphicsD3D10RegisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

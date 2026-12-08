@@ -1,58 +1,12 @@
 # 6.19. External Resource Interoperability
 
-**Source:** group__CUDART__EXTRES__INTEROP.html
-
-
-#  6.19. External Resource Interoperability
+**Source:** [group__CUDART__EXTRES__INTEROP.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__EXTRES__INTEROP.html)
 
 This section describes the external resource interoperability functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaDestroyExternalMemory(cudaExternalMemory_t extMem)
-
-
-Destroys an external memory object.
-
-__host__ cudaError_t cudaDestroyExternalSemaphore(cudaExternalSemaphore_t extSem)
-
-
-Destroys an external semaphore.
-
-__host__ cudaError_t cudaExternalMemoryGetMappedBuffer(void **devPtr, cudaExternalMemory_t extMem, const struct cudaExternalMemoryBufferDesc *bufferDesc)
-
-
-Maps a buffer onto an imported memory object.
-
-__host__ cudaError_t cudaExternalMemoryGetMappedMipmappedArray(cudaMipmappedArray_t *mipmap, cudaExternalMemory_t extMem, const struct cudaExternalMemoryMipmappedArrayDesc *mipmapDesc)
-
-
-Maps a CUDA mipmapped array onto an external memory object.
-
-__host__ cudaError_t cudaImportExternalMemory(cudaExternalMemory_t *extMem_out, const struct cudaExternalMemoryHandleDesc *memHandleDesc)
-
-
-Imports an external memory object.
-
-__host__ cudaError_t cudaImportExternalSemaphore(cudaExternalSemaphore_t *extSem_out, const struct cudaExternalSemaphoreHandleDesc *semHandleDesc)
-
-
-Imports an external semaphore.
-
-__host__ cudaError_t cudaSignalExternalSemaphoresAsync(const cudaExternalSemaphore_t *extSemArray, const struct cudaExternalSemaphoreSignalParams *paramsArray, unsigned int numExtSems, cudaStream_t stream=0)
-
-
-Signals a set of external semaphore objects.
-
-__host__ cudaError_t cudaWaitExternalSemaphoresAsync(const cudaExternalSemaphore_t *extSemArray, const struct cudaExternalSemaphoreWaitParams *paramsArray, unsigned int numExtSems, cudaStream_t stream=0)
-
-
-Waits on a set of external semaphore objects.
 
 ##  6.19.1. Functions
 
 __host__ cudaError_t cudaDestroyExternalMemory(cudaExternalMemory_t extMem)
-
 
 
 Destroys an external memory object.
@@ -65,7 +19,7 @@ cudaImportExternalMemory, cudaExternalMemoryGetMappedBuffer, cudaExternalMemoryG
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -92,7 +46,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaDestroyExternalSemaphore(cudaExternalSemaphore_t extSem)
 
 
-
 Destroys an external semaphore.
 
 Destroys an external semaphore object and releases any references to the underlying resource. Any outstanding signals or waits must have completed before the semaphore is destroyed.
@@ -103,7 +56,7 @@ cudaImportExternalSemaphore, cudaSignalExternalSemaphoresAsync, cudaWaitExternal
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -128,7 +81,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaExternalMemoryGetMappedBuffer(void **devPtr, cudaExternalMemory_t extMem, const struct cudaExternalMemoryBufferDesc *bufferDesc)
-
 
 
 Maps a buffer onto an imported memory object.
@@ -157,7 +109,7 @@ cudaImportExternalMemory, cudaDestroyExternalMemory, cudaExternalMemoryGetMapped
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -183,7 +135,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 
 __host__ cudaError_t cudaExternalMemoryGetMappedMipmappedArray(cudaMipmappedArray_t *mipmap, cudaExternalMemory_t extMem, const struct cudaExternalMemoryMipmappedArrayDesc *mipmapDesc)
-
 
 
 Maps a CUDA mipmapped array onto an external memory object.
@@ -212,7 +163,7 @@ cudaImportExternalMemory, cudaDestroyExternalMemory, cudaExternalMemoryGetMapped
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -244,7 +195,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaImportExternalMemory(cudaExternalMemory_t *extMem_out, const struct cudaExternalMemoryHandleDesc *memHandleDesc)
 
 
-
 Imports an external memory object.
 
 Imports an externally allocated memory object and returns a handle to that in `extMem_out`.
@@ -271,13 +221,13 @@ where cudaExternalMemoryHandleDesc::type specifies the type of handle being impo
 
 
     typedef enum cudaExternalMemoryHandleType_enum {
-        cudaExternalMemoryHandleTypeOpaqueFd         = 1
-        cudaExternalMemoryHandleTypeOpaqueWin32      = 2
-        cudaExternalMemoryHandleTypeOpaqueWin32Kmt   = 3
-        cudaExternalMemoryHandleTypeD3D12Heap        = 4
-        cudaExternalMemoryHandleTypeD3D12Resource    = 5
-        cudaExternalMemoryHandleTypeD3D11Resource    = 6
-       cudaExternalMemoryHandleTypeD3D11ResourceKmt = 7
+        cudaExternalMemoryHandleTypeOpaqueFd         = 1,
+        cudaExternalMemoryHandleTypeOpaqueWin32      = 2,
+        cudaExternalMemoryHandleTypeOpaqueWin32Kmt   = 3,
+        cudaExternalMemoryHandleTypeD3D12Heap        = 4,
+        cudaExternalMemoryHandleTypeD3D12Resource    = 5,
+        cudaExternalMemoryHandleTypeD3D11Resource    = 6,
+       cudaExternalMemoryHandleTypeD3D11ResourceKmt = 7,
         cudaExternalMemoryHandleTypeNvSciBuf         = 8
     } cudaExternalMemoryHandleType;
 
@@ -314,7 +264,7 @@ cudaDestroyExternalMemory, cudaExternalMemoryGetMappedBuffer, cudaExternalMemory
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -346,7 +296,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorOpe
 __host__ cudaError_t cudaImportExternalSemaphore(cudaExternalSemaphore_t *extSem_out, const struct cudaExternalSemaphoreHandleDesc *semHandleDesc)
 
 
-
 Imports an external semaphore.
 
 Imports an externally allocated synchronization object and returns a handle to that in `extSem_out`.
@@ -372,15 +321,15 @@ where cudaExternalSemaphoreHandleDesc::type specifies the type of handle being i
 
 
     typedef enum cudaExternalSemaphoreHandleType_enum {
-        cudaExternalSemaphoreHandleTypeOpaqueFd                = 1
-        cudaExternalSemaphoreHandleTypeOpaqueWin32             = 2
-        cudaExternalSemaphoreHandleTypeOpaqueWin32Kmt          = 3
-        cudaExternalSemaphoreHandleTypeD3D12Fence              = 4
-        cudaExternalSemaphoreHandleTypeD3D11Fence              = 5
-        cudaExternalSemaphoreHandleTypeNvSciSync               = 6
-        cudaExternalSemaphoreHandleTypeKeyedMutex              = 7
-        cudaExternalSemaphoreHandleTypeKeyedMutexKmt           = 8
-        cudaExternalSemaphoreHandleTypeTimelineSemaphoreFd     = 9
+        cudaExternalSemaphoreHandleTypeOpaqueFd                = 1,
+        cudaExternalSemaphoreHandleTypeOpaqueWin32             = 2,
+        cudaExternalSemaphoreHandleTypeOpaqueWin32Kmt          = 3,
+        cudaExternalSemaphoreHandleTypeD3D12Fence              = 4,
+        cudaExternalSemaphoreHandleTypeD3D11Fence              = 5,
+        cudaExternalSemaphoreHandleTypeNvSciSync               = 6,
+        cudaExternalSemaphoreHandleTypeKeyedMutex              = 7,
+        cudaExternalSemaphoreHandleTypeKeyedMutexKmt           = 8,
+        cudaExternalSemaphoreHandleTypeTimelineSemaphoreFd     = 9,
         cudaExternalSemaphoreHandleTypeTimelineSemaphoreWin32  = 10
     } cudaExternalSemaphoreHandleType;
 
@@ -411,7 +360,7 @@ cudaDestroyExternalSemaphore, cudaSignalExternalSemaphoresAsync, cudaWaitExterna
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -437,7 +386,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorOperatingSystem
 __host__ cudaError_t cudaSignalExternalSemaphoresAsync(const cudaExternalSemaphore_t *extSemArray, const struct cudaExternalSemaphoreSignalParams *paramsArray, unsigned int numExtSems, cudaStream_t stream = 0)
 
 
-
 Signals a set of external semaphore objects.
 
 Enqueues a signal operation on a set of externally allocated semaphore object in the specified stream. The operations will be executed when all prior operations in the stream complete.
@@ -460,7 +408,7 @@ cudaImportExternalSemaphore, cudaDestroyExternalSemaphore, cudaWaitExternalSemap
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -490,7 +438,6 @@ cudaSuccess, cudaErrorInvalidResourceHandle
 __host__ cudaError_t cudaWaitExternalSemaphoresAsync(const cudaExternalSemaphore_t *extSemArray, const struct cudaExternalSemaphoreWaitParams *paramsArray, unsigned int numExtSems, cudaStream_t stream = 0)
 
 
-
 Waits on a set of external semaphore objects.
 
 Enqueues a wait operation on a set of externally allocated semaphore object in the specified stream. The operations will be executed when all prior operations in the stream complete.
@@ -511,7 +458,7 @@ cudaImportExternalSemaphore, cudaDestroyExternalSemaphore, cudaSignalExternalSem
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

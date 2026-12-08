@@ -1,12 +1,8 @@
 # 6.33. Stream Ordered Memory Allocator
 
-**Source:** group__CUDART__MEMORY__POOLS.html
+**Source:** [group__CUDART__MEMORY__POOLS.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__MEMORY__POOLS.html)
 
-
-#  6.33. Stream Ordered Memory Allocator
-
-
-               Functions for controlling the behavior of the underlying allocator.
+Functions for controlling the behavior of the underlying allocator.
 
 
 ##  6.33.1. overview
@@ -19,97 +15,9 @@ The allocator is free to reallocate the memory as long as it can guarantee that 
 
 Whether or not a device supports the integrated stream ordered memory allocator may be queried by calling cudaDeviceGetAttribute() with the device attribute cudaDevAttrMemoryPoolsSupported.
 
-Functions
-
-__host__ cudaError_t cudaFreeAsync(void *devPtr, cudaStream_t hStream)
-
-
-Frees memory with stream ordered semantics.
-
-__host__ cudaError_t cudaMallocAsync(void **devPtr, size_t size, cudaStream_t hStream)
-
-
-Allocates memory with stream ordered semantics.
-
-__host__ cudaError_t cudaMallocFromPoolAsync(void **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
-
-Allocates memory from a specified pool with stream ordered semantics.
-
-__host__ cudaError_t cudaMemGetDefaultMemPool(cudaMemPool_t *memPool, struct cudaMemLocation *location, enum cudaMemAllocationType type)
-
-
-Returns the default memory pool for a given location and allocation type.
-
-__host__ cudaError_t cudaMemGetMemPool(cudaMemPool_t *memPool, struct cudaMemLocation *location, enum cudaMemAllocationType type)
-
-
-Gets the current memory pool for a given memory location and allocation type.
-
-__host__ cudaError_t cudaMemPoolCreate(cudaMemPool_t *memPool, const struct cudaMemPoolProps *poolProps)
-
-
-Creates a memory pool.
-
-__host__ cudaError_t cudaMemPoolDestroy(cudaMemPool_t memPool)
-
-
-Destroys the specified memory pool.
-
-__host__ cudaError_t cudaMemPoolExportPointer(struct cudaMemPoolPtrExportData *exportData, void *ptr)
-
-
-Export data to share a memory pool allocation between processes.
-
-__host__ cudaError_t cudaMemPoolExportToShareableHandle(void *shareableHandle, cudaMemPool_t memPool, enum cudaMemAllocationHandleType handleType, unsigned int flags)
-
-
-Exports a memory pool to the requested handle type.
-
-__host__ cudaError_t cudaMemPoolGetAccess(enum cudaMemAccessFlags *flags, cudaMemPool_t memPool, struct cudaMemLocation *location)
-
-
-Returns the accessibility of a pool from a device.
-
-__host__ cudaError_t cudaMemPoolGetAttribute(cudaMemPool_t memPool, enum cudaMemPoolAttr attr, void *value)
-
-
-Gets attributes of a memory pool.
-
-__host__ cudaError_t cudaMemPoolImportFromShareableHandle(cudaMemPool_t *memPool, void *shareableHandle, enum cudaMemAllocationHandleType handleType, unsigned int flags)
-
-
-imports a memory pool from a shared handle.
-
-__host__ cudaError_t cudaMemPoolImportPointer(void **ptr, cudaMemPool_t memPool, struct cudaMemPoolPtrExportData *exportData)
-
-
-Import a memory pool allocation from another process.
-
-__host__ cudaError_t cudaMemPoolSetAccess(cudaMemPool_t memPool, const struct cudaMemAccessDesc *descList, size_t count)
-
-
-Controls visibility of pools between devices.
-
-__host__ cudaError_t cudaMemPoolSetAttribute(cudaMemPool_t memPool, enum cudaMemPoolAttr attr, void *value)
-
-
-Sets attributes of a memory pool.
-
-__host__ cudaError_t cudaMemPoolTrimTo(cudaMemPool_t memPool, size_t minBytesToKeep)
-
-
-Tries to release memory back to the OS.
-
-__host__ cudaError_t cudaMemSetMemPool(struct cudaMemLocation *location, enum cudaMemAllocationType type, cudaMemPool_t memPool)
-
-
-Sets the current memory pool for a memory location and allocation type.
-
 ##  6.33.3. Functions
 
 __host__ cudaError_t cudaFreeAsync(void *devPtr, cudaStream_t hStream)
-
 
 
 Frees memory with stream ordered semantics.
@@ -126,7 +34,7 @@ During stream capture, this function results in the creation of a free node and 
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -156,7 +64,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 __host__ cudaError_t cudaMallocAsync(void **devPtr, size_t size, cudaStream_t hStream)
 
 
-
 Allocates memory with stream ordered semantics.
 
 Inserts an allocation operation into `hStream`. A pointer to the allocated memory is returned immediately in *dptr. The allocation must not be accessed until the the allocation operation completes. The allocation comes from the memory pool associated with the stream’s device.
@@ -179,7 +86,7 @@ During stream capture, this function results in the creation of an allocation no
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -206,10 +113,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported, ::cudaErrorOutOfMemory
+cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported, ::cudaErrorOutOfMemory,
 
 __host__ cudaError_t cudaMallocFromPoolAsync(void **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
 
 
 Allocates memory from a specified pool with stream ordered semantics.
@@ -251,7 +157,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported, ::cudaErrorOutOfMemor
 __host__ cudaError_t cudaMemGetDefaultMemPool(cudaMemPool_t *memPool, struct cudaMemLocation *location, enum cudaMemAllocationType type)
 
 
-
 Returns the default memory pool for a given location and allocation type.
 
 The memory location can be of one of cudaMemLocationTypeDevice, cudaMemLocationTypeHost, cudaMemLocationTypeHostNuma, or cudaMemLocationTypeDeviceLocalityDomain. The allocation type can be one of cudaMemAllocationTypePinned or cudaMemAllocationTypeManaged. When the allocation type is cudaMemAllocationTypeManaged, the location type can also be cudaMemLocationTypeNone to indicate no preferred location for the managed memory pool. cudaMemAllocationTypeManaged can not be used with cudaMemLocationTypeDeviceLocalityDomain. In all other cases, the call return cudaErrorInvalidValue
@@ -263,10 +168,9 @@ See also
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
+cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported,
 
 __host__ cudaError_t cudaMemGetMemPool(cudaMemPool_t *memPool, struct cudaMemLocation *location, enum cudaMemAllocationType type)
-
 
 
 Gets the current memory pool for a given memory location and allocation type.
@@ -285,7 +189,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 
 __host__ cudaError_t cudaMemPoolCreate(cudaMemPool_t *memPool, const struct cudaMemPoolProps *poolProps)
-
 
 
 Creates a memory pool.
@@ -320,7 +223,6 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 __host__ cudaError_t cudaMemPoolDestroy(cudaMemPool_t memPool)
 
 
-
 Destroys the specified memory pool.
 
 If any pointers obtained from this pool haven’t been freed or the pool has free operations that haven’t completed when cudaMemPoolDestroy is invoked, the function will return immediately and the resources associated with the pool will be released automatically once there are no more outstanding allocations.
@@ -341,7 +243,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaMemPoolExportPointer(struct cudaMemPoolPtrExportData *exportData, void *ptr)
-
 
 
 Export data to share a memory pool allocation between processes.
@@ -366,7 +267,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, ::cudaErrorOutOfMemory
 
 __host__ cudaError_t cudaMemPoolExportToShareableHandle(void *shareableHandle, cudaMemPool_t memPool, enum cudaMemAllocationHandleType handleType, unsigned int flags)
-
 
 
 Exports a memory pool to the requested handle type.
@@ -401,7 +301,6 @@ cudaSuccess, cudaErrorInvalidValue, ::cudaErrorOutOfMemory
 __host__ cudaError_t cudaMemPoolGetAccess(enum cudaMemAccessFlags *flags, cudaMemPool_t memPool, struct cudaMemLocation *location)
 
 
-
 Returns the accessibility of a pool from a device.
 
 Returns the accessibility of the pool’s memory from the specified location.
@@ -421,7 +320,6 @@ Parameters
 
 
 __host__ cudaError_t cudaMemPoolGetAttribute(cudaMemPool_t memPool, enum cudaMemPoolAttr attr, void *value)
-
 
 
 Gets attributes of a memory pool.
@@ -488,7 +386,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaMemPoolImportFromShareableHandle(cudaMemPool_t *memPool, void *shareableHandle, enum cudaMemAllocationHandleType handleType, unsigned int flags)
 
 
-
 imports a memory pool from a shared handle.
 
 Specific allocations can be imported from the imported pool with cudaMemPoolImportPointer.
@@ -521,7 +418,6 @@ cudaSuccess, cudaErrorInvalidValue, ::cudaErrorOutOfMemory
 __host__ cudaError_t cudaMemPoolImportPointer(void **ptr, cudaMemPool_t memPool, struct cudaMemPoolPtrExportData *exportData)
 
 
-
 Import a memory pool allocation from another process.
 
 Returns in `ptr_out` a pointer to the imported memory. The imported memory must not be accessed before the allocation operation completes in the exporting process. The imported memory must be freed from all importing processes before being freed in the exporting process. The pointer may be freed with cudaFree or cudaFreeAsync. If cudaFreeAsync is used, the free must be completed on the importing process before the free operation on the exporting process.
@@ -552,7 +448,6 @@ Returns
 __host__ cudaError_t cudaMemPoolSetAccess(cudaMemPool_t memPool, const struct cudaMemAccessDesc *descList, size_t count)
 
 
-
 Controls visibility of pools between devices.
 
 See also
@@ -575,7 +470,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorNotSupported
 
 __host__ cudaError_t cudaMemPoolSetAttribute(cudaMemPool_t memPool, enum cudaMemPoolAttr attr, void *value)
-
 
 
 Sets attributes of a memory pool.
@@ -621,7 +515,6 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaMemPoolTrimTo(cudaMemPool_t memPool, size_t minBytesToKeep)
 
 
-
 Tries to release memory back to the OS.
 
 Releases memory back to the OS until the pool contains fewer than minBytesToKeep reserved bytes, or there is no more memory that the allocator can safely release. The allocator cannot release OS allocations that back outstanding asynchronous allocations. The OS allocations may happen at different granularity from the user allocations.
@@ -656,7 +549,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaMemSetMemPool(struct cudaMemLocation *location, enum cudaMemAllocationType type, cudaMemPool_t memPool)
-
 
 
 Sets the current memory pool for a memory location and allocation type.

@@ -1,7 +1,7 @@
 # CUDA Driver API 13.5 Documentation Index
 
-**Modules:** 48  
-**Data structures:** 100  
+**Modules:** 48
+**Data structures:** 102
 
 ## Modules
 
@@ -156,3 +156,5 @@
 - [Structcustreamcigparam](data-structures/structcustreamcigparam.md)
 - [Structcutensormap](data-structures/structcutensormap.md)
 - [Structcuuuid](data-structures/structcuuuid.md)
+- [Unionculaunchattributevalue](data-structures/unionculaunchattributevalue.md)
+- [Unioncustreambatchmemopparams__V1](data-structures/unioncustreambatchmemopparams__v1.md)

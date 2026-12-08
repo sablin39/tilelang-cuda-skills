@@ -1,98 +1,12 @@
 # 6.10. Direct3D 9 Interoperability [DEPRECATED]
 
-**Source:** group__CUDART__D3D9__DEPRECATED.html
-
-
-#  6.10. Direct3D 9 Interoperability [DEPRECATED]
+**Source:** [group__CUDART__D3D9__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__D3D9__DEPRECATED.html)
 
 This section describes deprecated Direct3D 9 interoperability functions.
-
-Enumerations
-
-cudaD3D9MapFlags
-
-
-CUDA D3D9 Map Flags.
-
-cudaD3D9RegisterFlags
-
-
-CUDA D3D9 Register Flags.
-
-Functions
-
-__host__ cudaError_t cudaD3D9Begin(IDirect3DDevice9 *pDevice)
-
-
-__host__ cudaError_t cudaD3D9End(void)
-
-
-__host__ cudaError_t cudaD3D9MapResources(int count, IDirect3DResource9 **ppResources)
-
-
-Map Direct3D resources for access by CUDA.
-
-__host__ cudaError_t cudaD3D9MapVertexBuffer(void **dptr, IDirect3DVertexBuffer9 *pVB)
-
-
-__host__ cudaError_t cudaD3D9RegisterResource(IDirect3DResource9 *pResource, unsigned int flags)
-
-
-Registers a Direct3D resource for access by CUDA.
-
-__host__ cudaError_t cudaD3D9RegisterVertexBuffer(IDirect3DVertexBuffer9 *pVB)
-
-
-__host__ cudaError_t cudaD3D9ResourceGetMappedArray(cudaArray **ppArray, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
-
-Get an array through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D9ResourceGetMappedPitch(size_t *pPitch, size_t *pPitchSlice, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
-
-Get the pitch of a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D9ResourceGetMappedPointer(void **pPointer, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
-
-Get a pointer through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D9ResourceGetMappedSize(size_t *pSize, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
-
-Get the size of a subresource of a Direct3D resource which has been mapped for access by CUDA.
-
-__host__ cudaError_t cudaD3D9ResourceGetSurfaceDimensions(size_t *pWidth, size_t *pHeight, size_t *pDepth, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
-
-Get the dimensions of a registered Direct3D surface.
-
-__host__ cudaError_t cudaD3D9ResourceSetMapFlags(IDirect3DResource9 *pResource, unsigned int flags)
-
-
-Set usage flags for mapping a Direct3D resource.
-
-__host__ cudaError_t cudaD3D9UnmapResources(int count, IDirect3DResource9 **ppResources)
-
-
-Unmap Direct3D resources for access by CUDA.
-
-__host__ cudaError_t cudaD3D9UnmapVertexBuffer(IDirect3DVertexBuffer9 *pVB)
-
-
-__host__ cudaError_t cudaD3D9UnregisterResource(IDirect3DResource9 *pResource)
-
-
-Unregisters a Direct3D resource for access by CUDA.
-
-__host__ cudaError_t cudaD3D9UnregisterVertexBuffer(IDirect3DVertexBuffer9 *pVB)
-
 
 ##  6.10.1. Enumerations
 
 enum cudaD3D9MapFlags
-
 
 
 CUDA D3D9 Map Flags.
@@ -102,11 +16,9 @@ _Values:_
 enumerator cudaD3D9MapFlagsNone = 0
 
 
-
 Default; Assume resource can be read/written.
 
 enumerator cudaD3D9MapFlagsReadOnly = 1
-
 
 
 CUDA kernels will not write to this resource.
@@ -114,11 +26,9 @@ CUDA kernels will not write to this resource.
 enumerator cudaD3D9MapFlagsWriteDiscard = 2
 
 
-
 CUDA kernels will only write to and will not read from this resource.
 
 enum cudaD3D9RegisterFlags
-
 
 
 CUDA D3D9 Register Flags.
@@ -128,11 +38,9 @@ _Values:_
 enumerator cudaD3D9RegisterFlagsNone = 0
 
 
-
 Default; Resource can be accessed througa void*.
 
 enumerator cudaD3D9RegisterFlagsArray = 1
-
 
 
 Resource can be accessed through a CUarray*.
@@ -142,13 +50,10 @@ Resource can be accessed through a CUarray*.
 __host__ cudaError_t cudaD3D9Begin(IDirect3DDevice9 *pDevice)
 
 
-
 __host__ cudaError_t cudaD3D9End(void)
 
 
-
 __host__ cudaError_t cudaD3D9MapResources(int count, IDirect3DResource9 **ppResources)
-
 
 
 Map Direct3D resources for access by CUDA.
@@ -172,6 +77,8 @@ cudaGraphicsMapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -188,9 +95,7 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 __host__ cudaError_t cudaD3D9MapVertexBuffer(void **dptr, IDirect3DVertexBuffer9 *pVB)
 
 
-
 __host__ cudaError_t cudaD3D9RegisterResource(IDirect3DResource9 *pResource, unsigned int flags)
-
 
 
 Registers a Direct3D resource for access by CUDA.
@@ -243,6 +148,8 @@ cudaGraphicsD3D9RegisterResource
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -259,9 +166,7 @@ cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnk
 __host__ cudaError_t cudaD3D9RegisterVertexBuffer(IDirect3DVertexBuffer9 *pVB)
 
 
-
 __host__ cudaError_t cudaD3D9ResourceGetMappedArray(cudaArray **ppArray, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
 
 
 Get an array through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -283,6 +188,8 @@ cudaGraphicsSubResourceGetMappedArray
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -301,7 +208,6 @@ Returns
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9ResourceGetMappedPitch(size_t *pPitch, size_t *pPitchSlice, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
 
 
 Get the pitch of a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -335,6 +241,8 @@ cudaGraphicsResourceGetMappedPointer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -355,7 +263,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9ResourceGetMappedPointer(void **pPointer, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
 
 
 Get a pointer through which to access a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -379,6 +286,8 @@ cudaGraphicsResourceGetMappedPointer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -397,7 +306,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9ResourceGetMappedSize(size_t *pSize, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
 
 
 Get the size of a subresource of a Direct3D resource which has been mapped for access by CUDA.
@@ -419,6 +327,8 @@ cudaGraphicsResourceGetMappedPointer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -437,7 +347,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9ResourceGetSurfaceDimensions(size_t *pWidth, size_t *pHeight, size_t *pDepth, IDirect3DResource9 *pResource, unsigned int face, unsigned int level)
-
 
 
 Get the dimensions of a registered Direct3D surface.
@@ -463,6 +372,8 @@ cudaGraphicsSubResourceGetMappedArray
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -482,10 +393,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle,
 
 __host__ cudaError_t cudaD3D9ResourceSetMapFlags(IDirect3DResource9 *pResource, unsigned int flags)
-
 
 
 Set usage flags for mapping a Direct3D resource.
@@ -514,6 +424,8 @@ See also
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -528,7 +440,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D9UnmapResources(int count, IDirect3DResource9 **ppResources)
-
 
 
 Unmap Direct3D resources for access by CUDA.
@@ -550,6 +461,8 @@ cudaGraphicsUnmapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -566,9 +479,7 @@ cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 __host__ cudaError_t cudaD3D9UnmapVertexBuffer(IDirect3DVertexBuffer9 *pVB)
 
 
-
 __host__ cudaError_t cudaD3D9UnregisterResource(IDirect3DResource9 *pResource)
-
 
 
 Unregisters a Direct3D resource for access by CUDA.
@@ -587,6 +498,8 @@ See also
 cudaGraphicsUnregisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

@@ -1,53 +1,12 @@
 # 6.22. Graphics Interoperability
 
-**Source:** group__CUDA__GRAPHICS.html
-
-
-#  6.22. Graphics Interoperability
+**Source:** [group__CUDA__GRAPHICS.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GRAPHICS.html)
 
 This section describes the graphics interoperability functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuGraphicsMapResources(unsigned int count, CUgraphicsResource *resources, CUstream hStream)
-
-
-Map graphics resources for access by CUDA.
-
-CUresult cuGraphicsResourceGetMappedMipmappedArray(CUmipmappedArray *pMipmappedArray, CUgraphicsResource resource)
-
-
-Get a mipmapped array through which to access a mapped graphics resource.
-
-CUresult cuGraphicsResourceGetMappedPointer(CUdeviceptr *pDevPtr, size_t *pSize, CUgraphicsResource resource)
-
-
-Get a device pointer through which to access a mapped graphics resource.
-
-CUresult cuGraphicsResourceSetMapFlags(CUgraphicsResource resource, unsigned int flags)
-
-
-Set usage flags for mapping a graphics resource.
-
-CUresult cuGraphicsSubResourceGetMappedArray(CUarray *pArray, CUgraphicsResource resource, unsigned int arrayIndex, unsigned int mipLevel)
-
-
-Get an array through which to access a subresource of a mapped graphics resource.
-
-CUresult cuGraphicsUnmapResources(unsigned int count, CUgraphicsResource *resources, CUstream hStream)
-
-
-Unmap graphics resources.
-
-CUresult cuGraphicsUnregisterResource(CUgraphicsResource resource)
-
-
-Unregisters a graphics resource for access by CUDA.
 
 ##  6.22.1. Functions
 
 CUresult cuGraphicsMapResources(unsigned int count, CUgraphicsResource *resources, CUstream hStream)
-
 
 
 Map graphics resources for access by CUDA.
@@ -70,6 +29,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -88,7 +49,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphicsResourceGetMappedMipmappedArray(CUmipmappedArray *pMipmappedArray, CUgraphicsResource resource)
 
 
-
 Get a mipmapped array through which to access a mapped graphics resource.
 
 Returns in `*pMipmappedArray` a mipmapped array through which the mapped graphics resource `resource`. The value set in `*pMipmappedArray` may change every time that `resource` is mapped.
@@ -100,6 +60,8 @@ See also
 cuGraphicsResourceGetMappedPointer, ::cudaGraphicsResourceGetMappedMipmappedArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -117,7 +79,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphicsResourceGetMappedPointer(CUdeviceptr *pDevPtr, size_t *pSize, CUgraphicsResource resource)
 
 
-
 Get a device pointer through which to access a mapped graphics resource.
 
 Returns in `*pDevPtr` a pointer through which the mapped graphics resource `resource` may be accessed. Returns in `pSize` the size of the memory in bytes which may be accessed from that pointer. The value set in `pPointer` may change every time that `resource` is mapped.
@@ -130,6 +91,8 @@ cuGraphicsMapResources, cuGraphicsSubResourceGetMappedArray, ::cudaGraphicsResou
 
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -147,7 +110,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_MAPPED, CUDA_ERROR_NOT_MAPPED_AS_POINTER
 
 CUresult cuGraphicsResourceSetMapFlags(CUgraphicsResource resource, unsigned int flags)
-
 
 
 Set usage flags for mapping a graphics resource.
@@ -171,6 +133,8 @@ cuGraphicsMapResources, ::cudaGraphicsResourceSetMapFlags
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -187,7 +151,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphicsSubResourceGetMappedArray(CUarray *pArray, CUgraphicsResource resource, unsigned int arrayIndex, unsigned int mipLevel)
 
 
-
 Get an array through which to access a subresource of a mapped graphics resource.
 
 Returns in `*pArray` an array through which the subresource of the mapped graphics resource `resource` which corresponds to array index `arrayIndex` and mipmap level `mipLevel` may be accessed. The value set in `*pArray` may change every time that `resource` is mapped.
@@ -199,6 +162,8 @@ See also
 cuGraphicsResourceGetMappedPointer, ::cudaGraphicsSubResourceGetMappedArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -218,7 +183,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_MAPPED, CUDA_ERROR_NOT_MAPPED_AS_ARRAY
 
 CUresult cuGraphicsUnmapResources(unsigned int count, CUgraphicsResource *resources, CUstream hStream)
-
 
 
 Unmap graphics resources.
@@ -241,6 +205,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -259,7 +225,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphicsUnregisterResource(CUgraphicsResource resource)
 
 
-
 Unregisters a graphics resource for access by CUDA.
 
 Unregisters the graphics resource `resource` so it is not accessible by CUDA unless registered again.
@@ -271,6 +236,8 @@ See also
 cuGraphicsD3D9RegisterResource, cuGraphicsD3D10RegisterResource, cuGraphicsD3D11RegisterResource, cuGraphicsGLRegisterBuffer, cuGraphicsGLRegisterImage, ::cudaGraphicsUnregisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

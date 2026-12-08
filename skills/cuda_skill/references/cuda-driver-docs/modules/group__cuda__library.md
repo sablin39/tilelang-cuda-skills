@@ -1,108 +1,12 @@
 # 6.25. Library Management
 
-**Source:** group__CUDA__LIBRARY.html
-
-
-#  6.25. Library Management
+**Source:** [group__CUDA__LIBRARY.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__LIBRARY.html)
 
 This section describes the library management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuKernelGetAttribute(int *pi, CUfunction_attribute attrib, CUkernel kernel, CUdevice dev)
-
-
-Returns information about a kernel.
-
-CUresult cuKernelGetFunction(CUfunction *pFunc, CUkernel kernel)
-
-
-Returns a function handle.
-
-CUresult cuKernelGetLibrary(CUlibrary *pLib, CUkernel kernel)
-
-
-Returns a library handle.
-
-CUresult cuKernelGetName(const char **name, CUkernel hfunc)
-
-
-Returns the function name for a CUkernel handle.
-
-CUresult cuKernelGetParamCount(CUkernel kernel, size_t *paramCount)
-
-
-Returns the number of parameters used by the kernel.
-
-CUresult cuKernelGetParamInfo(CUkernel kernel, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
-
-
-Returns the offset and size of a kernel parameter in the device-side parameter layout.
-
-CUresult cuKernelSetAttribute(CUfunction_attribute attrib, int val, CUkernel kernel, CUdevice dev)
-
-
-Sets information about a kernel.
-
-CUresult cuKernelSetCacheConfig(CUkernel kernel, CUfunc_cache config, CUdevice dev)
-
-
-Sets the preferred cache configuration for a device kernel.
-
-CUresult cuLibraryEnumerateKernels(CUkernel *kernels, unsigned int numKernels, CUlibrary lib)
-
-
-Retrieve the kernel handles within a library.
-
-CUresult cuLibraryGetGlobal(CUdeviceptr *dptr, size_t *bytes, CUlibrary library, const char *name)
-
-
-Returns a global device pointer.
-
-CUresult cuLibraryGetKernel(CUkernel *pKernel, CUlibrary library, const char *name)
-
-
-Returns a kernel handle.
-
-CUresult cuLibraryGetKernelCount(unsigned int *count, CUlibrary lib)
-
-
-Returns the number of kernels within a library.
-
-CUresult cuLibraryGetManaged(CUdeviceptr *dptr, size_t *bytes, CUlibrary library, const char *name)
-
-
-Returns a pointer to managed memory.
-
-CUresult cuLibraryGetModule(CUmodule *pMod, CUlibrary library)
-
-
-Returns a module handle.
-
-CUresult cuLibraryGetUnifiedFunction(void **fptr, CUlibrary library, const char *symbol)
-
-
-Returns a pointer to a unified function.
-
-CUresult cuLibraryLoadData(CUlibrary *library, const void *code, CUjit_option *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, CUlibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
-
-Load a library with specified code and options.
-
-CUresult cuLibraryLoadFromFile(CUlibrary *library, const char *fileName, CUjit_option *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, CUlibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
-
-Load a library with specified file and options.
-
-CUresult cuLibraryUnload(CUlibrary library)
-
-
-Unloads a library.
 
 ##  6.25.1. Functions
 
 CUresult cuKernelGetAttribute(int *pi, CUfunction_attribute attrib, CUkernel kernel, CUdevice dev)
-
 
 
 Returns information about a kernel.
@@ -174,7 +78,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuKernelGetFunction(CUfunction *pFunc, CUkernel kernel)
 
 
-
 Returns a function handle.
 
 Returns in `pFunc` the handle of the function for the requested kernel `kernel` and the current context. If function handle is not found, the call returns CUDA_ERROR_NOT_FOUND.
@@ -197,7 +100,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_FOUND, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_CONTEXT_IS_DESTROYED
 
 CUresult cuKernelGetLibrary(CUlibrary *pLib, CUkernel kernel)
-
 
 
 Returns a library handle.
@@ -224,14 +126,13 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuKernelGetName(const char **name, CUkernel hfunc)
 
 
-
 Returns the function name for a CUkernel handle.
 
 Returns in `**name` the function name associated with the kernel handle `hfunc` . The function name is returned as a null-terminated string. The returned name is only valid when the kernel handle is valid. If the library is unloaded or reloaded, one must call the API again to get the updated name. This API may return a mangled name if the function is not declared as having C linkage. If either `**name` or `hfunc` is NULL, CUDA_ERROR_INVALID_VALUE is returned.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -249,7 +150,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuKernelGetParamCount(CUkernel kernel, size_t *paramCount)
 
 
-
 Returns the number of parameters used by the kernel.
 
 Queries the number of kernel parameters used by `kernel` and returns it in `paramCount`.
@@ -259,6 +159,8 @@ See also
 cuKernelGetParamInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -276,7 +178,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuKernelGetParamInfo(CUkernel kernel, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
 
 
-
 Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
 Queries the kernel parameter at `paramIndex` into `kernel's` list of parameters, and returns in `paramOffset` and `paramSize` the offset and size, respectively, where the parameter will reside in the device-side parameter layout. This information can be used to update kernel node parameters from the device via ::cudaGraphKernelNodeSetParam() and ::cudaGraphKernelNodeUpdatesApply(). `paramIndex` must be less than the number of parameters that `kernel` takes. `paramSize` can be set to NULL if only the parameter offset is desired.
@@ -286,6 +187,8 @@ See also
 cuFuncGetParamInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -302,10 +205,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuKernelSetAttribute(CUfunction_attribute attrib, int val, CUkernel kernel, CUdevice dev)
-
 
 
 Sets information about a kernel.
@@ -361,7 +263,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuKernelSetCacheConfig(CUkernel kernel, CUfunc_cache config, CUdevice dev)
 
 
-
 Sets the preferred cache configuration for a device kernel.
 
 On devices where the L1 cache and shared memory use the same hardware resources, this sets through `config` the preferred cache configuration for the device kernel `kernel` on the requested device `dev`. This is only a preference. The driver will use the requested configuration if possible, but it is free to choose a different configuration if required to execute `kernel`. Any context-wide preference set via cuCtxSetCacheConfig() will be overridden by this per-kernel setting.
@@ -409,7 +310,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLibraryEnumerateKernels(CUkernel *kernels, unsigned int numKernels, CUlibrary lib)
 
 
-
 Retrieve the kernel handles within a library.
 
 Returns in `kernels` a maximum number of `numKernels` kernel handles within `lib`. The returned kernel handle becomes invalid when the library is unloaded.
@@ -434,7 +334,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuLibraryGetGlobal(CUdeviceptr *dptr, size_t *bytes, CUlibrary library, const char *name)
-
 
 
 Returns a global device pointer.
@@ -465,7 +364,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLibraryGetKernel(CUkernel *pKernel, CUlibrary library, const char *name)
 
 
-
 Returns a kernel handle.
 
 Returns in `pKernel` the handle of the kernel with name `name` located in library `library`. If kernel handle is not found, the call returns CUDA_ERROR_NOT_FOUND.
@@ -492,7 +390,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLibraryGetKernelCount(unsigned int *count, CUlibrary lib)
 
 
-
 Returns the number of kernels within a library.
 
 Returns in `count` the number of kernels in `lib`.
@@ -511,7 +408,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuLibraryGetManaged(CUdeviceptr *dptr, size_t *bytes, CUlibrary library, const char *name)
-
 
 
 Returns a pointer to managed memory.
@@ -542,7 +438,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLibraryGetModule(CUmodule *pMod, CUlibrary library)
 
 
-
 Returns a module handle.
 
 Returns in `pMod` the module handle associated with the current context located in library `library`. If module handle is not found, the call returns CUDA_ERROR_NOT_FOUND.
@@ -565,7 +460,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_FOUND, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_CONTEXT_IS_DESTROYED
 
 CUresult cuLibraryGetUnifiedFunction(void **fptr, CUlibrary library, const char *symbol)
-
 
 
 Returns a pointer to a unified function.
@@ -592,7 +486,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_FOUND
 
 CUresult cuLibraryLoadData(CUlibrary *library, const void *code, CUjit_option *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, CUlibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
-
 
 
 Load a library with specified code and options.
@@ -648,7 +541,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLibraryLoadFromFile(CUlibrary *library, const char *fileName, CUjit_option *jitOptions, void **jitOptionsValues, unsigned int numJitOptions, CUlibraryOption *libraryOptions, void **libraryOptionValues, unsigned int numLibraryOptions)
 
 
-
 Load a library with specified file and options.
 
 Takes a pointer `code` and loads the corresponding library `library` based on the application defined library loading mode:
@@ -700,7 +592,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_PTX, CUDA_ERROR_UNSUPPORTED_PTX_VERSION, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_NO_BINARY_FOR_GPU, CUDA_ERROR_SHARED_OBJECT_SYMBOL_NOT_FOUND, CUDA_ERROR_SHARED_OBJECT_INIT_FAILED, CUDA_ERROR_JIT_COMPILER_NOT_FOUND, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuLibraryUnload(CUlibrary library)
-
 
 
 Unloads a library.

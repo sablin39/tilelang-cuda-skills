@@ -1,468 +1,12 @@
 # 6.21. Graph Management
 
-**Source:** group__CUDA__GRAPH.html
-
-
-#  6.21. Graph Management
+**Source:** [group__CUDA__GRAPH.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GRAPH.html)
 
 This section describes the graph management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuDeviceGetGraphMemAttribute(CUdevice device, CUgraphMem_attribute attr, void *value)
-
-
-Query asynchronous allocation attributes related to graphs.
-
-CUresult cuDeviceGraphMemTrim(CUdevice device)
-
-
-Free unused memory that was cached on the specified device for use with graphs back to the OS.
-
-CUresult cuDeviceSetGraphMemAttribute(CUdevice device, CUgraphMem_attribute attr, void *value)
-
-
-Set asynchronous allocation attributes related to graphs.
-
-CUresult cuGraphAddBatchMemOpNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
-
-
-Creates a batch memory operation node and adds it to a graph.
-
-CUresult cuGraphAddChildGraphNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUgraph childGraph)
-
-
-Creates a child graph node and adds it to a graph.
-
-CUresult cuGraphAddDependencies(CUgraph hGraph, const CUgraphNode *from, const CUgraphNode *to, const CUgraphEdgeData *edgeData, size_t numDependencies)
-
-
-Adds dependency edges to a graph.
-
-CUresult cuGraphAddEmptyNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies)
-
-
-Creates an empty node and adds it to a graph.
-
-CUresult cuGraphAddEventRecordNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUevent event)
-
-
-Creates an event record node and adds it to a graph.
-
-CUresult cuGraphAddEventWaitNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUevent event)
-
-
-Creates an event wait node and adds it to a graph.
-
-CUresult cuGraphAddExternalSemaphoresSignalNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
-
-
-Creates an external semaphore signal node and adds it to a graph.
-
-CUresult cuGraphAddExternalSemaphoresWaitNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
-
-
-Creates an external semaphore wait node and adds it to a graph.
-
-CUresult cuGraphAddHostNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_HOST_NODE_PARAMS *nodeParams)
-
-
-Creates a host execution node and adds it to a graph.
-
-CUresult cuGraphAddKernelNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
-
-Creates a kernel execution node and adds it to a graph.
-
-CUresult cuGraphAddMemAllocNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUDA_MEM_ALLOC_NODE_PARAMS *nodeParams)
-
-
-Creates an allocation node and adds it to a graph.
-
-CUresult cuGraphAddMemFreeNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUdeviceptr dptr)
-
-
-Creates a memory free node and adds it to a graph.
-
-CUresult cuGraphAddMemcpyNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_MEMCPY3D *copyParams, CUcontext ctx)
-
-
-Creates a memcpy node and adds it to a graph.
-
-CUresult cuGraphAddMemsetNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_MEMSET_NODE_PARAMS *memsetParams, CUcontext ctx)
-
-
-Creates a memset node and adds it to a graph.
-
-CUresult cuGraphAddNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, const CUgraphEdgeData *dependencyData, size_t numDependencies, CUgraphNodeParams *nodeParams)
-
-
-Adds a node of arbitrary type to a graph.
-
-CUresult cuGraphAddNode_v3(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, const CUgraphEdgeData *dependencyData, size_t numDependencies, CUgraphNodeParams *nodeParams)
-
-
-Adds a node of arbitrary type to a graph.
-
-CUresult cuGraphBatchMemOpNodeGetParams(CUgraphNode hNode, CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams_out)
-
-
-Returns a batch mem op node's parameters.
-
-CUresult cuGraphBatchMemOpNodeSetParams(CUgraphNode hNode, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
-
-
-Sets a batch mem op node's parameters.
-
-CUresult cuGraphChildGraphNodeGetGraph(CUgraphNode hNode, CUgraph *phGraph)
-
-
-Gets a handle to the embedded graph of a child graph node.
-
-CUresult cuGraphClone(CUgraph *phGraphClone, CUgraph originalGraph)
-
-
-Clones a graph.
-
-CUresult cuGraphConditionalHandleCreate(CUgraphConditionalHandle *pHandle_out, CUgraph hGraph, CUcontext ctx, unsigned int defaultLaunchValue, unsigned int flags)
-
-
-Create a conditional handle.
-
-CUresult cuGraphCreate(CUgraph *phGraph, unsigned int flags)
-
-
-Creates a graph.
-
-CUresult cuGraphDebugDotPrint(CUgraph hGraph, const char *path, unsigned int flags)
-
-
-Write a DOT file describing graph structure.
-
-CUresult cuGraphDestroy(CUgraph hGraph)
-
-
-Destroys a graph.
-
-CUresult cuGraphDestroyNode(CUgraphNode hNode)
-
-
-Remove a node from the graph.
-
-CUresult cuGraphEventRecordNodeGetEvent(CUgraphNode hNode, CUevent *event_out)
-
-
-Returns the event associated with an event record node.
-
-CUresult cuGraphEventRecordNodeSetEvent(CUgraphNode hNode, CUevent event)
-
-
-Sets an event record node's event.
-
-CUresult cuGraphEventWaitNodeGetEvent(CUgraphNode hNode, CUevent *event_out)
-
-
-Returns the event associated with an event wait node.
-
-CUresult cuGraphEventWaitNodeSetEvent(CUgraphNode hNode, CUevent event)
-
-
-Sets an event wait node's event.
-
-CUresult cuGraphExecBatchMemOpNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
-
-
-Sets the parameters for a batch mem op node in the given graphExec.
-
-CUresult cuGraphExecChildGraphNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, CUgraph childGraph)
-
-
-Updates node parameters in the child graph node in the given graphExec.
-
-CUresult cuGraphExecDestroy(CUgraphExec hGraphExec)
-
-
-Destroys an executable graph.
-
-CUresult cuGraphExecEventRecordNodeSetEvent(CUgraphExec hGraphExec, CUgraphNode hNode, CUevent event)
-
-
-Sets the event for an event record node in the given graphExec.
-
-CUresult cuGraphExecEventWaitNodeSetEvent(CUgraphExec hGraphExec, CUgraphNode hNode, CUevent event)
-
-
-Sets the event for an event wait node in the given graphExec.
-
-CUresult cuGraphExecExternalSemaphoresSignalNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
-
-
-Sets the parameters for an external semaphore signal node in the given graphExec.
-
-CUresult cuGraphExecExternalSemaphoresWaitNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
-
-
-Sets the parameters for an external semaphore wait node in the given graphExec.
-
-CUresult cuGraphExecGetFlags(CUgraphExec hGraphExec, cuuint64_t *flags)
-
-
-Query the instantiation flags of an executable graph.
-
-CUresult cuGraphExecGetId(CUgraphExec hGraphExec, unsigned int *graphId)
-
-
-Returns the id of a given graph exec.
-
-CUresult cuGraphExecHostNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_HOST_NODE_PARAMS *nodeParams)
-
-
-Sets the parameters for a host node in the given graphExec.
-
-CUresult cuGraphExecKernelNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
-
-Sets the parameters for a kernel node in the given graphExec.
-
-CUresult cuGraphExecMemcpyNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_MEMCPY3D *copyParams, CUcontext ctx)
-
-
-Sets the parameters for a memcpy node in the given graphExec.
-
-CUresult cuGraphExecMemsetNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_MEMSET_NODE_PARAMS *memsetParams, CUcontext ctx)
-
-
-Sets the parameters for a memset node in the given graphExec.
-
-CUresult cuGraphExecNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
-
-Update a graph node's parameters in an instantiated graph.
-
-CUresult cuGraphExecUpdate(CUgraphExec hGraphExec, CUgraph hGraph, CUgraphExecUpdateResultInfo *resultInfo)
-
-
-Check whether an executable graph can be updated with a graph and perform the update if possible.
-
-CUresult cuGraphExternalSemaphoresSignalNodeGetParams(CUgraphNode hNode, CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *params_out)
-
-
-Returns an external semaphore signal node's parameters.
-
-CUresult cuGraphExternalSemaphoresSignalNodeSetParams(CUgraphNode hNode, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
-
-
-Sets an external semaphore signal node's parameters.
-
-CUresult cuGraphExternalSemaphoresWaitNodeGetParams(CUgraphNode hNode, CUDA_EXT_SEM_WAIT_NODE_PARAMS *params_out)
-
-
-Returns an external semaphore wait node's parameters.
-
-CUresult cuGraphExternalSemaphoresWaitNodeSetParams(CUgraphNode hNode, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
-
-
-Sets an external semaphore wait node's parameters.
-
-CUresult cuGraphGetEdges(CUgraph hGraph, CUgraphNode *from, CUgraphNode *to, CUgraphEdgeData *edgeData, size_t *numEdges)
-
-
-Returns a graph's dependency edges.
-
-CUresult cuGraphGetId(CUgraph hGraph, unsigned int *graphId)
-
-
-Returns the id of a given graph.
-
-CUresult cuGraphGetNodes(CUgraph hGraph, CUgraphNode *nodes, size_t *numNodes)
-
-
-Returns a graph's nodes.
-
-CUresult cuGraphGetRootNodes(CUgraph hGraph, CUgraphNode *rootNodes, size_t *numRootNodes)
-
-
-Returns a graph's root nodes.
-
-CUresult cuGraphHostNodeGetParams(CUgraphNode hNode, CUDA_HOST_NODE_PARAMS *nodeParams)
-
-
-Returns a host node's parameters.
-
-CUresult cuGraphHostNodeSetParams(CUgraphNode hNode, const CUDA_HOST_NODE_PARAMS *nodeParams)
-
-
-Sets a host node's parameters.
-
-CUresult cuGraphInstantiate(CUgraphExec *phGraphExec, CUgraph hGraph, unsigned long long flags)
-
-
-Creates an executable graph from a graph.
-
-CUresult cuGraphInstantiateWithParams(CUgraphExec *phGraphExec, CUgraph hGraph, CUDA_GRAPH_INSTANTIATE_PARAMS *instantiateParams)
-
-
-Creates an executable graph from a graph.
-
-CUresult cuGraphKernelNodeCopyAttributes(CUgraphNode dst, CUgraphNode src)
-
-
-Copies attributes from source node to destination node.
-
-CUresult cuGraphKernelNodeGetAttribute(CUgraphNode hNode, CUkernelNodeAttrID attr, CUkernelNodeAttrValue *value_out)
-
-
-Queries node attribute.
-
-CUresult cuGraphKernelNodeGetParams(CUgraphNode hNode, CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
-
-Returns a kernel node's parameters.
-
-CUresult cuGraphKernelNodeSetAttribute(CUgraphNode hNode, CUkernelNodeAttrID attr, const CUkernelNodeAttrValue *value)
-
-
-Sets node attribute.
-
-CUresult cuGraphKernelNodeSetParams(CUgraphNode hNode, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
-
-Sets a kernel node's parameters.
-
-CUresult cuGraphLaunch(CUgraphExec hGraphExec, CUstream hStream)
-
-
-Launches an executable graph in a stream.
-
-CUresult cuGraphMemAllocNodeGetParams(CUgraphNode hNode, CUDA_MEM_ALLOC_NODE_PARAMS *params_out)
-
-
-Returns a memory alloc node's parameters.
-
-CUresult cuGraphMemFreeNodeGetParams(CUgraphNode hNode, CUdeviceptr *dptr_out)
-
-
-Returns a memory free node's parameters.
-
-CUresult cuGraphMemcpyNodeGetParams(CUgraphNode hNode, CUDA_MEMCPY3D *nodeParams)
-
-
-Returns a memcpy node's parameters.
-
-CUresult cuGraphMemcpyNodeSetParams(CUgraphNode hNode, const CUDA_MEMCPY3D *nodeParams)
-
-
-Sets a memcpy node's parameters.
-
-CUresult cuGraphMemsetNodeGetParams(CUgraphNode hNode, CUDA_MEMSET_NODE_PARAMS *nodeParams)
-
-
-Returns a memset node's parameters.
-
-CUresult cuGraphMemsetNodeSetParams(CUgraphNode hNode, const CUDA_MEMSET_NODE_PARAMS *nodeParams)
-
-
-Sets a memset node's parameters.
-
-CUresult cuGraphNodeFindInClone(CUgraphNode *phNode, CUgraphNode hOriginalNode, CUgraph hClonedGraph)
-
-
-Finds a cloned version of a node.
-
-CUresult cuGraphNodeGetContainingGraph(CUgraphNode hNode, CUgraph *phGraph)
-
-
-Returns the graph that contains a given graph node.
-
-CUresult cuGraphNodeGetDependencies(CUgraphNode hNode, CUgraphNode *dependencies, CUgraphEdgeData *edgeData, size_t *numDependencies)
-
-
-Returns a node's dependencies.
-
-CUresult cuGraphNodeGetDependentNodes(CUgraphNode hNode, CUgraphNode *dependentNodes, CUgraphEdgeData *edgeData, size_t *numDependentNodes)
-
-
-Returns a node's dependent nodes.
-
-CUresult cuGraphNodeGetEnabled(CUgraphExec hGraphExec, CUgraphNode hNode, unsigned int *isEnabled)
-
-
-Query whether a node in the given graphExec is enabled.
-
-CUresult cuGraphNodeGetLocalId(CUgraphNode hNode, unsigned int *nodeId)
-
-
-Returns the local node id of a given graph node.
-
-CUresult cuGraphNodeGetParams(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
-
-Return a graph node's parameters.
-
-CUresult cuGraphNodeGetToolsId(CUgraphNode hNode, unsigned long long *toolsNodeId)
-
-
-Returns an id used by tools to identify a given node.
-
-CUresult cuGraphNodeGetType(CUgraphNode hNode, CUgraphNodeType *type)
-
-
-Returns a node's type.
-
-CUresult cuGraphNodeSetEnabled(CUgraphExec hGraphExec, CUgraphNode hNode, unsigned int isEnabled)
-
-
-Enables or disables the specified node in the given graphExec.
-
-CUresult cuGraphNodeSetParams(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
-
-Update a graph node's parameters.
-
-CUresult cuGraphNodeSetParams_v2(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
-
-Update a graph node's parameters.
-
-CUresult cuGraphReleaseUserObject(CUgraph graph, CUuserObject object, unsigned int count)
-
-
-Release a user object reference from a graph.
-
-CUresult cuGraphRemoveDependencies(CUgraph hGraph, const CUgraphNode *from, const CUgraphNode *to, const CUgraphEdgeData *edgeData, size_t numDependencies)
-
-
-Removes dependency edges from a graph.
-
-CUresult cuGraphRetainUserObject(CUgraph graph, CUuserObject object, unsigned int count, unsigned int flags)
-
-
-Retain a reference to a user object from a graph.
-
-CUresult cuGraphUpload(CUgraphExec hGraphExec, CUstream hStream)
-
-
-Uploads an executable graph in a stream.
-
-CUresult cuUserObjectCreate(CUuserObject *object_out, void *ptr, CUhostFn destroy, unsigned int initialRefcount, unsigned int flags)
-
-
-Create a user object.
-
-CUresult cuUserObjectRelease(CUuserObject object, unsigned int count)
-
-
-Release a reference to a user object.
-
-CUresult cuUserObjectRetain(CUuserObject object, unsigned int count)
-
-
-Retain a reference to a user object.
 
 ##  6.21.1. Functions
 
 CUresult cuDeviceGetGraphMemAttribute(CUdevice device, CUgraphMem_attribute attr, void *value)
-
 
 
 Query asynchronous allocation attributes related to graphs.
@@ -500,7 +44,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_DEVICE
 CUresult cuDeviceGraphMemTrim(CUdevice device)
 
 
-
 Free unused memory that was cached on the specified device for use with graphs back to the OS.
 
 Blocks which are not in use by a graph that is either currently executing or scheduled to execute are freed back to the operating system.
@@ -520,7 +63,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuDeviceSetGraphMemAttribute(CUdevice device, CUgraphMem_attribute attr, void *value)
-
 
 
 Set asynchronous allocation attributes related to graphs.
@@ -554,7 +96,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_DEVICE
 CUresult cuGraphAddBatchMemOpNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
 
 
-
 Creates a batch memory operation node and adds it to a graph.
 
 Creates a new batch memory operation node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -579,6 +120,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -599,7 +142,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphAddChildGraphNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUgraph childGraph)
-
 
 
 Creates a child graph node and adds it to a graph.
@@ -624,6 +166,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -641,10 +185,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphAddDependencies(CUgraph hGraph, const CUgraphNode *from, const CUgraphNode *to, const CUgraphEdgeData *edgeData, size_t numDependencies)
-
 
 
 Adds dependency edges to a graph.
@@ -662,6 +205,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -685,7 +230,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphAddEmptyNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies)
 
 
-
 Creates an empty node and adds it to a graph.
 
 Creates a new node which performs no operation, and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -706,6 +250,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -721,10 +267,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphAddEventRecordNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUevent event)
-
 
 
 Creates an event record node and adds it to a graph.
@@ -746,6 +291,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -769,7 +316,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuGraphAddEventWaitNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUevent event)
 
 
-
 Creates an event wait node and adds it to a graph.
 
 Creates a new event wait node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and event specified in `event`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -789,6 +335,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -812,7 +360,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuGraphAddExternalSemaphoresSignalNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
 
 
-
 Creates an external semaphore signal node and adds it to a graph.
 
 Creates a new external semaphore signal node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -832,6 +379,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -855,7 +404,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuGraphAddExternalSemaphoresWaitNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
 
 
-
 Creates an external semaphore wait node and adds it to a graph.
 
 Creates a new external semaphore wait node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -875,6 +423,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -898,7 +448,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_N
 CUresult cuGraphAddHostNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_HOST_NODE_PARAMS *nodeParams)
 
 
-
 Creates a host execution node and adds it to a graph.
 
 Creates a new CPU execution node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies` and arguments specified in `nodeParams`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -918,6 +467,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -939,7 +490,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphAddKernelNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
 
 
 Creates a kernel execution node and adds it to a graph.
@@ -1004,6 +554,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1024,7 +576,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphAddMemAllocNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUDA_MEM_ALLOC_NODE_PARAMS *nodeParams)
-
 
 
 Creates an allocation node and adds it to a graph.
@@ -1073,6 +624,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1093,7 +646,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphAddMemFreeNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, CUdeviceptr dptr)
-
 
 
 Creates a memory free node and adds it to a graph.
@@ -1134,6 +686,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1154,7 +708,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphAddMemcpyNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_MEMCPY3D *copyParams, CUcontext ctx)
-
 
 
 Creates a memcpy node and adds it to a graph.
@@ -1178,6 +731,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1203,7 +758,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphAddMemsetNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, size_t numDependencies, const CUDA_MEMSET_NODE_PARAMS *memsetParams, CUcontext ctx)
 
 
-
 Creates a memset node and adds it to a graph.
 
 Creates a new memset node and adds it to `hGraph` with `numDependencies` dependencies specified via `dependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `dependencies` may not have any duplicate entries. A handle to the new node will be returned in `phGraphNode`.
@@ -1223,6 +777,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1248,7 +804,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphAddNode(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, const CUgraphEdgeData *dependencyData, size_t numDependencies, CUgraphNodeParams *nodeParams)
 
 
-
 Adds a node of arbitrary type to a graph.
 
 Creates a new node in `hGraph` described by `nodeParams` with `numDependencies` dependencies specified via `dependencies`. `numDependencies` may be 0. `dependencies` may be null if `numDependencies` is 0. `dependencies` may not have any duplicate entries.
@@ -1268,6 +823,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1293,7 +850,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_N
 CUresult cuGraphAddNode_v3(CUgraphNode *phGraphNode, CUgraph hGraph, const CUgraphNode *dependencies, const CUgraphEdgeData *dependencyData, size_t numDependencies, CUgraphNodeParams *nodeParams)
 
 
-
 Adds a node of arbitrary type to a graph.
 
 Creates a new node in `hGraph` described by `nodeParams` with `numDependencies` dependencies specified via `dependencies`. `numDependencies` may be 0. `dependencies` may be null if `numDependencies` is 0. `dependencies` may not have any duplicate entries.
@@ -1315,6 +871,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1340,7 +898,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_N
 CUresult cuGraphBatchMemOpNodeGetParams(CUgraphNode hNode, CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams_out)
 
 
-
 Returns a batch mem op node’s parameters.
 
 Returns the parameters of batch mem op node `hNode` in `nodeParams_out`. The `paramArray` returned in `nodeParams_out` is owned by the node. This memory remains valid until the node is destroyed or its parameters are modified, and should not be modified directly. Use cuGraphBatchMemOpNodeSetParams to update the parameters of this node.
@@ -1359,6 +916,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1373,7 +932,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphBatchMemOpNodeSetParams(CUgraphNode hNode, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
-
 
 
 Sets a batch mem op node’s parameters.
@@ -1396,6 +954,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1410,7 +970,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphChildGraphNodeGetGraph(CUgraphNode hNode, CUgraph *phGraph)
-
 
 
 Gets a handle to the embedded graph of a child graph node.
@@ -1433,6 +992,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1444,10 +1005,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphClone(CUgraph *phGraphClone, CUgraph originalGraph)
-
 
 
 Clones a graph.
@@ -1470,6 +1030,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1484,7 +1046,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphConditionalHandleCreate(CUgraphConditionalHandle *pHandle_out, CUgraph hGraph, CUcontext ctx, unsigned int defaultLaunchValue, unsigned int flags)
-
 
 
 Create a conditional handle.
@@ -1506,6 +1067,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1529,7 +1092,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 CUresult cuGraphCreate(CUgraph *phGraph, unsigned int flags)
 
 
-
 Creates a graph.
 
 Creates an empty graph, which is returned via `phGraph`.
@@ -1543,6 +1105,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -1558,7 +1122,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphDebugDotPrint(CUgraph hGraph, const char *path, unsigned int flags)
-
 
 
 Write a DOT file describing graph structure.
@@ -1583,7 +1146,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OPERATING_SYSTEM
 CUresult cuGraphDestroy(CUgraph hGraph)
 
 
-
 Destroys a graph.
 
 Destroys the graph specified by `hGraph`, as well as all of its nodes.
@@ -1598,6 +1160,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1609,7 +1173,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphDestroyNode(CUgraphNode hNode)
-
 
 
 Remove a node from the graph.
@@ -1628,6 +1191,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1639,7 +1204,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphEventRecordNodeGetEvent(CUgraphNode hNode, CUevent *event_out)
-
 
 
 Returns the event associated with an event record node.
@@ -1660,6 +1224,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1674,7 +1240,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphEventRecordNodeSetEvent(CUgraphNode hNode, CUevent event)
-
 
 
 Sets an event record node’s event.
@@ -1699,6 +1264,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1713,7 +1280,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphEventWaitNodeGetEvent(CUgraphNode hNode, CUevent *event_out)
-
 
 
 Returns the event associated with an event wait node.
@@ -1734,6 +1300,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1748,7 +1316,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphEventWaitNodeSetEvent(CUgraphNode hNode, CUevent event)
-
 
 
 Sets an event wait node’s event.
@@ -1769,6 +1336,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1783,7 +1352,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphExecBatchMemOpNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_BATCH_MEM_OP_NODE_PARAMS *nodeParams)
-
 
 
 Sets the parameters for a batch mem op node in the given graphExec.
@@ -1816,6 +1384,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1829,10 +1399,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecChildGraphNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, CUgraph childGraph)
-
 
 
 Updates node parameters in the child graph node in the given graphExec.
@@ -1857,6 +1426,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1870,10 +1441,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecDestroy(CUgraphExec hGraphExec)
-
 
 
 Destroys an executable graph.
@@ -1890,6 +1460,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1901,7 +1473,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphExecEventRecordNodeSetEvent(CUgraphExec hGraphExec, CUgraphNode hNode, CUevent event)
-
 
 
 Sets the event for an event record node in the given graphExec.
@@ -1924,6 +1495,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1937,10 +1510,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecEventWaitNodeSetEvent(CUgraphExec hGraphExec, CUgraphNode hNode, CUevent event)
-
 
 
 Sets the event for an event wait node in the given graphExec.
@@ -1963,6 +1535,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -1976,10 +1550,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecExternalSemaphoresSignalNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
-
 
 
 Sets the parameters for an external semaphore signal node in the given graphExec.
@@ -2006,6 +1579,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2019,10 +1594,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecExternalSemaphoresWaitNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
-
 
 
 Sets the parameters for an external semaphore wait node in the given graphExec.
@@ -2049,6 +1623,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2062,10 +1638,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecGetFlags(CUgraphExec hGraphExec, cuuint64_t *flags)
-
 
 
 Query the instantiation flags of an executable graph.
@@ -2082,6 +1657,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2093,10 +1670,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecGetId(CUgraphExec hGraphExec, unsigned int *graphId)
-
 
 
 Returns the id of a given graph exec.
@@ -2123,7 +1699,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphExecHostNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_HOST_NODE_PARAMS *nodeParams)
 
 
-
 Sets the parameters for a host node in the given graphExec.
 
 Updates the work represented by `hNode` in `hGraphExec` as though `hNode` had contained `nodeParams` at instantiation. hNode must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from hNode are ignored.
@@ -2144,6 +1719,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2157,10 +1734,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecKernelNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
 
 
 Sets the parameters for a kernel node in the given graphExec.
@@ -2196,6 +1772,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2209,10 +1787,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecMemcpyNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_MEMCPY3D *copyParams, CUcontext ctx)
-
 
 
 Sets the parameters for a memcpy node in the given graphExec.
@@ -2239,6 +1816,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2254,10 +1833,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecMemsetNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, const CUDA_MEMSET_NODE_PARAMS *memsetParams, CUcontext ctx)
-
 
 
 Sets the parameters for a memset node in the given graphExec.
@@ -2288,6 +1866,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2303,10 +1883,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphExecNodeSetParams(CUgraphExec hGraphExec, CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
 
 
 Update a graph node’s parameters in an instantiated graph.
@@ -2317,20 +1896,20 @@ The modifications only affect future launches of `hGraphExec`. Already enqueued 
 
 Allowed changes to parameters on executable graphs are as follows:
 
-Node type | Allowed changes
----|---
-kernel | See cuGraphExecKernelNodeSetParams
-memcpy | Addresses for 1-dimensional copies if allocated in same context; see cuGraphExecMemcpyNodeSetParams
-memset | Addresses for 1-dimensional memsets if allocated in same context; see cuGraphExecMemsetNodeSetParams
-host | Context changes are not allowed
-child graph | Topology must match and restrictions apply recursively; see cuGraphExecUpdate
-event wait | Unrestricted
-event record | Event only, context changes are not allowed
-external semaphore signal | Number of semaphore operations and context cannot change
-external semaphore wait | Number of semaphore operations and context cannot change
-memory allocation | API unsupported
-memory free | API unsupported
-batch memops | Addresses, values, and operation type for wait operations; see cuGraphExecBatchMemOpNodeSetParams
+| Node type | Allowed changes |
+| --- | --- |
+| kernel | See cuGraphExecKernelNodeSetParams |
+| memcpy | Addresses for 1-dimensional copies if allocated in same context; see cuGraphExecMemcpyNodeSetParams |
+| memset | Addresses for 1-dimensional memsets if allocated in same context; see cuGraphExecMemsetNodeSetParams |
+| host | Context changes are not allowed |
+| child graph | Topology must match and restrictions apply recursively; see cuGraphExecUpdate |
+| event wait | Unrestricted |
+| event record | Event only, context changes are not allowed |
+| external semaphore signal | Number of semaphore operations and context cannot change |
+| external semaphore wait | Number of semaphore operations and context cannot change |
+| memory allocation | API unsupported |
+| memory free | API unsupported |
+| batch memops | Addresses, values, and operation type for wait operations; see cuGraphExecBatchMemOpNodeSetParams |
 
 See also
 
@@ -2341,6 +1920,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -2358,7 +1939,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuGraphExecUpdate(CUgraphExec hGraphExec, CUgraph hGraph, CUgraphExecUpdateResultInfo *resultInfo)
-
 
 
 Check whether an executable graph can be updated with a graph and perform the update if possible.
@@ -2454,6 +2034,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2467,10 +2049,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_GRAPH_EXEC_UPDATE_FAILURE
+CUDA_SUCCESS, CUDA_ERROR_GRAPH_EXEC_UPDATE_FAILURE,
 
 CUresult cuGraphExternalSemaphoresSignalNodeGetParams(CUgraphNode hNode, CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *params_out)
-
 
 
 Returns an external semaphore signal node’s parameters.
@@ -2491,6 +2072,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2505,7 +2088,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphExternalSemaphoresSignalNodeSetParams(CUgraphNode hNode, const CUDA_EXT_SEM_SIGNAL_NODE_PARAMS *nodeParams)
-
 
 
 Sets an external semaphore signal node’s parameters.
@@ -2526,6 +2108,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2540,7 +2124,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphExternalSemaphoresWaitNodeGetParams(CUgraphNode hNode, CUDA_EXT_SEM_WAIT_NODE_PARAMS *params_out)
-
 
 
 Returns an external semaphore wait node’s parameters.
@@ -2561,6 +2144,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2575,7 +2160,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphExternalSemaphoresWaitNodeSetParams(CUgraphNode hNode, const CUDA_EXT_SEM_WAIT_NODE_PARAMS *nodeParams)
-
 
 
 Sets an external semaphore wait node’s parameters.
@@ -2596,6 +2180,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2612,7 +2198,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OU
 CUresult cuGraphGetEdges(CUgraph hGraph, CUgraphNode *from, CUgraphNode *to, CUgraphEdgeData *edgeData, size_t *numEdges)
 
 
-
 Returns a graph’s dependency edges.
 
 Returns a list of `hGraph's` dependency edges. Edges are returned via corresponding indices in `from`, `to` and `edgeData`; that is, the node in `to`[i] has a dependency on the node in `from`[i] with data `edgeData`[i]. `from` and `to` may both be NULL, in which case this function only returns the number of edges in `numEdges`. Otherwise, `numEdges` entries will be filled in. If `numEdges` is higher than the actual number of edges, the remaining entries in `from` and `to` will be set to NULL, and the number of edges actually returned will be written to `numEdges`. `edgeData` may alone be NULL, in which case the edges must all have default (zeroed) edge data. Attempting a lossy query via NULL `edgeData` will result in CUDA_ERROR_LOSSY_QUERY. If `edgeData` is non-NULL then `from` and `to` must be as well.
@@ -2626,6 +2211,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -2647,7 +2234,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_LOSSY_QUERY, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphGetId(CUgraph hGraph, unsigned int *graphId)
-
 
 
 Returns the id of a given graph.
@@ -2674,7 +2260,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphGetNodes(CUgraph hGraph, CUgraphNode *nodes, size_t *numNodes)
 
 
-
 Returns a graph’s nodes.
 
 Returns a list of `hGraph's` nodes. `nodes` may be NULL, in which case this function will return the number of nodes in `numNodes`. Otherwise, `numNodes` entries will be filled in. If `numNodes` is higher than the actual number of nodes, the remaining entries in `nodes` will be set to NULL, and the number of nodes actually obtained will be returned in `numNodes`.
@@ -2688,6 +2273,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -2707,7 +2294,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphGetRootNodes(CUgraph hGraph, CUgraphNode *rootNodes, size_t *numRootNodes)
 
 
-
 Returns a graph’s root nodes.
 
 Returns a list of `hGraph's` root nodes. `rootNodes` may be NULL, in which case this function will return the number of root nodes in `numRootNodes`. Otherwise, `numRootNodes` entries will be filled in. If `numRootNodes` is higher than the actual number of root nodes, the remaining entries in `rootNodes` will be set to NULL, and the number of nodes actually obtained will be returned in `numRootNodes`.
@@ -2721,6 +2307,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -2738,7 +2326,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphHostNodeGetParams(CUgraphNode hNode, CUDA_HOST_NODE_PARAMS *nodeParams)
-
 
 
 Returns a host node’s parameters.
@@ -2759,6 +2346,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2773,7 +2362,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphHostNodeSetParams(CUgraphNode hNode, const CUDA_HOST_NODE_PARAMS *nodeParams)
-
 
 
 Sets a host node’s parameters.
@@ -2794,6 +2382,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2808,7 +2398,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphInstantiate(CUgraphExec *phGraphExec, CUgraph hGraph, unsigned long long flags)
-
 
 
 Creates an executable graph from a graph.
@@ -2861,6 +2450,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2877,7 +2468,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphInstantiateWithParams(CUgraphExec *phGraphExec, CUgraph hGraph, CUDA_GRAPH_INSTANTIATE_PARAMS *instantiateParams)
-
 
 
 Creates an executable graph from a graph.
@@ -2956,6 +2546,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -2969,10 +2561,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphKernelNodeCopyAttributes(CUgraphNode dst, CUgraphNode src)
-
 
 
 Copies attributes from source node to destination node.
@@ -2984,6 +2575,8 @@ See also
 CUaccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3001,7 +2594,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphKernelNodeGetAttribute(CUgraphNode hNode, CUkernelNodeAttrID attr, CUkernelNodeAttrValue *value_out)
 
 
-
 Queries node attribute.
 
 Queries attribute `attr` from node `hNode` and stores it in corresponding member of `value_out`.
@@ -3011,6 +2603,8 @@ See also
 CUaccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3028,7 +2622,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuGraphKernelNodeGetParams(CUgraphNode hNode, CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
 
 
 Returns a kernel node’s parameters.
@@ -3051,6 +2644,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3067,7 +2662,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphKernelNodeSetAttribute(CUgraphNode hNode, CUkernelNodeAttrID attr, const CUkernelNodeAttrValue *value)
 
 
-
 Sets node attribute.
 
 Sets attribute `attr` on node `hNode` from corresponding attribute of `value`.
@@ -3077,6 +2671,8 @@ See also
 CUaccessPolicyWindow
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3094,7 +2690,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuGraphKernelNodeSetParams(CUgraphNode hNode, const CUDA_KERNEL_NODE_PARAMS *nodeParams)
-
 
 
 Sets a kernel node’s parameters.
@@ -3115,6 +2710,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3129,7 +2726,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OUT_OF_MEMORY
 
 CUresult cuGraphLaunch(CUgraphExec hGraphExec, CUstream hStream)
-
 
 
 Launches an executable graph in a stream.
@@ -3148,6 +2744,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3162,7 +2760,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphMemAllocNodeGetParams(CUgraphNode hNode, CUDA_MEM_ALLOC_NODE_PARAMS *params_out)
-
 
 
 Returns a memory alloc node’s parameters.
@@ -3183,6 +2780,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3197,7 +2796,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphMemFreeNodeGetParams(CUgraphNode hNode, CUdeviceptr *dptr_out)
-
 
 
 Returns a memory free node’s parameters.
@@ -3218,6 +2816,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3232,7 +2832,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphMemcpyNodeGetParams(CUgraphNode hNode, CUDA_MEMCPY3D *nodeParams)
-
 
 
 Returns a memcpy node’s parameters.
@@ -3253,6 +2852,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3267,7 +2868,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphMemcpyNodeSetParams(CUgraphNode hNode, const CUDA_MEMCPY3D *nodeParams)
-
 
 
 Sets a memcpy node’s parameters.
@@ -3288,6 +2888,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3299,10 +2901,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphMemsetNodeGetParams(CUgraphNode hNode, CUDA_MEMSET_NODE_PARAMS *nodeParams)
-
 
 
 Returns a memset node’s parameters.
@@ -3323,6 +2924,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3337,7 +2940,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphMemsetNodeSetParams(CUgraphNode hNode, const CUDA_MEMSET_NODE_PARAMS *nodeParams)
-
 
 
 Sets a memset node’s parameters.
@@ -3358,6 +2960,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3372,7 +2976,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphNodeFindInClone(CUgraphNode *phNode, CUgraphNode hOriginalNode, CUgraph hClonedGraph)
-
 
 
 Finds a cloned version of a node.
@@ -3391,6 +2994,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3404,10 +3009,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphNodeGetContainingGraph(CUgraphNode hNode, CUgraph *phGraph)
-
 
 
 Returns the graph that contains a given graph node.
@@ -3434,7 +3038,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphNodeGetDependencies(CUgraphNode hNode, CUgraphNode *dependencies, CUgraphEdgeData *edgeData, size_t *numDependencies)
 
 
-
 Returns a node’s dependencies.
 
 Returns a list of `node's` dependencies. `dependencies` may be NULL, in which case this function will return the number of dependencies in `numDependencies`. Otherwise, `numDependencies` entries will be filled in. If `numDependencies` is higher than the actual number of dependencies, the remaining entries in `dependencies` will be set to NULL, and the number of nodes actually obtained will be returned in `numDependencies`.
@@ -3450,6 +3053,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3471,7 +3076,6 @@ CUDA_SUCCESS, CUDA_ERROR_LOSSY_QUERY, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_I
 CUresult cuGraphNodeGetDependentNodes(CUgraphNode hNode, CUgraphNode *dependentNodes, CUgraphEdgeData *edgeData, size_t *numDependentNodes)
 
 
-
 Returns a node’s dependent nodes.
 
 Returns a list of `node's` dependent nodes. `dependentNodes` may be NULL, in which case this function will return the number of dependent nodes in `numDependentNodes`. Otherwise, `numDependentNodes` entries will be filled in. If `numDependentNodes` is higher than the actual number of dependent nodes, the remaining entries in `dependentNodes` will be set to NULL, and the number of nodes actually obtained will be returned in `numDependentNodes`.
@@ -3487,6 +3091,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3506,7 +3112,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_LOSSY_QUERY, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphNodeGetEnabled(CUgraphExec hGraphExec, CUgraphNode hNode, unsigned int *isEnabled)
-
 
 
 Query whether a node in the given graphExec is enabled.
@@ -3546,6 +3151,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3559,10 +3166,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphNodeGetLocalId(CUgraphNode hNode, unsigned int *nodeId)
-
 
 
 Returns the local node id of a given graph node.
@@ -3589,7 +3195,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphNodeGetParams(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
 
 
-
 Return a graph node’s parameters.
 
 Returns the parameters of graph node `hNode` in `*nodeParams`.
@@ -3608,6 +3213,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3622,7 +3229,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphNodeGetToolsId(CUgraphNode hNode, unsigned long long *toolsNodeId)
-
 
 
 Returns an id used by tools to identify a given node.
@@ -3647,7 +3253,6 @@ CUDA_SUCCESS CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphNodeGetType(CUgraphNode hNode, CUgraphNodeType *type)
 
 
-
 Returns a node’s type.
 
 Returns the node type of `hNode` in `type`.
@@ -3661,6 +3266,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3676,7 +3283,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphNodeSetEnabled(CUgraphExec hGraphExec, CUgraphNode hNode, unsigned int isEnabled)
-
 
 
 Enables or disables the specified node in the given graphExec.
@@ -3716,6 +3322,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3729,10 +3337,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuGraphNodeSetParams(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
 
 
 Update a graph node’s parameters.
@@ -3751,6 +3358,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3765,7 +3374,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuGraphNodeSetParams_v2(CUgraphNode hNode, CUgraphNodeParams *nodeParams)
-
 
 
 Update a graph node’s parameters.
@@ -3786,6 +3394,8 @@ Graph objects are not threadsafe. More here.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -3800,7 +3410,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuGraphReleaseUserObject(CUgraph graph, CUuserObject object, unsigned int count)
-
 
 
 Release a user object reference from a graph.
@@ -3831,7 +3440,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphRemoveDependencies(CUgraph hGraph, const CUgraphNode *from, const CUgraphNode *to, const CUgraphEdgeData *edgeData, size_t numDependencies)
 
 
-
 Removes dependency edges from a graph.
 
 The number of `dependencies` to be removed is defined by `numDependencies`. Elements in `from` and `to` at corresponding indices define a dependency. Each node in `from` and `to` must belong to `hGraph`.
@@ -3849,6 +3457,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3870,7 +3480,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGraphRetainUserObject(CUgraph graph, CUuserObject object, unsigned int count, unsigned int flags)
-
 
 
 Retain a reference to a user object from a graph.
@@ -3903,7 +3512,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuGraphUpload(CUgraphExec hGraphExec, CUstream hStream)
 
 
-
 Uploads an executable graph in a stream.
 
 Uploads `hGraphExec` to the device in `hStream` without executing it. Uploads of the same `hGraphExec` will be serialized. Each upload is ordered behind both any previous work in `hStream` and any previous launches of `hGraphExec`. Uses memory cached by `stream` to back the allocations owned by `hGraphExec`.
@@ -3917,6 +3525,8 @@ Note
 Graph objects are not threadsafe. More here.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -3932,7 +3542,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuUserObjectCreate(CUuserObject *object_out, void *ptr, CUhostFn destroy, unsigned int initialRefcount, unsigned int flags)
-
 
 
 Create a user object.
@@ -3969,7 +3578,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuUserObjectRelease(CUuserObject object, unsigned int count)
 
 
-
 Release a reference to a user object.
 
 Releases user object references owned by the caller. The object’s destructor is invoked if the reference count reaches zero.
@@ -3996,7 +3604,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuUserObjectRetain(CUuserObject object, unsigned int count)
-
 
 
 Retain a reference to a user object.

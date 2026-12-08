@@ -1,9 +1,6 @@
 # 6.1. C++ API Routines
 
-**Source:** group__CUDART__HIGHLEVEL.html
-
-
-#  6.1. C++ API Routines
+**Source:** [group__CUDART__HIGHLEVEL.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__HIGHLEVEL.html)
 
 impl_private
 
@@ -18,530 +15,10 @@ __cudaOccupancyB2DHelper
 
 Helper functor for cudaOccupancyMaxPotentialBlockSize.
 
-Functions
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc(void)
-
-
-Returns a channel descriptor using the specified format.
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< char >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< char1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< char2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< char4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindNV12 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedBlockCompressed4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedBlockCompressed5 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedBlockCompressed6H >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized16X1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized16X2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized16X4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized8X1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized8X2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindSignedNormalized8X4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16Planar420 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16Planar422 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16Planar444 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16SemiPlanar420 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16SemiPlanar422 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned16SemiPlanar444 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8Packed422 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8Packed444 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8Planar420 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8Planar422 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8Planar444 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8SemiPlanar420 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8SemiPlanar422 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsigned8SemiPlanar444 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed1SRGB >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed2SRGB >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed3 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed3SRGB >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed5 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed6H >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed7 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedBlockCompressed7SRGB >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized1010102 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized16X1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized16X2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized16X4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized8X1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized8X2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< cudaChannelFormatKindUnsignedNormalized8X4 >(void)
-
-
-else __host__ cudaChannelFormatDesc cudaCreateChannelDesc< float >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< float1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< float2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< float4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< int >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< int1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< int2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< int4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< long >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< long1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< long2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< long4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< short >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< short1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< short2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< short4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< signed char >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uchar1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uchar2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uchar4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uint1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uint2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< uint4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ulong1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ulong2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ulong4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< unsigned char >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< unsigned int >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< unsigned long >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< unsigned short >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ushort1 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ushort2 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDesc< ushort4 >(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDescHalf(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDescHalf1(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDescHalf2(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDescHalf4(void)
-
-
-__host__ cudaChannelFormatDesc cudaCreateChannelDescNV12(void)
-
-
-__host__ cudaError_t cudaEventCreate(cudaEvent_t *event, unsigned int flags)
-
-
-Creates an event object with the specified flags.
-
-__host__ cudaError_t cudaFuncGetAttributes(struct cudaFuncAttributes *attr, T *entry)
-
-
-Find out attributes for a given function.
-
-__host__ cudaError_t cudaFuncGetName(const char **name, T *func)
-
-
-Returns the function name for a device entry function pointer.
-
-__host__ cudaError_t cudaFuncSetAttribute(T *func, enum cudaFuncAttribute attr, int value)
-
-
-Set attributes for a given function.
-
-__host__ cudaError_t cudaFuncSetCacheConfig(T *func, enum cudaFuncCache cacheConfig)
-
-
-Sets the preferred cache configuration for a device function.
-
-__host__ cudaError_t cudaFuncSetSharedMemConfig(T *func, enum cudaSharedMemConfig config)
-
-
-__host__ cudaError_t cudaGetKernel(cudaKernel_t *kernelPtr, T *func)
-
-
-Get pointer to device kernel that matches entry function `entryFuncAddr` .
-
-__host__ cudaError_t cudaGetSymbolAddress(void **devPtr, const T &symbol)
-
-
-Finds the address associated with a CUDA symbol.
-
-__host__ cudaError_t cudaGetSymbolSize(size_t *size, const T &symbol)
-
-
-Finds the size of the object associated with a CUDA symbol.
-
-__host__ cudaError_t cudaGraphAddMemcpyNodeFromSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Creates a memcpy node to copy from a symbol on the device and adds it to a graph.
-
-__host__ cudaError_t cudaGraphAddMemcpyNodeToSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Creates a memcpy node to copy to a symbol on the device and adds it to a graph.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsFromSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets the parameters for a memcpy node in the given graphExec to copy from a symbol on the device.
-
-__host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsToSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the device.
-
-__host__ cudaError_t cudaGraphExecUpdate(cudaGraphExec_t hGraphExec, cudaGraph_t hGraph, cudaGraphNode_t *hErrorNode_out, enum cudaGraphExecUpdateResult *updateResult_out)
-
-
-__host__ cudaError_t cudaGraphInstantiate(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, cudaGraphNode_t *pErrorNode, char *pLogBuffer, size_t bufferSize)
-
-
-Creates an executable graph from a graph.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParamsFromSymbol(cudaGraphNode_t node, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets a memcpy node's parameters to copy from a symbol on the device.
-
-__host__ cudaError_t cudaGraphMemcpyNodeSetParamsToSymbol(cudaGraphNode_t node, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
-
-
-Sets a memcpy node's parameters to copy to a symbol on the device.
-
-__host__ cudaError_t cudaHostAlloc(T **ptr, size_t size, unsigned int flags)
-
-
-__host__ cudaError_t cudaHostGetDevicePointer(T **pDevice, void *pHost, unsigned int flags)
-
-
-__host__ cudaError_t cudaLaunchCooperativeKernel(T *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem=0, cudaStream_t stream=0)
-
-
-Launches a device function.
-
-__host__ cudaError_t cudaLaunchKernel(T *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem=0, cudaStream_t stream=0)
-
-
-Launches a device function.
-
-__host__ cudaError_t cudaLaunchKernelEx(const cudaLaunchConfig_t *config, const cudaKernel_t kernel, ActTypes &&… args)
-
-
-Launches a CUDA function with launch-time configuration.
-
-__host__ cudaError_t cudaLaunchKernelEx(const cudaLaunchConfig_t *config, void(*kernel)(ExpTypes…), ActTypes &&… args)
-
-
-Launches a CUDA function with launch-time configuration.
-
-__host__ cudaError_t cudaLibraryGetGlobal(T **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
-
-Returns a global device pointer.
-
-__host__ cudaError_t cudaLibraryGetManaged(T **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
-
-Returns a pointer to managed memory.
-
-__host__ cudaError_t cudaLibraryGetUnifiedFunction(T **fptr, cudaLibrary_t library, const char *symbol)
-
-
-Returns a pointer to a unified function.
-
-__host__ cudaError_t cudaMalloc(T **devPtr, size_t size)
-
-
-__host__ cudaError_t cudaMallocAsync(T **ptr, size_t size, cudaStream_t stream)
-
-
-__host__ cudaError_t cudaMallocAsync(void **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
-
-Allocate from a pool.
-
-__host__ cudaError_t cudaMallocAsync(T **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
-
-__host__ cudaError_t cudaMallocFromPoolAsync(T **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
-
-__host__ cudaError_t cudaMallocHost(T **ptr, size_t size, unsigned int flags=0)
-
-
-__host__ cudaError_t cudaMallocHost(void **ptr, size_t size, unsigned int flags)
-
-
-Allocates page-locked memory on the host.
-
-__host__ cudaError_t cudaMallocManaged(T **devPtr, size_t size, unsigned int flags=0x01)
-
-
-Allocates memory that will be automatically managed by the Unified Memory system.
-
-__host__ cudaError_t cudaMallocPitch(T **devPtr, size_t *pitch, size_t width, size_t height)
-
-
-__host__ cudaError_t cudaMemDiscardAndPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation prefetchLocs, unsigned long long flags, cudaStream_t stream)
-
-
-Performs a batch of memory discard and prefetches asynchronously.
-
-__host__ cudaError_t cudaMemDiscardAndPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, cudaStream_t stream)
-
-
-Performs a batch of memory discard and prefetches asynchronously.
-
-__host__ cudaError_t cudaMemPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation prefetchLocs, unsigned long long flags, cudaStream_t stream)
-
-
-Performs a batch of memory prefetches asynchronously.
-
-__host__ cudaError_t cudaMemPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, cudaStream_t stream)
-
-
-Performs a batch of memory prefetches asynchronously.
-
-__host__ cudaError_t cudaMemcpyAsync(T dst, U src, const size_t size, struct cudaMemcpyAttributes *attr, cudaStream_t hStream)
-
-
-Performs a memory copy asynchronously.
-
-__host__ cudaError_t cudaMemcpyBatchAsync(T *const *dsts, U *const *srcs, const size_t *sizes, size_t count, struct cudaMemcpyAttributes *attrs, size_t *attrsIdxs, size_t numAttrs, cudaStream_t hStream)
-
-
-Performs a batch of memory copies asynchronously.
-
-__host__ cudaError_t cudaMemcpyBatchAsync(T *const *dsts, U *const *srcs, const size_t *sizes, size_t count, struct cudaMemcpyAttributes attr, cudaStream_t hStream)
-
-
-Performs a batch of memory copies asynchronously.
-
-__host__ cudaError_t cudaMemcpyFromSymbol(void *dst, const T &symbol, size_t count, size_t offset=0, enum cudaMemcpyKind kind=cudaMemcpyDeviceToHost)
-
-
-Copies data from the given symbol on the device.
-
-__host__ cudaError_t cudaMemcpyFromSymbolAsync(void *dst, const T &symbol, size_t count, size_t offset=0, enum cudaMemcpyKind kind=cudaMemcpyDeviceToHost, cudaStream_t stream=0)
-
-
-Copies data from the given symbol on the device.
-
-__host__ cudaError_t cudaMemcpyToSymbol(const T &symbol, const void *src, size_t count, size_t offset=0, enum cudaMemcpyKind kind=cudaMemcpyHostToDevice)
-
-
-Copies data to the given symbol on the device.
-
-__host__ cudaError_t cudaMemcpyToSymbolAsync(const T &symbol, const void *src, size_t count, size_t offset=0, enum cudaMemcpyKind kind=cudaMemcpyHostToDevice, cudaStream_t stream=0)
-
-
-Copies data to the given symbol on the device.
-
-__host__ cudaError_t cudaOccupancyAvailableDynamicSMemPerBlock(size_t *dynamicSmemSize, T *func, int numBlocks, int blockSize)
-
-
-Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
-
-__host__ cudaError_t cudaOccupancyMaxActiveBlocksPerMultiprocessor(int *numBlocks, T func, int blockSize, size_t dynamicSMemSize)
-
-
-Returns occupancy for a device function.
-
-__host__ cudaError_t cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int *numBlocks, T func, int blockSize, size_t dynamicSMemSize, unsigned int flags)
-
-
-Returns occupancy for a device function with the specified flags.
-
-__host__ cudaError_t cudaOccupancyMaxActiveClusters(int *numClusters, T *func, const cudaLaunchConfig_t *config)
-
-
-Given the kernel function ( `func` ) and launch configuration ( `config` ), return the maximum number of clusters that could co-exist on the target device in `*numClusters` .
-
-__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSize(int *minGridSize, int *blockSize, T func, size_t dynamicSMemSize=0, int blockSizeLimit=0)
-
-
-Returns grid and block size that achieves maximum potential occupancy for a device function.
-
-__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeVariableSMem(int *minGridSize, int *blockSize, T func, UnaryFunction blockSizeToDynamicSMemSize, int blockSizeLimit=0)
-
-
-Returns grid and block size that achieves maximum potential occupancy for a device function.
-
-__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags(int *minGridSize, int *blockSize, T func, UnaryFunction blockSizeToDynamicSMemSize, int blockSizeLimit=0, unsigned int flags=0)
-
-
-Returns grid and block size that achieves maximum potential occupancy for a device function.
-
-__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeWithFlags(int *minGridSize, int *blockSize, T func, size_t dynamicSMemSize=0, int blockSizeLimit=0, unsigned int flags=0)
-
-
-Returns grid and block size that achived maximum potential occupancy for a device function with the specified flags.
-
-__host__ cudaError_t cudaOccupancyMaxPotentialClusterSize(int *clusterSize, T *func, const cudaLaunchConfig_t *config)
-
-
-Given the kernel function ( `func` ) and launch configuration ( `config` ), return the maximum cluster size in `*clusterSize` .
-
-__host__ cudaError_t cudaStreamAttachMemAsync(cudaStream_t stream, T *devPtr, size_t length=0, unsigned int flags=0x04)
-
-
-Attach memory to a stream asynchronously.
-
 ##  6.1.1. Functions
 
 template<class T>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc(void)
-
 
 
 Returns a channel descriptor using the specified format.
@@ -565,7 +42,7 @@ Invoking the function on a type without a specialization defaults to creating a 
 
 See also
 
-cudaCreateChannelDesc (Low level), cudaGetChannelDesc
+cudaCreateChannelDesc (Low level), cudaGetChannelDesc,
 
 Returns
 
@@ -576,230 +53,184 @@ template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<char>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<char1>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<char2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<char4>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindNV12>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedBlockCompressed4>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedBlockCompressed5>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedBlockCompressed6H>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized16X1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized16X2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized16X4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized8X1>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized8X2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindSignedNormalized8X4>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16Planar420>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16Planar422>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16Planar444>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16SemiPlanar420>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16SemiPlanar422>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned16SemiPlanar444>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8Packed422>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8Packed444>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8Planar420>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8Planar422>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8Planar444>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8SemiPlanar420>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8SemiPlanar422>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsigned8SemiPlanar444>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed1SRGB>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed2SRGB>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed3>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed3SRGB>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed5>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed6H>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed7>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedBlockCompressed7SRGB>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized1010102>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized16X1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized16X2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized16X4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized8X1>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized8X2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<cudaChannelFormatKindUnsignedNormalized8X4>(void)
-
 
 
 Warning
@@ -810,184 +241,146 @@ template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<float1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<float2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<float4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<int>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<int1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<int2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<int4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<long>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<long1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<long2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<long4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<short>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<short1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<short2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<short4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<signed char>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uchar1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uchar2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uchar4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uint1>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uint2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<uint4>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ulong1>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ulong2>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ulong4>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<unsigned char>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<unsigned int>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<unsigned long>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<unsigned short>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ushort1>(void)
-
 
 
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ushort2>(void)
 
 
-
 template<>
 __host__ cudaChannelFormatDesc cudaCreateChannelDesc<ushort4>(void)
-
 
 
 __host__ cudaChannelFormatDesc cudaCreateChannelDescHalf(void)
 
 
-
 __host__ cudaChannelFormatDesc cudaCreateChannelDescHalf1(void)
-
 
 
 __host__ cudaChannelFormatDesc cudaCreateChannelDescHalf2(void)
 
 
-
 __host__ cudaChannelFormatDesc cudaCreateChannelDescHalf4(void)
-
 
 
 __host__ cudaChannelFormatDesc cudaCreateChannelDescNV12(void)
 
 
-
 __host__ cudaError_t cudaEventCreate(cudaEvent_t *event, unsigned int flags)
-
 
 
 Creates an event object with the specified flags.
@@ -1007,7 +400,7 @@ cudaEventCreate (C API), cudaEventCreateWithFlags, cudaEventRecord, cudaEventQue
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1034,7 +427,6 @@ template<class T>
 __host__ cudaError_t cudaFuncGetAttributes(struct cudaFuncAttributes *attr, T *entry)
 
 
-
 Find out attributes for a given function.
 
 This function obtains the attributes of a function specified via `entry`. The parameter `entry` must be a pointer to a function that executes on the device. The parameter specified by `entry` must be declared as a `__global__` function. The fetched attributes are placed in `attr`. If the specified function does not exist, then cudaErrorInvalidDeviceFunction is returned.
@@ -1045,7 +437,7 @@ cudaLaunchKernel (C++ API), cudaFuncSetCacheConfig (C++ API), cudaFuncGetAttribu
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1080,7 +472,6 @@ template<class T>
 __host__ cudaError_t cudaFuncGetName(const char **name, T *func)
 
 
-
 Returns the function name for a device entry function pointer.
 
 Returns in `**name` the function name associated with the symbol `func` . The function name is returned as a null-terminated string. This API may return a mangled name if the function is not declared as having C linkage. If `**name` is NULL, cudaErrorInvalidValue is returned. If `func` is not a device entry function, cudaErrorInvalidDeviceFunction is returned.
@@ -1089,7 +480,7 @@ cudaFuncGetName (C API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1124,7 +515,6 @@ template<class T>
 __host__ cudaError_t cudaFuncSetAttribute(T *func, enum cudaFuncAttribute attr, int value)
 
 
-
 Set attributes for a given function.
 
 This function sets the attributes of a function specified via `entry`. The parameter `entry` must be a pointer to a function that executes on the device. The parameter specified by `entry` must be declared as a `__global__` function. The enumeration defined by `attr` is set to the value defined by `value`. If the specified function does not exist, then cudaErrorInvalidDeviceFunction is returned. If the specified attribute cannot be written, or if the value is incorrect, then cudaErrorInvalidValue is returned.
@@ -1150,7 +540,7 @@ cudaLaunchKernel (C++ API), cudaFuncSetCacheConfig (C++ API), cudaFuncGetAttribu
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1187,7 +577,6 @@ template<class T>
 __host__ cudaError_t cudaFuncSetCacheConfig(T *func, enum cudaFuncCache cacheConfig)
 
 
-
 Sets the preferred cache configuration for a device function.
 
 On devices where the L1 cache and shared memory use the same hardware resources, this sets through `cacheConfig` the preferred cache configuration for the function specified via `func`. This is only a preference. The runtime will use the requested configuration if possible, but it is free to choose a different configuration if required to execute `func`.
@@ -1211,7 +600,7 @@ cudaLaunchKernel (C++ API), cudaFuncSetCacheConfig (C API), cudaFuncGetAttribute
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1238,10 +627,8 @@ template<class T>
 __host__ cudaError_t cudaFuncSetSharedMemConfig(T *func, enum cudaSharedMemConfig config)
 
 
-
 template<class T>
 __host__ cudaError_t cudaGetKernel(cudaKernel_t *kernelPtr, T *func)
-
 
 
 Get pointer to device kernel that matches entry function `entryFuncAddr`.
@@ -1269,7 +656,6 @@ template<class T>
 __host__ cudaError_t cudaGetSymbolAddress(void **devPtr, const T &symbol)
 
 
-
 Finds the address associated with a CUDA symbol.
 
 Returns in `*devPtr` the address of symbol `symbol` on the device. `symbol` can either be a variable that resides in global or constant memory space. If `symbol` cannot be found, or if `symbol` is not declared in the global or constant memory space, `*devPtr` is unchanged and the error cudaErrorInvalidSymbol is returned.
@@ -1280,7 +666,7 @@ cudaGetSymbolAddress (C API), cudaGetSymbolSize (C++ API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1307,7 +693,6 @@ template<class T>
 __host__ cudaError_t cudaGetSymbolSize(size_t *size, const T &symbol)
 
 
-
 Finds the size of the object associated with a CUDA symbol.
 
 Returns in `*size` the size of symbol `symbol`. `symbol` must be a variable that resides in global or constant memory space. If `symbol` cannot be found, or if `symbol` is not declared in global or constant memory space, `*size` is unchanged and the error cudaErrorInvalidSymbol is returned.
@@ -1318,7 +703,7 @@ cudaGetSymbolAddress (C++ API), cudaGetSymbolSize (C API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1345,7 +730,6 @@ template<class T>
 __host__ cudaError_t cudaGraphAddMemcpyNodeFromSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Creates a memcpy node to copy from a symbol on the device and adds it to a graph.
 
 Creates a new memcpy node to copy from `symbol` and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1364,7 +748,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1405,7 +789,6 @@ template<class T>
 __host__ cudaError_t cudaGraphAddMemcpyNodeToSymbol(cudaGraphNode_t *pGraphNode, cudaGraph_t graph, const cudaGraphNode_t *pDependencies, size_t numDependencies, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Creates a memcpy node to copy to a symbol on the device and adds it to a graph.
 
 Creates a new memcpy node to copy to `symbol` and adds it to `graph` with `numDependencies` dependencies specified via `pDependencies`. It is possible for `numDependencies` to be 0, in which case the node will be placed at the root of the graph. `pDependencies` may not have any duplicate entries. A handle to the new node will be returned in `pGraphNode`.
@@ -1424,7 +807,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1465,7 +848,6 @@ template<class T>
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsFromSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets the parameters for a memcpy node in the given graphExec to copy from a symbol on the device.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained the given params at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -1486,7 +868,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1523,7 +905,6 @@ template<class T>
 __host__ cudaError_t cudaGraphExecMemcpyNodeSetParamsToSymbol(cudaGraphExec_t hGraphExec, cudaGraphNode_t node, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets the parameters for a memcpy node in the given graphExec to copy to a symbol on the device.
 
 Updates the work represented by `node` in `hGraphExec` as though `node` had contained the given params at instantiation. `node` must remain in the graph which was used to instantiate `hGraphExec`. Changed edges to and from `node` are ignored.
@@ -1544,7 +925,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1580,9 +961,7 @@ cudaSuccess, cudaErrorInvalidValue
 __host__ cudaError_t cudaGraphExecUpdate(cudaGraphExec_t hGraphExec, cudaGraph_t hGraph, cudaGraphNode_t *hErrorNode_out, enum cudaGraphExecUpdateResult *updateResult_out)
 
 
-
 __host__ cudaError_t cudaGraphInstantiate(cudaGraphExec_t *pGraphExec, cudaGraph_t graph, cudaGraphNode_t *pErrorNode, char *pLogBuffer, size_t bufferSize)
-
 
 
 Creates an executable graph from a graph.
@@ -1601,7 +980,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1634,7 +1013,6 @@ template<class T>
 __host__ cudaError_t cudaGraphMemcpyNodeSetParamsFromSymbol(cudaGraphNode_t node, void *dst, const T &symbol, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets a memcpy node’s parameters to copy from a symbol on the device.
 
 Sets the parameters of memcpy node `node` to the copy described by the provided parameters.
@@ -1651,7 +1029,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1686,7 +1064,6 @@ template<class T>
 __host__ cudaError_t cudaGraphMemcpyNodeSetParamsToSymbol(cudaGraphNode_t node, const T &symbol, const void *src, size_t count, size_t offset, enum cudaMemcpyKind kind)
 
 
-
 Sets a memcpy node’s parameters to copy to a symbol on the device.
 
 Sets the parameters of memcpy node `node` to the copy described by the provided parameters.
@@ -1703,7 +1080,7 @@ Graph objects are not threadsafe. More here.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1738,15 +1115,12 @@ template<class T>
 __host__ cudaError_t cudaHostAlloc(T **ptr, size_t size, unsigned int flags)
 
 
-
 template<class T>
 __host__ cudaError_t cudaHostGetDevicePointer(T **pDevice, void *pHost, unsigned int flags)
 
 
-
 template<class T>
 __host__ cudaError_t cudaLaunchCooperativeKernel(T *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem = 0, cudaStream_t stream = 0)
-
 
 
 Launches a device function.
@@ -1769,7 +1143,7 @@ cudaLaunchCooperativeKernel (C API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1820,7 +1194,6 @@ template<class T>
 __host__ cudaError_t cudaLaunchKernel(T *func, dim3 gridDim, dim3 blockDim, void **args, size_t sharedMem = 0, cudaStream_t stream = 0)
 
 
-
 Launches a device function.
 
 The function invokes kernel `func` on `gridDim` (`gridDim.x``gridDim.y``gridDim.z`) grid of blocks. Each block contains `blockDim` (`blockDim.x``blockDim.y``blockDim.z`) threads.
@@ -1835,7 +1208,7 @@ cudaLaunchKernel (C API)
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1886,7 +1259,6 @@ template<typename ...ActTypes>
 __host__ cudaError_t cudaLaunchKernelEx(const cudaLaunchConfig_t *config, const cudaKernel_t kernel, ActTypes&&... args)
 
 
-
 Launches a CUDA function with launch-time configuration.
 
 Invokes the kernel `kernel` on `config->gridDim` (`config->gridDim.x``config->gridDim.y``config->gridDim.z`) grid of blocks. Each block contains `config->blockDim` (`config->blockDim.x``config->blockDim.y``config->blockDim.z`) threads.
@@ -1913,7 +1285,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -1942,7 +1314,6 @@ template<typename ...ExpTypes, typename ...ActTypes>
 __host__ cudaError_t cudaLaunchKernelEx(const cudaLaunchConfig_t *config, void (*kernel)(ExpTypes...), ActTypes&&... args)
 
 
-
 Launches a CUDA function with launch-time configuration.
 
 Invokes the kernel `kernel` on `config->gridDim` (`config->gridDim.x``config->gridDim.y``config->gridDim.z`) grid of blocks. Each block contains `config->blockDim` (`config->blockDim.x``config->blockDim.y``config->blockDim.z`) threads.
@@ -1969,7 +1340,7 @@ This function uses standard default stream semantics.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2006,7 +1377,6 @@ template<class T>
 __host__ cudaError_t cudaLibraryGetGlobal(T **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
 
 
-
 Returns a global device pointer.
 
 Returns in `*dptr` and `*bytes` the base pointer and size of the global with name `name` for the requested library `library` and the current device. If no global for the requested name `name` exists, the call returns cudaErrorSymbolNotFound. One of the parameters `dptr` or `bytes` (not both) can be NULL in which case it is ignored.
@@ -2034,7 +1404,6 @@ cudaSuccess, cudaErrorCudartUnloading, cudaErrorInitializationError, cudaErrorIn
 
 template<class T>
 __host__ cudaError_t cudaLibraryGetManaged(T **dptr, size_t *bytes, cudaLibrary_t library, const char *name)
-
 
 
 Returns a pointer to managed memory.
@@ -2066,7 +1435,6 @@ template<class T>
 __host__ cudaError_t cudaLibraryGetUnifiedFunction(T **fptr, cudaLibrary_t library, const char *symbol)
 
 
-
 Returns a pointer to a unified function.
 
 Returns in `*fptr` the function pointer to a unified function denoted by `symbol`. If no unified function with name `symbol` exists, the call returns cudaErrorSymbolNotFound. If there is no device with attribute cudaDeviceProp::unifiedFunctionPointers present in the system, the call may return cudaErrorSymbolNotFound.
@@ -2094,14 +1462,11 @@ template<class T>
 __host__ cudaError_t cudaMalloc(T **devPtr, size_t size)
 
 
-
 template<class T>
 __host__ cudaError_t cudaMallocAsync(T **ptr, size_t size, cudaStream_t stream)
 
 
-
 __host__ cudaError_t cudaMallocAsync(void **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
 
 
 Allocate from a pool.
@@ -2116,19 +1481,15 @@ template<class T>
 __host__ cudaError_t cudaMallocAsync(T **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
 
 
-
 template<class T>
 __host__ cudaError_t cudaMallocFromPoolAsync(T **ptr, size_t size, cudaMemPool_t memPool, cudaStream_t stream)
-
 
 
 template<class T>
 __host__ cudaError_t cudaMallocHost(T **ptr, size_t size, unsigned int flags = 0)
 
 
-
 __host__ cudaError_t cudaMallocHost(void **ptr, size_t size, unsigned int flags)
-
 
 
 Allocates page-locked memory on the host.
@@ -2160,7 +1521,7 @@ cudaSetDeviceFlags, cudaMallocHost (C API), cudaFreeHost, cudaHostAlloc
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -2187,7 +1548,6 @@ cudaSuccess, cudaErrorMemoryAllocation
 
 template<class T>
 __host__ cudaError_t cudaMallocManaged(T **devPtr, size_t size, unsigned int flags = 0x01)
-
 
 
 Allocates memory that will be automatically managed by the Unified Memory system.
@@ -2248,10 +1608,8 @@ template<class T>
 __host__ cudaError_t cudaMallocPitch(T **devPtr, size_t *pitch, size_t width, size_t height)
 
 
-
 template<typename T>
 __host__ cudaError_t cudaMemDiscardAndPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation prefetchLocs, unsigned long long flags, cudaStream_t stream)
-
 
 
 Performs a batch of memory discard and prefetches asynchronously.
@@ -2268,7 +1626,6 @@ template<typename T>
 __host__ cudaError_t cudaMemDiscardAndPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, cudaStream_t stream)
 
 
-
 Performs a batch of memory discard and prefetches asynchronously.
 
 This is an alternate spelling for cudaMemDiscardAndPrefetchBatchAsync made available through function overloading.
@@ -2279,7 +1636,6 @@ cudaMemDiscardAndPrefetchBatchAsync
 
 template<typename T>
 __host__ cudaError_t cudaMemPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation prefetchLocs, unsigned long long flags, cudaStream_t stream)
-
 
 
 Performs a batch of memory prefetches asynchronously.
@@ -2296,7 +1652,6 @@ template<typename T>
 __host__ cudaError_t cudaMemPrefetchBatchAsync(T **dptrs, size_t *sizes, size_t count, struct cudaMemLocation *prefetchLocs, size_t *prefetchLocIdxs, size_t numPrefetchLocs, unsigned long long flags, cudaStream_t stream)
 
 
-
 Performs a batch of memory prefetches asynchronously.
 
 This is an alternate spelling for cudaMemPrefetchBatchAsync made available through function overloading.
@@ -2309,7 +1664,6 @@ template<typename T, typename U>
 __host__ cudaError_t cudaMemcpyAsync(T dst, U src, const size_t size, struct cudaMemcpyAttributes *attr, cudaStream_t hStream)
 
 
-
 Performs a memory copy asynchronously.
 
 Allows specifying attributes for the copy.
@@ -2317,3 +1671,905 @@ Allows specifying attributes for the copy.
 This is an alternate spelling for cudaMemcpyAsync made available through function overloading.
 
 See also
+
+cudaMemcpyAsync cudaMemcpyBatchAsync cudaMemcpyWithAttributesAsync
+
+template<typename T, typename U>
+__host__ cudaError_t cudaMemcpyBatchAsync(T *const *dsts, U *const *srcs, const size_t *sizes, size_t count, struct cudaMemcpyAttributes *attrs, size_t *attrsIdxs, size_t numAttrs, cudaStream_t hStream)
+
+
+Performs a batch of memory copies asynchronously.
+
+This is an alternate spelling for cudaMemcpyBatchAsync made available through function overloading.
+
+See also
+
+cudaMemcpyBatchAsync
+
+template<typename T, typename U>
+__host__ cudaError_t cudaMemcpyBatchAsync(T *const *dsts, U *const *srcs, const size_t *sizes, size_t count, struct cudaMemcpyAttributes attr, cudaStream_t hStream)
+
+
+Performs a batch of memory copies asynchronously.
+
+This is an alternate spelling for cudaMemcpyBatchAsync made available through function overloading.
+
+The cudaMemcpyAttributes specified by `attr` are applicable for all the copies specified in the batch.
+
+See also
+
+cudaMemcpyBatchAsync
+
+template<class T>
+__host__ cudaError_t cudaMemcpyFromSymbol(void *dst, const T &symbol, size_t count, size_t offset = 0, enum cudaMemcpyKind kind = cudaMemcpyDeviceToHost)
+
+
+Copies data from the given symbol on the device.
+
+Copies `count` bytes from the memory area `offset` bytes from the start of symbol `symbol` to the memory area pointed to by `dst`. The memory areas may not overlap. `symbol` is a variable that resides in global or constant memory space. `kind` can be either cudaMemcpyDeviceToHost or cudaMemcpyDeviceToDevice.
+
+See also
+
+cudaMemcpy, cudaMemcpy2D, cudaMemcpy2DToArray, cudaMemcpy2DFromArray, cudaMemcpy2DArrayToArray, cudaMemcpyToSymbol, cudaMemcpyAsync, cudaMemcpy2DAsync, cudaMemcpy2DToArrayAsync, cudaMemcpy2DFromArrayAsync, cudaMemcpyToSymbolAsync, cudaMemcpyFromSymbolAsync
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+This function exhibits synchronous behavior for most use cases.
+
+Note
+
+Use of a string naming a variable as the `symbol` parameter was deprecated in CUDA 4.1 and removed in CUDA 5.0.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **dst** – - Destination memory address
+
+  * **symbol** – - Device symbol reference
+
+  * **count** – - Size in bytes to copy
+
+  * **offset** – - Offset from start of symbol in bytes
+
+  * **kind** – - Type of transfer
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidSymbol, cudaErrorInvalidMemcpyDirection, cudaErrorNoKernelImageForDevice
+
+template<class T>
+__host__ cudaError_t cudaMemcpyFromSymbolAsync(void *dst, const T &symbol, size_t count, size_t offset = 0, enum cudaMemcpyKind kind = cudaMemcpyDeviceToHost, cudaStream_t stream = 0)
+
+
+Copies data from the given symbol on the device.
+
+Copies `count` bytes from the memory area `offset` bytes from the start of symbol `symbol` to the memory area pointed to by `dst`. The memory areas may not overlap. `symbol` is a variable that resides in global or constant memory space. `kind` can be either cudaMemcpyDeviceToHost or cudaMemcpyDeviceToDevice.
+
+cudaMemcpyFromSymbolAsync() is asynchronous with respect to the host, so the call may return before the copy is complete. The copy can optionally be associated to a stream by passing a non-zero `stream` argument. If `kind` is cudaMemcpyDeviceToHost and `stream` is non-zero, the copy may overlap with operations in other streams.
+
+See also
+
+cudaMemcpy, cudaMemcpy2D, cudaMemcpy2DToArray, cudaMemcpy2DFromArray, cudaMemcpy2DArrayToArray, cudaMemcpyToSymbol, cudaMemcpyFromSymbol, cudaMemcpyAsync, cudaMemcpy2DAsync, cudaMemcpy2DToArrayAsync, cudaMemcpy2DFromArrayAsync, cudaMemcpyToSymbolAsync
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+This function exhibits asynchronous behavior for most use cases.
+
+Note
+
+Use of a string naming a variable as the `symbol` parameter was deprecated in CUDA 4.1 and removed in CUDA 5.0.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **dst** – - Destination memory address
+
+  * **symbol** – - Device symbol reference
+
+  * **count** – - Size in bytes to copy
+
+  * **offset** – - Offset from start of symbol in bytes
+
+  * **kind** – - Type of transfer
+
+  * **stream** – - Stream identifier
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidSymbol, cudaErrorInvalidMemcpyDirection, cudaErrorNoKernelImageForDevice
+
+template<class T>
+__host__ cudaError_t cudaMemcpyToSymbol(const T &symbol, const void *src, size_t count, size_t offset = 0, enum cudaMemcpyKind kind = cudaMemcpyHostToDevice)
+
+
+Copies data to the given symbol on the device.
+
+Copies `count` bytes from the memory area pointed to by `src` to the memory area `offset` bytes from the start of symbol `symbol`. The memory areas may not overlap. `symbol` is a variable that resides in global or constant memory space. `kind` can be either cudaMemcpyHostToDevice or cudaMemcpyDeviceToDevice.
+
+See also
+
+cudaMemcpy, cudaMemcpy2D, cudaMemcpy2DToArray, cudaMemcpy2DFromArray, cudaMemcpy2DArrayToArray, cudaMemcpyFromSymbol, cudaMemcpyAsync, cudaMemcpy2DAsync, cudaMemcpy2DToArrayAsync, cudaMemcpy2DFromArrayAsync, cudaMemcpyToSymbolAsync, cudaMemcpyFromSymbolAsync
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+This function exhibits synchronous behavior for most use cases.
+
+Note
+
+Use of a string naming a variable as the `symbol` parameter was deprecated in CUDA 4.1 and removed in CUDA 5.0.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **symbol** – - Device symbol reference
+
+  * **src** – - Source memory address
+
+  * **count** – - Size in bytes to copy
+
+  * **offset** – - Offset from start of symbol in bytes
+
+  * **kind** – - Type of transfer
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidSymbol, cudaErrorInvalidMemcpyDirection, cudaErrorNoKernelImageForDevice
+
+template<class T>
+__host__ cudaError_t cudaMemcpyToSymbolAsync(const T &symbol, const void *src, size_t count, size_t offset = 0, enum cudaMemcpyKind kind = cudaMemcpyHostToDevice, cudaStream_t stream = 0)
+
+
+Copies data to the given symbol on the device.
+
+Copies `count` bytes from the memory area pointed to by `src` to the memory area `offset` bytes from the start of symbol `symbol`. The memory areas may not overlap. `symbol` is a variable that resides in global or constant memory space. `kind` can be either cudaMemcpyHostToDevice or cudaMemcpyDeviceToDevice.
+
+cudaMemcpyToSymbolAsync() is asynchronous with respect to the host, so the call may return before the copy is complete. The copy can optionally be associated to a stream by passing a non-zero `stream` argument. If `kind` is cudaMemcpyHostToDevice and `stream` is non-zero, the copy may overlap with operations in other streams.
+
+See also
+
+cudaMemcpy, cudaMemcpy2D, cudaMemcpy2DToArray, cudaMemcpy2DFromArray, cudaMemcpy2DArrayToArray, cudaMemcpyToSymbol, cudaMemcpyFromSymbol, cudaMemcpyAsync, cudaMemcpy2DAsync, cudaMemcpy2DToArrayAsync, cudaMemcpy2DFromArrayAsync, cudaMemcpyFromSymbolAsync
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+This function exhibits asynchronous behavior for most use cases.
+
+Note
+
+Use of a string naming a variable as the `symbol` parameter was deprecated in CUDA 4.1 and removed in CUDA 5.0.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **symbol** – - Device symbol reference
+
+  * **src** – - Source memory address
+
+  * **count** – - Size in bytes to copy
+
+  * **offset** – - Offset from start of symbol in bytes
+
+  * **kind** – - Type of transfer
+
+  * **stream** – - Stream identifier
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidSymbol, cudaErrorInvalidMemcpyDirection, cudaErrorNoKernelImageForDevice
+
+template<class T>
+__host__ cudaError_t cudaOccupancyAvailableDynamicSMemPerBlock(size_t *dynamicSmemSize, T *func, int numBlocks, int blockSize)
+
+
+Returns dynamic shared memory available per block when launching `numBlocks` blocks on SM.
+
+Returns in `*dynamicSmemSize` the maximum size of dynamic shared memory to allow `numBlocks` blocks per SM.
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+The API can also be used with a kernel cudaKernel_t by querying the handle using cudaLibraryGetKernel() or cudaGetKernel and then passing it to the API by casting to void*. The symbol `entryFuncAddr` passed to cudaGetKernel should be a symbol that is registered with the same CUDA Runtime instance.
+
+Note
+
+Passing a symbol that belongs that belongs to a different runtime instance will result in undefined behavior. The only type that can be reliably passed to a different runtime instance is cudaKernel_t
+
+Parameters
+
+
+  * **dynamicSmemSize** – - Returned maximum dynamic shared memory
+
+  * **func** – - Kernel function for which occupancy is calculated
+
+  * **numBlocks** – - Number of blocks to fit on SM
+
+  * **blockSize** – - Size of the block
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ cudaError_t cudaOccupancyMaxActiveBlocksPerMultiprocessor(int *numBlocks, T func, int blockSize, size_t dynamicSMemSize)
+
+
+Returns occupancy for a device function.
+
+Returns in `*numBlocks` the maximum number of active blocks per streaming multiprocessor for the device function.
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+The API can also be used with a kernel cudaKernel_t by querying the handle using cudaLibraryGetKernel() or cudaGetKernel and then passing it to the API by casting to void*. The symbol `entryFuncAddr` passed to cudaGetKernel should be a symbol that is registered with the same CUDA Runtime instance.
+
+Note
+
+Passing a symbol that belongs that belongs to a different runtime instance will result in undefined behavior. The only type that can be reliably passed to a different runtime instance is cudaKernel_t
+
+Parameters
+
+
+  * **numBlocks** – - Returned occupancy
+
+  * **func** – - Kernel function for which occupancy is calulated
+
+  * **blockSize** – - Block size the kernel is intended to be launched with
+
+  * **dynamicSMemSize** – - Per-block dynamic shared memory usage intended, in bytes
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ cudaError_t cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(int *numBlocks, T func, int blockSize, size_t dynamicSMemSize, unsigned int flags)
+
+
+Returns occupancy for a device function with the specified flags.
+
+Returns in `*numBlocks` the maximum number of active blocks per streaming multiprocessor for the device function.
+
+The `flags` parameter controls how special cases are handled. Valid flags include:
+
+  * cudaOccupancyDefault: keeps the default behavior as cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+  * cudaOccupancyDisableCachingOverride: suppresses the default behavior on platform where global caching affects occupancy. On such platforms, if caching is enabled, but per-block SM resource usage would result in zero occupancy, the occupancy calculator will calculate the occupancy as if caching is disabled. Setting this flag makes the occupancy calculator to return 0 in such cases. More information can be found about this feature in the “Unified L1/Texture Cache” section of the Maxwell tuning guide.
+
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+The API can also be used with a kernel cudaKernel_t by querying the handle using cudaLibraryGetKernel() or cudaGetKernel and then passing it to the API by casting to void*. The symbol `entryFuncAddr` passed to cudaGetKernel should be a symbol that is registered with the same CUDA Runtime instance.
+
+Note
+
+Passing a symbol that belongs that belongs to a different runtime instance will result in undefined behavior. The only type that can be reliably passed to a different runtime instance is cudaKernel_t
+
+Parameters
+
+
+  * **numBlocks** – - Returned occupancy
+
+  * **func** – - Kernel function for which occupancy is calulated
+
+  * **blockSize** – - Block size the kernel is intended to be launched with
+
+  * **dynamicSMemSize** – - Per-block dynamic shared memory usage intended, in bytes
+
+  * **flags** – - Requested behavior for the occupancy calculator
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ cudaError_t cudaOccupancyMaxActiveClusters(int *numClusters, T *func, const cudaLaunchConfig_t *config)
+
+
+Given the kernel function (`func`) and launch configuration (`config`), return the maximum number of clusters that could co-exist on the target device in `*numClusters`.
+
+If the function has required cluster size already set (see cudaFuncGetAttributes), the cluster size from config must either be unspecified or match the required size. Without required sizes, the cluster size must be specified in config, else the function will return an error.
+
+Note that various attributes of the kernel function may affect occupancy calculation. Runtime environment may affect how the hardware schedules the clusters, so the calculated occupancy is not guaranteed to be achievable.
+
+See also
+
+cudaFuncGetAttributes
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+The API can also be used with a kernel cudaKernel_t by querying the handle using cudaLibraryGetKernel() or cudaGetKernel and then passing it to the API by casting to void*. The symbol `entryFuncAddr` passed to cudaGetKernel should be a symbol that is registered with the same CUDA Runtime instance.
+
+Note
+
+Passing a symbol that belongs that belongs to a different runtime instance will result in undefined behavior. The only type that can be reliably passed to a different runtime instance is cudaKernel_t
+
+Parameters
+
+
+  * **numClusters** – - Returned maximum number of clusters that could co-exist on the target device
+
+  * **func** – - Kernel function for which maximum number of clusters are calculated
+
+  * **config** – - Launch configuration for the given kernel function
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorInvalidClusterSize, cudaErrorUnknown,
+
+template<class T>
+__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSize(int *minGridSize, int *blockSize, T func, size_t dynamicSMemSize = 0, int blockSizeLimit = 0)
+
+
+Returns grid and block size that achieves maximum potential occupancy for a device function.
+
+Returns in `*minGridSize` and `*blocksize` a suggested grid / block size pair that achieves the best potential occupancy (i.e. the maximum number of active warps with the smallest number of blocks).
+
+Use
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem if the amount of per-block dynamic shared memory changes with different block sizes.
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **minGridSize** – - Returned minimum grid size needed to achieve the best potential occupancy
+
+  * **blockSize** – - Returned block size
+
+  * **func** – - Device function symbol
+
+  * **dynamicSMemSize** – - Per-block dynamic shared memory usage intended, in bytes
+
+  * **blockSizeLimit** – - The maximum block size `func` is designed to work with. 0 means no limit.
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<typename UnaryFunction, class T>
+__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeVariableSMem(int *minGridSize, int *blockSize, T func, UnaryFunction blockSizeToDynamicSMemSize, int blockSizeLimit = 0)
+
+
+Returns grid and block size that achieves maximum potential occupancy for a device function.
+
+Returns in `*minGridSize` and `*blocksize` a suggested grid / block size pair that achieves the best potential occupancy (i.e. the maximum number of active warps with the smallest number of blocks).
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **minGridSize** – - Returned minimum grid size needed to achieve the best potential occupancy
+
+  * **blockSize** – - Returned block size
+
+  * **func** – - Device function symbol
+
+  * **blockSizeToDynamicSMemSize** – - A unary function / functor that takes block size, and returns the size, in bytes, of dynamic shared memory needed for a block
+
+  * **blockSizeLimit** – - The maximum block size `func` is designed to work with. 0 means no limit.
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<typename UnaryFunction, class T>
+__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags(int *minGridSize, int *blockSize, T func, UnaryFunction blockSizeToDynamicSMemSize, int blockSizeLimit = 0, unsigned int flags = 0)
+
+
+Returns grid and block size that achieves maximum potential occupancy for a device function.
+
+Returns in `*minGridSize` and `*blocksize` a suggested grid / block size pair that achieves the best potential occupancy (i.e. the maximum number of active warps with the smallest number of blocks).
+
+The `flags` parameter controls how special cases are handled. Valid flags include:
+
+  * cudaOccupancyDefault: keeps the default behavior as cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+  * cudaOccupancyDisableCachingOverride: This flag suppresses the default behavior on platform where global caching affects occupancy. On such platforms, if caching is enabled, but per-block SM resource usage would result in zero occupancy, the occupancy calculator will calculate the occupancy as if caching is disabled. Setting this flag makes the occupancy calculator to return 0 in such cases. More information can be found about this feature in the “Unified L1/Texture Cache” section of the Maxwell tuning guide.
+
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **minGridSize** – - Returned minimum grid size needed to achieve the best potential occupancy
+
+  * **blockSize** – - Returned block size
+
+  * **func** – - Device function symbol
+
+  * **blockSizeToDynamicSMemSize** – - A unary function / functor that takes block size, and returns the size, in bytes, of dynamic shared memory needed for a block
+
+  * **blockSizeLimit** – - The maximum block size `func` is designed to work with. 0 means no limit.
+
+  * **flags** – - Requested behavior for the occupancy calculator
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ __device__ cudaError_t cudaOccupancyMaxPotentialBlockSizeWithFlags(int *minGridSize, int *blockSize, T func, size_t dynamicSMemSize = 0, int blockSizeLimit = 0, unsigned int flags = 0)
+
+
+Returns grid and block size that achived maximum potential occupancy for a device function with the specified flags.
+
+Returns in `*minGridSize` and `*blocksize` a suggested grid / block size pair that achieves the best potential occupancy (i.e. the maximum number of active warps with the smallest number of blocks).
+
+The `flags` parameter controls how special cases are handle. Valid flags include:
+
+  * cudaOccupancyDefault: keeps the default behavior as cudaOccupancyMaxPotentialBlockSize
+
+  * cudaOccupancyDisableCachingOverride: This flag suppresses the default behavior on platform where global caching affects occupancy. On such platforms, if caching is enabled, but per-block SM resource usage would result in zero occupancy, the occupancy calculator will calculate the occupancy as if caching is disabled. Setting this flag makes the occupancy calculator to return 0 in such cases. More information can be found about this feature in the “Unified L1/Texture Cache” section of the Maxwell tuning guide.
+
+
+Use
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem if the amount of per-block dynamic shared memory changes with different block sizes.
+
+See also
+
+cudaOccupancyMaxPotentialBlockSize
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessor
+
+See also
+
+cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMem
+
+See also
+
+cudaOccupancyMaxPotentialBlockSizeVariableSMemWithFlags
+
+See also
+
+cudaOccupancyAvailableDynamicSMemPerBlock
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **minGridSize** – - Returned minimum grid size needed to achieve the best potential occupancy
+
+  * **blockSize** – - Returned block size
+
+  * **func** – - Device function symbol
+
+  * **dynamicSMemSize** – - Per-block dynamic shared memory usage intended, in bytes
+
+  * **blockSizeLimit** – - The maximum block size `func` is designed to work with. 0 means no limit.
+
+  * **flags** – - Requested behavior for the occupancy calculator
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ cudaError_t cudaOccupancyMaxPotentialClusterSize(int *clusterSize, T *func, const cudaLaunchConfig_t *config)
+
+
+Given the kernel function (`func`) and launch configuration (`config`), return the maximum cluster size in `*clusterSize`.
+
+The cluster dimensions in `config` are ignored. If func has a required cluster size set (see cudaFuncGetAttributes),`*clusterSize` will reflect the required cluster size.
+
+By default this function will always return a value that’s portable on future hardware. A higher value may be returned if the kernel function allows non-portable cluster sizes.
+
+This function will respect the compile time launch bounds.
+
+See also
+
+cudaFuncGetAttributes
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+The API can also be used with a kernel cudaKernel_t by querying the handle using cudaLibraryGetKernel() or cudaGetKernel and then passing it to the API by casting to void*. The symbol `entryFuncAddr` passed to cudaGetKernel should be a symbol that is registered with the same CUDA Runtime instance.
+
+Note
+
+Passing a symbol that belongs that belongs to a different runtime instance will result in undefined behavior. The only type that can be reliably passed to a different runtime instance is cudaKernel_t
+
+Parameters
+
+
+  * **clusterSize** – - Returned maximum cluster size that can be launched for the given kernel function and launch configuration
+
+  * **func** – - Kernel function for which maximum cluster size is calculated
+
+  * **config** – - Launch configuration for the given kernel function
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDeviceFunction, cudaErrorInvalidValue, cudaErrorUnknown,
+
+template<class T>
+__host__ cudaError_t cudaStreamAttachMemAsync(cudaStream_t stream, T *devPtr, size_t length = 0, unsigned int flags = 0x04)
+
+
+Attach memory to a stream asynchronously.
+
+Enqueues an operation in `stream` to specify stream association of `length` bytes of memory starting from `devPtr`. This function is a stream-ordered operation, meaning that it is dependent on, and will only take effect when, previous work in stream has completed. Any previous association is automatically replaced.
+
+`devPtr` must point to an one of the following types of memories:
+
+  * managed memory declared using the **managed** keyword or allocated with cudaMallocManaged.
+
+  * a valid host-accessible region of system-allocated pageable memory. This type of memory may only be specified if the device associated with the stream reports a non-zero value for the device attribute cudaDevAttrPageableMemoryAccess.
+
+
+For managed allocations, `length` must be either zero or the entire allocation’s size. Both indicate that the entire allocation’s stream association is being changed. Currently, it is not possible to change stream association for a portion of a managed allocation.
+
+For pageable allocations, `length` must be non-zero.
+
+The stream association is specified using `flags` which must be one of cudaMemAttachGlobal, cudaMemAttachHost or cudaMemAttachSingle. The default value for `flags` is cudaMemAttachSingle If the cudaMemAttachGlobal flag is specified, the memory can be accessed by any stream on any device. If the cudaMemAttachHost flag is specified, the program makes a guarantee that it won’t access the memory on the device from any stream on a device that has a zero value for the device attribute cudaDevAttrConcurrentManagedAccess. If the cudaMemAttachSingle flag is specified and `stream` is associated with a device that has a zero value for the device attribute cudaDevAttrConcurrentManagedAccess, the program makes a guarantee that it will only access the memory on the device from `stream`. It is illegal to attach singly to the NULL stream, because the NULL stream is a virtual global stream and not a specific stream. An error will be returned in this case.
+
+When memory is associated with a single stream, the Unified Memory system will allow CPU access to this memory region so long as all operations in `stream` have completed, regardless of whether other streams are active. In effect, this constrains exclusive ownership of the managed memory region by an active GPU to per-stream activity instead of whole-GPU activity.
+
+Accessing memory on the device from streams that are not associated with it will produce undefined results. No error checking is performed by the Unified Memory system to ensure that kernels launched into other streams do not access this region.
+
+It is a program’s responsibility to order calls to cudaStreamAttachMemAsync via events, synchronization or other means to ensure legal access to memory at all times. Data visibility and coherency will be changed appropriately for all kernels which follow a stream-association change.
+
+If `stream` is destroyed while data is associated with it, the association is removed and the association reverts to the default visibility of the allocation as specified at cudaMallocManaged. For **managed** variables, the default association is always cudaMemAttachGlobal. Note that destroying a stream is an asynchronous operation, and as a result, the change to default association won’t happen until all work in the stream has completed.
+
+See also
+
+cudaStreamCreate, cudaStreamCreateWithFlags, cudaStreamWaitEvent, cudaStreamSynchronize, cudaStreamAddCallback, cudaStreamDestroy, cudaMallocManaged
+
+Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **flags** – Memory can only be accessed by a single stream on the associated device
+
+  * **stream** – - Stream in which to enqueue the attach operation
+
+  * **devPtr** – - Pointer to memory (must be a pointer to managed memory or to a valid host-accessible region of system-allocated memory)
+
+  * **length** – - Length of memory (defaults to zero)
+
+  * **flags** – - Must be one of cudaMemAttachGlobal, cudaMemAttachHost or cudaMemAttachSingle (defaults to cudaMemAttachSingle)
+
+
+Returns
+
+
+cudaSuccess, cudaErrorNotReady, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle

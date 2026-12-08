@@ -1,28 +1,12 @@
 # 6.13. Error Handling
 
-**Source:** group__CUDA__ERROR.html
-
-
-#  6.13. Error Handling
+**Source:** [group__CUDA__ERROR.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__ERROR.html)
 
 This section describes the error handling functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuGetErrorName(CUresult error, const char **pStr)
-
-
-Gets the string representation of an error code enum name.
-
-CUresult cuGetErrorString(CUresult error, const char **pStr)
-
-
-Gets the string description of an error code.
 
 ##  6.13.1. Functions
 
 CUresult cuGetErrorName(CUresult error, const char **pStr)
-
 
 
 Gets the string representation of an error code enum name.
@@ -47,7 +31,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuGetErrorString(CUresult error, const char **pStr)
-
 
 
 Gets the string description of an error code.

@@ -1,58 +1,12 @@
 # 6.18. External Resource Interoperability
 
-**Source:** group__CUDA__EXTRES__INTEROP.html
-
-
-#  6.18. External Resource Interoperability
+**Source:** [group__CUDA__EXTRES__INTEROP.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EXTRES__INTEROP.html)
 
 This section describes the external resource interoperability functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuDestroyExternalMemory(CUexternalMemory extMem)
-
-
-Destroys an external memory object.
-
-CUresult cuDestroyExternalSemaphore(CUexternalSemaphore extSem)
-
-
-Destroys an external semaphore.
-
-CUresult cuExternalMemoryGetMappedBuffer(CUdeviceptr *devPtr, CUexternalMemory extMem, const CUDA_EXTERNAL_MEMORY_BUFFER_DESC *bufferDesc)
-
-
-Maps a buffer onto an imported memory object.
-
-CUresult cuExternalMemoryGetMappedMipmappedArray(CUmipmappedArray *mipmap, CUexternalMemory extMem, const CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC *mipmapDesc)
-
-
-Maps a CUDA mipmapped array onto an external memory object.
-
-CUresult cuImportExternalMemory(CUexternalMemory *extMem_out, const CUDA_EXTERNAL_MEMORY_HANDLE_DESC *memHandleDesc)
-
-
-Imports an external memory object.
-
-CUresult cuImportExternalSemaphore(CUexternalSemaphore *extSem_out, const CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC *semHandleDesc)
-
-
-Imports an external semaphore.
-
-CUresult cuSignalExternalSemaphoresAsync(const CUexternalSemaphore *extSemArray, const CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS *paramsArray, unsigned int numExtSems, CUstream stream)
-
-
-Signals a set of external semaphore objects.
-
-CUresult cuWaitExternalSemaphoresAsync(const CUexternalSemaphore *extSemArray, const CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS *paramsArray, unsigned int numExtSems, CUstream stream)
-
-
-Waits on a set of external semaphore objects.
 
 ##  6.18.1. Functions
 
 CUresult cuDestroyExternalMemory(CUexternalMemory extMem)
-
 
 
 Destroys an external memory object.
@@ -64,6 +18,8 @@ See also
 cuImportExternalMemory, cuExternalMemoryGetMappedBuffer, cuExternalMemoryGetMappedMipmappedArray
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -78,7 +34,6 @@ CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_HANDLE
 CUresult cuDestroyExternalSemaphore(CUexternalSemaphore extSem)
 
 
-
 Destroys an external semaphore.
 
 Destroys an external semaphore object and releases any references to the underlying resource. Any outstanding signals or waits must have completed before the semaphore is destroyed.
@@ -88,6 +43,8 @@ See also
 cuImportExternalSemaphore, cuSignalExternalSemaphoresAsync, cuWaitExternalSemaphoresAsync
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -100,7 +57,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuExternalMemoryGetMappedBuffer(CUdeviceptr *devPtr, CUexternalMemory extMem, const CUDA_EXTERNAL_MEMORY_BUFFER_DESC *bufferDesc)
-
 
 
 Maps a buffer onto an imported memory object.
@@ -129,6 +85,8 @@ cuImportExternalMemory, cuDestroyExternalMemory, cuExternalMemoryGetMappedMipmap
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -145,7 +103,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuExternalMemoryGetMappedMipmappedArray(CUmipmappedArray *mipmap, CUexternalMemory extMem, const CUDA_EXTERNAL_MEMORY_MIPMAPPED_ARRAY_DESC *mipmapDesc)
-
 
 
 Maps a CUDA mipmapped array onto an external memory object.
@@ -176,6 +133,8 @@ cuImportExternalMemory, cuDestroyExternalMemory, cuExternalMemoryGetMappedBuffer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -192,7 +151,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE
 
 CUresult cuImportExternalMemory(CUexternalMemory *extMem_out, const CUDA_EXTERNAL_MEMORY_HANDLE_DESC *memHandleDesc)
-
 
 
 Imports an external memory object.
@@ -221,14 +179,14 @@ where CUDA_EXTERNAL_MEMORY_HANDLE_DESC::type specifies the type of handle being 
 
 
     typedef enum CUexternalMemoryHandleType_enum {
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD          = 1
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32       = 2
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32_KMT   = 3
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_HEAP         = 4
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE     = 5
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D11_RESOURCE     = 6
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D11_RESOURCE_KMT = 7
-        CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF           = 8
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD          = 1,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32       = 2,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32_KMT   = 3,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_HEAP         = 4,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE     = 5,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D11_RESOURCE     = 6,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_D3D11_RESOURCE_KMT = 7,
+        CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF           = 8,
         CU_EXTERNAL_MEMORY_HANDLE_TYPE_DMABUF_FD          = 9
     } CUexternalMemoryHandleType;
 
@@ -261,6 +219,8 @@ cuDestroyExternalMemory, cuExternalMemoryGetMappedBuffer, cuExternalMemoryGetMap
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Note
 
 If the Vulkan memory imported into CUDA is mapped on the CPU then the application must use vkInvalidateMappedMemoryRanges/vkFlushMappedMemoryRanges as well as appropriate Vulkan pipeline barriers to maintain coherence between CPU and GPU. For more information on these APIs, please refer to “Synchronization
@@ -281,7 +241,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OPERATING_SYSTEM
 
 CUresult cuImportExternalSemaphore(CUexternalSemaphore *extSem_out, const CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC *semHandleDesc)
-
 
 
 Imports an external semaphore.
@@ -309,15 +268,15 @@ where CUDA_EXTERNAL_SEMAPHORE_HANDLE_DESC::type specifies the type of handle bei
 
 
     typedef enum CUexternalSemaphoreHandleType_enum {
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD                = 1
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_WIN32             = 2
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_WIN32_KMT         = 3
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D12_FENCE              = 4
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_FENCE              = 5
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC                = 6
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_KEYED_MUTEX        = 7
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_KEYED_MUTEX_KMT    = 8
-        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_TIMELINE_SEMAPHORE_FD    = 9
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD                = 1,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_WIN32             = 2,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_WIN32_KMT         = 3,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D12_FENCE              = 4,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_FENCE              = 5,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC                = 6,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_KEYED_MUTEX        = 7,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_D3D11_KEYED_MUTEX_KMT    = 8,
+        CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_TIMELINE_SEMAPHORE_FD    = 9,
         CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_TIMELINE_SEMAPHORE_WIN32 = 10
     } CUexternalSemaphoreHandleType;
 
@@ -348,6 +307,8 @@ cuDestroyExternalSemaphore, cuSignalExternalSemaphoresAsync, cuWaitExternalSemap
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -362,7 +323,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_NOT_SUPPORTED, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_OPERATING_SYSTEM
 
 CUresult cuSignalExternalSemaphoresAsync(const CUexternalSemaphore *extSemArray, const CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS *paramsArray, unsigned int numExtSems, CUstream stream)
-
 
 
 Signals a set of external semaphore objects.
@@ -385,6 +345,8 @@ cuImportExternalSemaphore, cuDestroyExternalSemaphore, cuWaitExternalSemaphoresA
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -403,7 +365,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_NOT_SUPPORTED
 
 CUresult cuWaitExternalSemaphoresAsync(const CUexternalSemaphore *extSemArray, const CUDA_EXTERNAL_SEMAPHORE_WAIT_PARAMS *paramsArray, unsigned int numExtSems, CUstream stream)
-
 
 
 Waits on a set of external semaphore objects.
@@ -425,6 +386,8 @@ See also
 cuImportExternalSemaphore, cuDestroyExternalSemaphore, cuSignalExternalSemaphoresAsync
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

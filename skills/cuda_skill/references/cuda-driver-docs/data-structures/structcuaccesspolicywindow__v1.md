@@ -1,14 +1,10 @@
 # 7.46. CUaccessPolicyWindow_v1
 
-**Source:** structCUaccessPolicyWindow__v1.html
-
-
-#  7.46. CUaccessPolicyWindow_v1
+**Source:** [structCUaccessPolicyWindow__v1.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/structCUaccessPolicyWindow__v1.html)
 
 Defined in cuda.h
 
 struct CUaccessPolicyWindow_v1
-
 
 
 Specifies an access policy for a window, a contiguous extent of memory beginning at base_ptr and ending at base_ptr + num_bytes.
@@ -20,13 +16,11 @@ Public Members
 void *base_ptr
 
 
-
 Starting address of the access policy window.
 
 CUDA driver may align it.
 
 size_t num_bytes
-
 
 
 Size in bytes of the window policy.
@@ -36,17 +30,14 @@ CUDA driver may restrict the maximum size and alignment.
 float hitRatio
 
 
-
 hitRatio specifies percentage of lines assigned hitProp, rest are assigned missProp.
 
 CUaccessProperty hitProp
 
 
-
 CUaccessProperty set for hit.
 
 CUaccessProperty missProp
-
 
 
 CUaccessProperty set for miss.

@@ -1,33 +1,12 @@
 # 6.30. Peer Device Memory Access
 
-**Source:** group__CUDART__PEER.html
-
-
-#  6.30. Peer Device Memory Access
+**Source:** [group__CUDART__PEER.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__PEER.html)
 
 This section describes the peer device memory access functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaDeviceCanAccessPeer(int *canAccessPeer, int device, int peerDevice)
-
-
-Queries if a device may directly access a peer device's memory.
-
-__host__ cudaError_t cudaDeviceDisablePeerAccess(int peerDevice)
-
-
-Disables direct access to memory allocations on a peer device.
-
-__host__ cudaError_t cudaDeviceEnablePeerAccess(int peerDevice, unsigned int flags)
-
-
-Enables direct access to memory allocations on a peer device.
 
 ##  6.30.1. Functions
 
 __host__ cudaError_t cudaDeviceCanAccessPeer(int *canAccessPeer, int device, int peerDevice)
-
 
 
 Queries if a device may directly access a peer device’s memory.
@@ -40,7 +19,7 @@ cudaDeviceEnablePeerAccess, cudaDeviceDisablePeerAccess, ::cuDeviceCanAccessPeer
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -68,7 +47,6 @@ cudaSuccess, cudaErrorInvalidDevice
 __host__ cudaError_t cudaDeviceDisablePeerAccess(int peerDevice)
 
 
-
 Disables direct access to memory allocations on a peer device.
 
 Returns cudaErrorPeerAccessNotEnabled if direct access to memory on `peerDevice` has not yet been enabled from the current device.
@@ -79,7 +57,7 @@ cudaDeviceCanAccessPeer, cudaDeviceEnablePeerAccess, ::cuCtxDisablePeerAccess
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -102,7 +80,6 @@ cudaSuccess, cudaErrorPeerAccessNotEnabled, cudaErrorInvalidDevice
 __host__ cudaError_t cudaDeviceEnablePeerAccess(int peerDevice, unsigned int flags)
 
 
-
 Enables direct access to memory allocations on a peer device.
 
 On success, all allocations from `peerDevice` will immediately be accessible by the current device. They will remain accessible until access is explicitly disabled using cudaDeviceDisablePeerAccess() or either device is reset using cudaDeviceReset().
@@ -123,7 +100,7 @@ cudaDeviceCanAccessPeer, cudaDeviceDisablePeerAccess, ::cuCtxEnablePeerAccess
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

@@ -1,5 +1,7 @@
-# 10. Special Registers
+<a id="special-registers"></a>
+<a id="id617"></a>
 
+# 10. Special Registers
 
 PTX includes a number of predefined, read-only variables, which are visible as special registers and accessed through `mov` or `cvt` instructions.
 

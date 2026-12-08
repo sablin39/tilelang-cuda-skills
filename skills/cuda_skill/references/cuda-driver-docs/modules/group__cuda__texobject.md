@@ -1,45 +1,14 @@
 # 6.43. Texture Object Management
 
-**Source:** group__CUDA__TEXOBJECT.html
-
-
-#  6.43. Texture Object Management
+**Source:** [group__CUDA__TEXOBJECT.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__TEXOBJECT.html)
 
 This section describes the texture object management functions of the low-level CUDA driver application programming interface.
 
 The texture object API is only supported on devices of compute capability 3.0 or higher.
 
-Functions
-
-CUresult cuTexObjectCreate(CUtexObject *pTexObject, const CUDA_RESOURCE_DESC *pResDesc, const CUDA_TEXTURE_DESC *pTexDesc, const CUDA_RESOURCE_VIEW_DESC *pResViewDesc)
-
-
-Creates a texture object.
-
-CUresult cuTexObjectDestroy(CUtexObject texObject)
-
-
-Destroys a texture object.
-
-CUresult cuTexObjectGetResourceDesc(CUDA_RESOURCE_DESC *pResDesc, CUtexObject texObject)
-
-
-Returns a texture object's resource descriptor.
-
-CUresult cuTexObjectGetResourceViewDesc(CUDA_RESOURCE_VIEW_DESC *pResViewDesc, CUtexObject texObject)
-
-
-Returns a texture object's resource view descriptor.
-
-CUresult cuTexObjectGetTextureDesc(CUDA_TEXTURE_DESC *pTexDesc, CUtexObject texObject)
-
-
-Returns a texture object's texture descriptor.
-
 ##  6.43.1. Functions
 
 CUresult cuTexObjectCreate(CUtexObject *pTexObject, const CUDA_RESOURCE_DESC *pResDesc, const CUDA_TEXTURE_DESC *pTexDesc, const CUDA_RESOURCE_VIEW_DESC *pResViewDesc)
-
 
 
 Creates a texture object.
@@ -87,12 +56,11 @@ where:
   * CUDA_RESOURCE_DESC::resType specifies the type of resource to texture from. CUresourceType is defined as:
 
         typedef enum CUresourcetype_enum {
-            CU_RESOURCE_TYPE_ARRAY           = 0x00
-            CU_RESOURCE_TYPE_MIPMAPPED_ARRAY = 0x01
-            CU_RESOURCE_TYPE_LINEAR          = 0x02
+            CU_RESOURCE_TYPE_ARRAY           = 0x00,
+            CU_RESOURCE_TYPE_MIPMAPPED_ARRAY = 0x01,
+            CU_RESOURCE_TYPE_LINEAR          = 0x02,
             CU_RESOURCE_TYPE_PITCH2D         = 0x03
         } CUresourcetype;
-
 
 
   * ::flags must be set to zero.
@@ -138,9 +106,9 @@ where
   * CUDA_TEXTURE_DESC::addressMode specifies the addressing mode for each dimension of the texture data. CUaddress_mode is defined as:
 
         typedef enum CUaddress_mode_enum {
-            CU_TR_ADDRESS_MODE_WRAP = 0
-            CU_TR_ADDRESS_MODE_CLAMP = 1
-            CU_TR_ADDRESS_MODE_MIRROR = 2
+            CU_TR_ADDRESS_MODE_WRAP = 0,
+            CU_TR_ADDRESS_MODE_CLAMP = 1,
+            CU_TR_ADDRESS_MODE_MIRROR = 2,
             CU_TR_ADDRESS_MODE_BORDER = 3
         } CUaddress_mode;
 
@@ -149,7 +117,7 @@ This is ignored if CUDA_RESOURCE_DESC::resType is CU_RESOURCE_TYPE_LINEAR. Also,
   * CUDA_TEXTURE_DESC::filterMode specifies the filtering mode to be used when fetching from the texture. CUfilter_mode is defined as:
 
         typedef enum CUfilter_mode_enum {
-            CU_TR_FILTER_MODE_POINT = 0
+            CU_TR_FILTER_MODE_POINT = 0,
             CU_TR_FILTER_MODE_LINEAR = 1
         } CUfilter_mode;
 
@@ -159,9 +127,9 @@ This is ignored if CUDA_RESOURCE_DESC::resType is CU_RESOURCE_TYPE_LINEAR.
 
     * CU_TRSF_READ_AS_INTEGER, which suppresses the default behavior of having the texture promote integer data to floating point data in the range [0, 1]. Note that texture with 32-bit integer format would not be promoted, regardless of whether or not this flag is specified.
 
-    * CU_TRSF_NORMALIZED_COORDINATES, which suppresses the default behavior of having the texture coordinates range from 0, Dim) where Dim is the width or height of the CUDA array. Instead, the texture coordinates [0, 1.0) reference the entire breadth of the array dimension; Note that for CUDA mipmapped arrays, this flag has to be set.
+    * CU_TRSF_NORMALIZED_COORDINATES, which suppresses the default behavior of having the texture coordinates range from [0, Dim) where Dim is the width or height of the CUDA array. Instead, the texture coordinates [0, 1.0) reference the entire breadth of the array dimension; Note that for CUDA mipmapped arrays, this flag has to be set.
 
-    * [CU_TRSF_DISABLE_TRILINEAR_OPTIMIZATION, which disables any trilinear filtering optimizations. Trilinear optimizations improve texture filtering performance by allowing bilinear filtering on textures in scenarios where it can closely approximate the expected results.
+    * CU_TRSF_DISABLE_TRILINEAR_OPTIMIZATION, which disables any trilinear filtering optimizations. Trilinear optimizations improve texture filtering performance by allowing bilinear filtering on textures in scenarios where it can closely approximate the expected results.
 
     * CU_TRSF_SEAMLESS_CUBEMAP, which enables seamless cube map filtering. This flag can only be specified if the underlying resource is a CUDA array or a CUDA mipmapped array that was created with the flag CUDA_ARRAY3D_CUBEMAP. When seamless cube map filtering is enabled, texture address modes specified by CUDA_TEXTURE_DESC::addressMode are ignored. Instead, if the CUDA_TEXTURE_DESC::filterMode is set to CU_TR_FILTER_MODE_POINT the address mode CU_TR_ADDRESS_MODE_CLAMP will be applied for all dimensions. If the CUDA_TEXTURE_DESC::filterMode is set to CU_TR_FILTER_MODE_LINEAR seamless cube map filtering will be performed when sampling along the cube face borders.
 
@@ -235,7 +203,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexObjectDestroy(CUtexObject texObject)
 
 
-
 Destroys a texture object.
 
 Destroys the texture object specified by `texObject`.
@@ -257,14 +224,13 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuTexObjectGetResourceDesc(CUDA_RESOURCE_DESC *pResDesc, CUtexObject texObject)
 
 
-
 Returns a texture object’s resource descriptor.
 
 Returns the resource descriptor for the texture object specified by `texObject`.
 
 See also
 
-cuTexObjectCreate, ::cudaGetTextureObjectResourceDesc
+cuTexObjectCreate, ::cudaGetTextureObjectResourceDesc,
 
 Parameters
 
@@ -280,7 +246,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexObjectGetResourceViewDesc(CUDA_RESOURCE_VIEW_DESC *pResViewDesc, CUtexObject texObject)
-
 
 
 Returns a texture object’s resource view descriptor.
@@ -305,7 +270,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuTexObjectGetTextureDesc(CUDA_TEXTURE_DESC *pTexDesc, CUtexObject texObject)
-
 
 
 Returns a texture object’s texture descriptor.

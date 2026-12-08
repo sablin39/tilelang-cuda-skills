@@ -1,93 +1,12 @@
 # 6.16. Execution Control
 
-**Source:** group__CUDA__EXEC.html
-
-
-#  6.16. Execution Control
+**Source:** [group__CUDA__EXEC.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EXEC.html)
 
 This section describes the execution control functions of the low-level CUDA driver application programming interface.
-
-Enumerations
-
-CUfunctionLoadingState
-
-
-Functions
-
-CUresult cuFuncGetAttribute(int *pi, CUfunction_attribute attrib, CUfunction hfunc)
-
-
-Returns information about a function.
-
-CUresult cuFuncGetModule(CUmodule *hmod, CUfunction hfunc)
-
-
-Returns a module handle.
-
-CUresult cuFuncGetName(const char **name, CUfunction hfunc)
-
-
-Returns the function name for a CUfunction handle.
-
-CUresult cuFuncGetParamCount(CUfunction func, size_t *paramCount)
-
-
-Returns the number of parameters used by the function.
-
-CUresult cuFuncGetParamInfo(CUfunction func, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
-
-
-Returns the offset and size of a kernel parameter in the device-side parameter layout.
-
-CUresult cuFuncIsLoaded(CUfunctionLoadingState *state, CUfunction function)
-
-
-Returns if the function is loaded.
-
-CUresult cuFuncLoad(CUfunction function)
-
-
-Loads a function.
-
-CUresult cuFuncSetAttribute(CUfunction hfunc, CUfunction_attribute attrib, int value)
-
-
-Sets information about a function.
-
-CUresult cuFuncSetCacheConfig(CUfunction hfunc, CUfunc_cache config)
-
-
-Sets the preferred cache configuration for a device function.
-
-CUresult cuLaunchCooperativeKernel(CUfunction f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, CUstream hStream, void **kernelParams)
-
-
-Launches a CUDA function CUfunction or a CUDA kernel CUkernel where thread blocks can cooperate and synchronize as they execute.
-
-CUresult cuLaunchHostFunc(CUstream hStream, CUhostFn fn, void *userData)
-
-
-Enqueues a host function call in a stream.
-
-CUresult cuLaunchHostFunc_v2(CUstream hStream, CUhostFn fn, void *userData, unsigned int syncMode)
-
-
-Enqueues a host function call in a stream.
-
-CUresult cuLaunchKernel(CUfunction f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, CUstream hStream, void **kernelParams, void **extra)
-
-
-Launches a CUDA function CUfunction or a CUDA kernel CUkernel .
-
-CUresult cuLaunchKernelEx(const CUlaunchConfig *config, CUfunction f, void **kernelParams, void **extra)
-
-
-Launches a CUDA function CUfunction or a CUDA kernel CUkernel with launch-time configuration.
 
 ##  6.16.1. Enumerations
 
 enum CUfunctionLoadingState
-
 
 
 _Values:_
@@ -95,19 +14,15 @@ _Values:_
 enumerator CU_FUNCTION_LOADING_STATE_UNLOADED = 0
 
 
-
 enumerator CU_FUNCTION_LOADING_STATE_LOADED = 1
-
 
 
 enumerator CU_FUNCTION_LOADING_STATE_MAX
 
 
-
 ##  6.16.2. Functions
 
 CUresult cuFuncGetAttribute(int *pi, CUfunction_attribute attrib, CUfunction hfunc)
-
 
 
 Returns information about a function.
@@ -166,6 +81,8 @@ cuCtxGetCacheConfig, cuCtxSetCacheConfig, cuFuncSetCacheConfig, cuLaunchKernel, 
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -184,7 +101,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuFuncGetModule(CUmodule *hmod, CUfunction hfunc)
 
 
-
 Returns a module handle.
 
 Returns in `*hmod` the handle of the module that function `hfunc` is located in. The lifetime of the module corresponds to the lifetime of the context it was loaded in or until the module is explicitly unloaded.
@@ -193,7 +109,7 @@ The CUDA runtime manages its own modules loaded into the primary context. If the
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -211,14 +127,13 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuFuncGetName(const char **name, CUfunction hfunc)
 
 
-
 Returns the function name for a CUfunction handle.
 
 Returns in `**name` the function name associated with the function handle `hfunc` . The function name is returned as a null-terminated string. The returned name is only valid when the function handle is valid. If the module is unloaded or reloaded, one must call the API again to get the updated name. This API may return a mangled name if the function is not declared as having C linkage. If either `**name` or `hfunc` is NULL, CUDA_ERROR_INVALID_VALUE is returned.
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -231,10 +146,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuFuncGetParamCount(CUfunction func, size_t *paramCount)
-
 
 
 Returns the number of parameters used by the function.
@@ -246,6 +160,8 @@ See also
 cuFuncGetParamInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -263,7 +179,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
 CUresult cuFuncGetParamInfo(CUfunction func, size_t paramIndex, size_t *paramOffset, size_t *paramSize)
 
 
-
 Returns the offset and size of a kernel parameter in the device-side parameter layout.
 
 Queries the kernel parameter at `paramIndex` into `func's` list of parameters, and returns in `paramOffset` and `paramSize` the offset and size, respectively, where the parameter will reside in the device-side parameter layout. This information can be used to update kernel node parameters from the device via ::cudaGraphKernelNodeSetParam() and ::cudaGraphKernelNodeUpdatesApply(). `paramIndex` must be less than the number of parameters that `func` takes. `paramSize` can be set to NULL if only the parameter offset is desired.
@@ -273,6 +188,8 @@ See also
 cuKernelGetParamInfo
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -289,10 +206,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuFuncIsLoaded(CUfunctionLoadingState *state, CUfunction function)
-
 
 
 Returns if the function is loaded.
@@ -319,7 +235,6 @@ CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 CUresult cuFuncLoad(CUfunction function)
 
 
-
 Loads a function.
 
 Finalizes function loading for `function`. Calling this API with a fully loaded function has no effect.
@@ -339,7 +254,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuFuncSetAttribute(CUfunction hfunc, CUfunction_attribute attrib, int value)
-
 
 
 Sets information about a function.
@@ -371,6 +285,8 @@ cuCtxGetCacheConfig, cuCtxSetCacheConfig, cuFuncSetCacheConfig, cuLaunchKernel, 
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -387,7 +303,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuFuncSetCacheConfig(CUfunction hfunc, CUfunc_cache config)
-
 
 
 Sets the preferred cache configuration for a device function.
@@ -415,6 +330,8 @@ cuCtxGetCacheConfig, cuCtxSetCacheConfig, cuFuncGetAttribute, cuLaunchKernel, ::
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -429,7 +346,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuLaunchCooperativeKernel(CUfunction f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, CUstream hStream, void **kernelParams)
-
 
 
 Launches a CUDA function CUfunction or a CUDA kernel CUkernel where thread blocks can cooperate and synchronize as they execute.
@@ -464,6 +380,8 @@ This function uses standard default stream semantics.
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -496,7 +414,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLaunchHostFunc(CUstream hStream, CUhostFn fn, void *userData)
 
 
-
 Enqueues a host function call in a stream.
 
 Enqueues a host function to run in a stream. The function will be called after currently enqueued work and will block work added after it.
@@ -525,6 +442,8 @@ Note
 This function uses standard default stream semantics.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -544,7 +463,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLaunchHostFunc_v2(CUstream hStream, CUhostFn fn, void *userData, unsigned int syncMode)
 
 
-
 Enqueues a host function call in a stream.
 
 Enqueues a host function to run in a stream. The function will be called after currently enqueued work and will block work added after it.
@@ -573,6 +491,8 @@ Note
 This function uses standard default stream semantics.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -594,7 +514,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuLaunchKernel(CUfunction f, unsigned int gridDimX, unsigned int gridDimY, unsigned int gridDimZ, unsigned int blockDimX, unsigned int blockDimY, unsigned int blockDimZ, unsigned int sharedMemBytes, CUstream hStream, void **kernelParams, void **extra)
 
 
-
 Launches a CUDA function CUfunction or a CUDA kernel CUkernel.
 
 Invokes the function CUfunction or the kernel CUkernel `f` on a `gridDimX` x `gridDimY` x `gridDimZ` grid of blocks. Each block contains `blockDimX` x `blockDimY` x `blockDimZ` threads.
@@ -614,8 +533,8 @@ Kernel parameters to `f` can be specified in one of two ways:
     // populate argBuffer and argBufferSize
 
     void *config[] = {
-        CU_LAUNCH_PARAM_BUFFER_POINTER, argBuffer
-        CU_LAUNCH_PARAM_BUFFER_SIZE,    &argBufferSize
+        CU_LAUNCH_PARAM_BUFFER_POINTER, argBuffer,
+        CU_LAUNCH_PARAM_BUFFER_SIZE,    &argBufferSize,
         CU_LAUNCH_PARAM_END
     };
     status = cuLaunchKernel(f, gx, gy, gz, bx, by, bz, sh, s, NULL, config);
@@ -647,6 +566,8 @@ Note
 This function uses standard default stream semantics.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -680,7 +601,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_IMAGE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_LAUNCH_FAILED, CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES, CUDA_ERROR_LAUNCH_TIMEOUT, CUDA_ERROR_LAUNCH_INCOMPATIBLE_TEXTURING, CUDA_ERROR_SHARED_OBJECT_INIT_FAILED, CUDA_ERROR_NOT_FOUND
 
 CUresult cuLaunchKernelEx(const CUlaunchConfig *config, CUfunction f, void **kernelParams, void **extra)
-
 
 
 Launches a CUDA function CUfunction or a CUDA kernel CUkernel with launch-time configuration.
@@ -748,10 +668,10 @@ where:
 An example of using the `config` parameter:
 
 
-          CUlaunchAttribute coopAttr = {.id = CU_LAUNCH_ATTRIBUTE_COOPERATIVE
+          CUlaunchAttribute coopAttr = {.id = CU_LAUNCH_ATTRIBUTE_COOPERATIVE,
                                   .value = 1};
     CUlaunchConfig config = {... // set block and grid dimensions
-                           .attrs = &coopAttr
+                           .attrs = &coopAttr,
                            .numAttrs = 1};
 
     cuLaunchKernelEx(&config, kernel, NULL, NULL);
@@ -761,20 +681,20 @@ The CUlaunchAttributeID enum is defined as:
 
 
           typedef enum CUlaunchAttributeID_enum {
-        CU_LAUNCH_ATTRIBUTE_IGNORE = 0
-        CU_LAUNCH_ATTRIBUTE_ACCESS_POLICY_WINDOW   = 1
-        CU_LAUNCH_ATTRIBUTE_COOPERATIVE            = 2
-        CU_LAUNCH_ATTRIBUTE_SYNCHRONIZATION_POLICY = 3
-        CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION                    = 4
-        CU_LAUNCH_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE = 5
-        CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION    = 6
-        CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_EVENT                   = 7
-        CU_LAUNCH_ATTRIBUTE_PRIORITY               = 8
-        CU_LAUNCH_ATTRIBUTE_MEM_SYNC_DOMAIN_MAP    = 9
-        CU_LAUNCH_ATTRIBUTE_MEM_SYNC_DOMAIN        = 10
-        CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION = 11
-        CU_LAUNCH_ATTRIBUTE_LAUNCH_COMPLETION_EVENT = 12
-        CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE = 13
+        CU_LAUNCH_ATTRIBUTE_IGNORE = 0,
+        CU_LAUNCH_ATTRIBUTE_ACCESS_POLICY_WINDOW   = 1,
+        CU_LAUNCH_ATTRIBUTE_COOPERATIVE            = 2,
+        CU_LAUNCH_ATTRIBUTE_SYNCHRONIZATION_POLICY = 3,
+        CU_LAUNCH_ATTRIBUTE_CLUSTER_DIMENSION                    = 4,
+        CU_LAUNCH_ATTRIBUTE_CLUSTER_SCHEDULING_POLICY_PREFERENCE = 5,
+        CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_STREAM_SERIALIZATION    = 6,
+        CU_LAUNCH_ATTRIBUTE_PROGRAMMATIC_EVENT                   = 7,
+        CU_LAUNCH_ATTRIBUTE_PRIORITY               = 8,
+        CU_LAUNCH_ATTRIBUTE_MEM_SYNC_DOMAIN_MAP    = 9,
+        CU_LAUNCH_ATTRIBUTE_MEM_SYNC_DOMAIN        = 10,
+        CU_LAUNCH_ATTRIBUTE_PREFERRED_CLUSTER_DIMENSION = 11,
+        CU_LAUNCH_ATTRIBUTE_LAUNCH_COMPLETION_EVENT = 12,
+        CU_LAUNCH_ATTRIBUTE_DEVICE_UPDATABLE_KERNEL_NODE = 13,
     } CUlaunchAttributeID;
 
 
@@ -876,6 +796,8 @@ Note
 This function uses standard default stream semantics.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

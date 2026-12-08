@@ -1,45 +1,14 @@
 # 6.34. Primary Context Management
 
-**Source:** group__CUDA__PRIMARY__CTX.html
-
-
-#  6.34. Primary Context Management
+**Source:** [group__CUDA__PRIMARY__CTX.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PRIMARY__CTX.html)
 
 This section describes the primary context management functions of the low-level CUDA driver application programming interface.
 
 The primary context is unique per device and shared with the CUDA runtime API. These functions allow integration with other libraries using CUDA.
 
-Functions
-
-CUresult cuDevicePrimaryCtxGetState(CUdevice dev, unsigned int *flags, int *active)
-
-
-Get the state of the primary context.
-
-CUresult cuDevicePrimaryCtxRelease(CUdevice dev)
-
-
-Release the primary context on the GPU.
-
-CUresult cuDevicePrimaryCtxReset(CUdevice dev)
-
-
-Destroy all allocations and reset all state on the primary context.
-
-CUresult cuDevicePrimaryCtxRetain(CUcontext *pctx, CUdevice dev)
-
-
-Retain the primary context on the GPU.
-
-CUresult cuDevicePrimaryCtxSetFlags(CUdevice dev, unsigned int flags)
-
-
-Set flags for the primary context.
-
 ##  6.34.1. Functions
 
 CUresult cuDevicePrimaryCtxGetState(CUdevice dev, unsigned int *flags, int *active)
-
 
 
 Get the state of the primary context.
@@ -51,6 +20,8 @@ See also
 cuDevicePrimaryCtxSetFlags, cuCtxGetFlags, cuCtxSetFlags, ::cudaGetDeviceFlags
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -65,10 +36,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE,
 
 CUresult cuDevicePrimaryCtxRelease(CUdevice dev)
-
 
 
 Release the primary context on the GPU.
@@ -85,6 +55,8 @@ cuDevicePrimaryCtxRetain, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig,
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -96,7 +68,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_CONTEXT
 
 CUresult cuDevicePrimaryCtxReset(CUdevice dev)
-
 
 
 Destroy all allocations and reset all state on the primary context.
@@ -111,6 +82,8 @@ cuDevicePrimaryCtxRetain, cuDevicePrimaryCtxRelease, cuCtxGetApiVersion, cuCtxGe
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -122,7 +95,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_PRIMARY_CONTEXT_ACTIVE
 
 CUresult cuDevicePrimaryCtxRetain(CUcontext *pctx, CUdevice dev)
-
 
 
 Retain the primary context on the GPU.
@@ -139,6 +111,8 @@ cuDevicePrimaryCtxRelease, cuDevicePrimaryCtxSetFlags, cuCtxCreate, cuCtxGetApiV
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -153,7 +127,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_OUT_OF_MEMORY, CUDA_ERROR_UNKNOWN
 
 CUresult cuDevicePrimaryCtxSetFlags(CUdevice dev, unsigned int flags)
-
 
 
 Set flags for the primary context.
@@ -187,6 +160,8 @@ cuDevicePrimaryCtxRetain, cuDevicePrimaryCtxGetState, cuCtxCreate, cuCtxGetFlags
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -198,4 +173,4 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE,

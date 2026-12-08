@@ -1,28 +1,12 @@
 # 6.4. Device Management [DEPRECATED]
 
-**Source:** group__CUDART__DEVICE__DEPRECATED.html
-
-
-#  6.4. Device Management [DEPRECATED]
+**Source:** [group__CUDART__DEVICE__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__DEVICE__DEPRECATED.html)
 
 This section describes the deprecated device management functions of the CUDA runtime application programming interface.
-
-Functions
-
-__host__ cudaError_t cudaDeviceGetSharedMemConfig(enum cudaSharedMemConfig *pConfig)
-
-
-Returns the shared memory configuration for the current device.
-
-__host__ cudaError_t cudaDeviceSetSharedMemConfig(enum cudaSharedMemConfig config)
-
-
-Sets the shared memory configuration for the current device.
 
 ##  6.4.1. Functions
 
 __host__ cudaError_t cudaDeviceGetSharedMemConfig(enum cudaSharedMemConfig *pConfig)
-
 
 
 Returns the shared memory configuration for the current device.
@@ -45,7 +29,7 @@ cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceSetSharedMemConfig
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 
@@ -66,7 +50,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue
 
 __host__ cudaError_t cudaDeviceSetSharedMemConfig(enum cudaSharedMemConfig config)
-
 
 
 Sets the shared memory configuration for the current device.
@@ -97,7 +80,7 @@ cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceGetSharedMemConfig
 
 Note
 
-
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Note
 

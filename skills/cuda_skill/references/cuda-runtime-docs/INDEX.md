@@ -1,7 +1,7 @@
 # CUDA Runtime API 13.5 Documentation Index
 
-**Modules:** 38  
-**Data structures:** 70  
+**Modules:** 38
+**Data structures:** 71
 
 ## Modules
 
@@ -116,3 +116,4 @@
 - [Structcudaresourceviewdesc](data-structures/structcudaresourceviewdesc.md)
 - [Structcudatexturedesc](data-structures/structcudatexturedesc.md)
 - [Structcuuuid__St](data-structures/structcuuuid__st.md)
+- [Unioncudalaunchattributevalue](data-structures/unioncudalaunchattributevalue.md)

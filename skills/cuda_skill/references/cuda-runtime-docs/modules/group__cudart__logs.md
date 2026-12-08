@@ -1,52 +1,14 @@
 # 6.14. Error Log Management Functions
 
-**Source:** group__CUDART__LOGS.html
-
-
-#  6.14. Error Log Management Functions
+**Source:** [group__CUDART__LOGS.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__LOGS.html)
 
 This section describes the error log management functions of the CUDA runtime application programming interface.
 
 The Error Log Management interface will operate on both the CUDA Driver and CUDA Runtime.
 
-Functions
-
-__host__ cudaError_t cudaLogsCurrent(cudaLogIterator *iterator_out, unsigned int flags)
-
-
-Sets log iterator to point to the end of log buffer, where the next message would be written.
-
-__host__ cudaError_t cudaLogsDumpToFile(cudaLogIterator *iterator, const char *pathToFile, unsigned int flags)
-
-
-Dump accumulated driver logs into a file.
-
-__host__ cudaError_t cudaLogsDumpToMemory(cudaLogIterator *iterator, char *buffer, size_t *size, unsigned int flags)
-
-
-Dump accumulated driver logs into a buffer.
-
-__host__ cudaError_t cudaLogsRegisterCallback(cudaLogsCallback_t callbackFunc, void *userData, cudaLogsCallbackHandle *callback_out)
-
-
-Register a callback function to receive error log messages.
-
-__host__ cudaError_t cudaLogsUnregisterCallback(cudaLogsCallbackHandle callback)
-
-
-Unregister a log message callback.
-
-Typedefs
-
-cudaLogsCallback_t
-
-
-Type of public error reporting callback functions.
-
 ##  6.14.1. Functions
 
 __host__ cudaError_t cudaLogsCurrent(cudaLogIterator *iterator_out, unsigned int flags)
-
 
 
 Sets log iterator to point to the end of log buffer, where the next message would be written.
@@ -62,10 +24,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaLogsDumpToFile(cudaLogIterator *iterator, const char *pathToFile, unsigned int flags)
-
 
 
 Dump accumulated driver logs into a file.
@@ -93,10 +54,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaLogsDumpToMemory(cudaLogIterator *iterator, char *buffer, size_t *size, unsigned int flags)
-
 
 
 Dump accumulated driver logs into a buffer.
@@ -130,10 +90,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaLogsRegisterCallback(cudaLogsCallback_t callbackFunc, void *userData, cudaLogsCallbackHandle *callback_out)
-
 
 
 Register a callback function to receive error log messages.
@@ -151,10 +110,9 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 __host__ cudaError_t cudaLogsUnregisterCallback(cudaLogsCallbackHandle callback)
-
 
 
 Unregister a log message callback.
@@ -167,7 +125,7 @@ Parameters
 Returns
 
 
-cudaSuccess, cudaErrorInvalidValue
+cudaSuccess, cudaErrorInvalidValue,
 
 ##  6.14.2. Typedefs
 

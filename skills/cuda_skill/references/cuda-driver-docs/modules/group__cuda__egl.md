@@ -1,78 +1,12 @@
 # 6.12. EGL Interoperability
 
-**Source:** group__CUDA__EGL.html
-
-
-#  6.12. EGL Interoperability
+**Source:** [group__CUDA__EGL.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__EGL.html)
 
 This section describes the EGL interoperability functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuEGLStreamConsumerAcquireFrame(CUeglStreamConnection *conn, CUgraphicsResource *pCudaResource, CUstream *pStream, unsigned int timeout)
-
-
-Acquire an image frame from the EGLStream with CUDA as a consumer.
-
-CUresult cuEGLStreamConsumerConnect(CUeglStreamConnection *conn, EGLStreamKHR stream)
-
-
-Connect CUDA to EGLStream as a consumer.
-
-CUresult cuEGLStreamConsumerConnectWithFlags(CUeglStreamConnection *conn, EGLStreamKHR stream, unsigned int flags)
-
-
-Connect CUDA to EGLStream as a consumer with given flags.
-
-CUresult cuEGLStreamConsumerDisconnect(CUeglStreamConnection *conn)
-
-
-Disconnect CUDA as a consumer to EGLStream .
-
-CUresult cuEGLStreamConsumerReleaseFrame(CUeglStreamConnection *conn, CUgraphicsResource pCudaResource, CUstream *pStream)
-
-
-Releases the last frame acquired from the EGLStream.
-
-CUresult cuEGLStreamProducerConnect(CUeglStreamConnection *conn, EGLStreamKHR stream, EGLint width, EGLint height)
-
-
-Connect CUDA to EGLStream as a producer.
-
-CUresult cuEGLStreamProducerDisconnect(CUeglStreamConnection *conn)
-
-
-Disconnect CUDA as a producer to EGLStream .
-
-CUresult cuEGLStreamProducerPresentFrame(CUeglStreamConnection *conn, CUeglFrame eglframe, CUstream *pStream)
-
-
-Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
-
-CUresult cuEGLStreamProducerReturnFrame(CUeglStreamConnection *conn, CUeglFrame *eglframe, CUstream *pStream)
-
-
-Return the CUDA eglFrame to the EGLStream released by the consumer.
-
-CUresult cuEventCreateFromEGLSync(CUevent *phEvent, EGLSyncKHR eglSync, unsigned int flags)
-
-
-Creates an event from EGLSync object.
-
-CUresult cuGraphicsEGLRegisterImage(CUgraphicsResource *pCudaResource, EGLImageKHR image, unsigned int flags)
-
-
-Registers an EGL image.
-
-CUresult cuGraphicsResourceGetMappedEglFrame(CUeglFrame *eglFrame, CUgraphicsResource resource, unsigned int index, unsigned int mipLevel)
-
-
-Get an eglFrame through which to access a registered EGL graphics resource.
 
 ##  6.12.1. Functions
 
 CUresult cuEGLStreamConsumerAcquireFrame(CUeglStreamConnection *conn, CUgraphicsResource *pCudaResource, CUstream *pStream, unsigned int timeout)
-
 
 
 Acquire an image frame from the EGLStream with CUDA as a consumer.
@@ -98,10 +32,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_LAUNCH_TIMEOUT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_LAUNCH_TIMEOUT,
 
 CUresult cuEGLStreamConsumerConnect(CUeglStreamConnection *conn, EGLStreamKHR stream)
-
 
 
 Connect CUDA to EGLStream as a consumer.
@@ -125,10 +58,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuEGLStreamConsumerConnectWithFlags(CUeglStreamConnection *conn, EGLStreamKHR stream, unsigned int flags)
-
 
 
 Connect CUDA to EGLStream as a consumer with given flags.
@@ -154,10 +86,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuEGLStreamConsumerDisconnect(CUeglStreamConnection *conn)
-
 
 
 Disconnect CUDA as a consumer to EGLStream .
@@ -176,10 +107,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuEGLStreamConsumerReleaseFrame(CUeglStreamConnection *conn, CUgraphicsResource pCudaResource, CUstream *pStream)
-
 
 
 Releases the last frame acquired from the EGLStream.
@@ -203,10 +133,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE,
 
 CUresult cuEGLStreamProducerConnect(CUeglStreamConnection *conn, EGLStreamKHR stream, EGLint width, EGLint height)
-
 
 
 Connect CUDA to EGLStream as a producer.
@@ -234,10 +163,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuEGLStreamProducerDisconnect(CUeglStreamConnection *conn)
-
 
 
 Disconnect CUDA as a producer to EGLStream .
@@ -256,10 +184,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuEGLStreamProducerPresentFrame(CUeglStreamConnection *conn, CUeglFrame eglframe, CUstream *pStream)
-
 
 
 Present a CUDA eglFrame to the EGLStream with CUDA as a producer.
@@ -307,10 +234,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE,
 
 CUresult cuEGLStreamProducerReturnFrame(CUeglStreamConnection *conn, CUeglFrame *eglframe, CUstream *pStream)
-
 
 
 Return the CUDA eglFrame to the EGLStream released by the consumer.
@@ -337,7 +263,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_LAUNCH_TIMEOUT
 
 CUresult cuEventCreateFromEGLSync(CUevent *phEvent, EGLSyncKHR eglSync, unsigned int flags)
-
 
 
 Creates an event from EGLSync object.
@@ -377,7 +302,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuGraphicsEGLRegisterImage(CUgraphicsResource *pCudaResource, EGLImageKHR image, unsigned int flags)
 
 
-
 Registers an EGL image.
 
 Registers the EGLImageKHR specified by `image` for access by CUDA. A handle to the registered object is returned as `pCudaResource`. Additional Mapping/Unmapping is not required for the registered resource and cuGraphicsResourceGetMappedEglFrame can be directly called on the `pCudaResource`.
@@ -412,10 +336,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuGraphicsResourceGetMappedEglFrame(CUeglFrame *eglFrame, CUgraphicsResource resource, unsigned int index, unsigned int mipLevel)
-
 
 
 Get an eglFrame through which to access a registered EGL graphics resource.

@@ -1,52 +1,14 @@
 # 6.28. OpenGL Interoperability
 
-**Source:** group__CUDART__OPENGL.html
-
-
-#  6.28. OpenGL Interoperability
+**Source:** [group__CUDART__OPENGL.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__OPENGL.html)
 
 impl_private
 
 This section describes the OpenGL interoperability functions of the CUDA runtime application programming interface. Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
 
-Enumerations
-
-cudaGLDeviceList
-
-
-CUDA devices corresponding to the current OpenGL context.
-
-Functions
-
-__host__ cudaError_t cudaGLGetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, enum cudaGLDeviceList deviceList)
-
-
-Gets the CUDA devices associated with the current OpenGL context.
-
-__host__ cudaError_t cudaGraphicsGLRegisterBuffer(struct cudaGraphicsResource **resource, GLuint buffer, unsigned int flags)
-
-
-Registers an OpenGL buffer object.
-
-__host__ cudaError_t cudaGraphicsGLRegisterImage(struct cudaGraphicsResource **resource, GLuint image, GLenum target, unsigned int flags)
-
-
-Register an OpenGL texture or renderbuffer object.
-
-__host__ cudaError_t cudaWGLGetDevice(int *device, HGPUNV hGpu)
-
-
-Gets the CUDA device associated with hGpu.
-
-Typedefs
-
-HGPUNV
-
-
 ##  6.28.1. Enumerations
 
 enum cudaGLDeviceList
-
 
 
 CUDA devices corresponding to the current OpenGL context.
@@ -56,11 +18,9 @@ _Values:_
 enumerator cudaGLDeviceListAll = 1
 
 
-
 The CUDA devices for all GPUs used by the current OpenGL context.
 
 enumerator cudaGLDeviceListCurrentFrame = 2
-
 
 
 The CUDA devices for the GPUs used by the current OpenGL context in its currently rendering frame.
@@ -68,13 +28,11 @@ The CUDA devices for the GPUs used by the current OpenGL context in its currentl
 enumerator cudaGLDeviceListNextFrame = 3
 
 
-
 The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame
 
 ##  6.28.2. Functions
 
 __host__ cudaError_t cudaGLGetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, enum cudaGLDeviceList deviceList)
-
 
 
 Gets the CUDA devices associated with the current OpenGL context.
@@ -90,6 +48,8 @@ Note
 This function is not supported on Mac OS X.
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -111,7 +71,6 @@ cudaSuccess, cudaErrorNoDevice, cudaErrorInvalidGraphicsContext, cudaErrorOperat
 __host__ cudaError_t cudaGraphicsGLRegisterBuffer(struct cudaGraphicsResource **resource, GLuint buffer, unsigned int flags)
 
 
-
 Registers an OpenGL buffer object.
 
 Registers the buffer object specified by `buffer` for access by CUDA. A handle to the registered object is returned as `resource`. The register flags `flags` specify the intended usage, as follows:
@@ -129,6 +88,8 @@ cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsResourceGe
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -145,7 +106,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorOperatingSystem, cudaErrorUnknown
 
 __host__ cudaError_t cudaGraphicsGLRegisterImage(struct cudaGraphicsResource **resource, GLuint image, GLenum target, unsigned int flags)
-
 
 
 Register an OpenGL texture or renderbuffer object.
@@ -189,6 +149,8 @@ cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourc
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -209,7 +171,6 @@ cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidReso
 __host__ cudaError_t cudaWGLGetDevice(int *device, HGPUNV hGpu)
 
 
-
 Gets the CUDA device associated with hGpu.
 
 Returns the CUDA device associated with a hGpu, if applicable.
@@ -219,6 +180,8 @@ See also
 ::WGL_NV_gpu_affinity, ::cuWGLGetDevice
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

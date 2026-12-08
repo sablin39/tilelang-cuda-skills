@@ -1,28 +1,12 @@
 # 6.8. Direct3D 11 Interoperability [DEPRECATED]
 
-**Source:** group__CUDART__D3D11__DEPRECATED.html
-
-
-#  6.8. Direct3D 11 Interoperability [DEPRECATED]
+**Source:** [group__CUDART__D3D11__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__D3D11__DEPRECATED.html)
 
 This section describes deprecated Direct3D 11 interoperability functions.
-
-Functions
-
-__host__ cudaError_t cudaD3D11GetDirect3DDevice(ID3D11Device **ppD3D11Device)
-
-
-Gets the Direct3D device against which the current CUDA context was created.
-
-__host__ cudaError_t cudaD3D11SetDirect3DDevice(ID3D11Device *pD3D11Device, int device=-1)
-
-
-Sets the Direct3D 11 device to use for interoperability with a CUDA device.
 
 ##  6.8.1. Functions
 
 __host__ cudaError_t cudaD3D11GetDirect3DDevice(ID3D11Device **ppD3D11Device)
-
 
 
 Gets the Direct3D device against which the current CUDA context was created.
@@ -40,6 +24,8 @@ cudaD3D11SetDirect3DDevice
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -51,7 +37,6 @@ Returns
 cudaSuccess, cudaErrorUnknown
 
 __host__ cudaError_t cudaD3D11SetDirect3DDevice(ID3D11Device *pD3D11Device, int device = -1)
-
 
 
 Sets the Direct3D 11 device to use for interoperability with a CUDA device.
@@ -70,6 +55,8 @@ See also
 cudaD3D11GetDevice, cudaGraphicsD3D11RegisterResource, cudaDeviceReset
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

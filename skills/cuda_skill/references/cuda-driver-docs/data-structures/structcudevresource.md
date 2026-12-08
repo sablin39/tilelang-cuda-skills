@@ -1,14 +1,10 @@
 # 7.59. CUdevResource
 
-**Source:** structCUdevResource.html
-
-
-#  7.59. CUdevResource
+**Source:** [structCUdevResource.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/structCUdevResource.html)
 
 Defined in cuda.h
 
 struct CUdevResource
-
 
 
 A tagged union describing different resources identified by the type field. This structure should not be directly modified outside of the API that created it.

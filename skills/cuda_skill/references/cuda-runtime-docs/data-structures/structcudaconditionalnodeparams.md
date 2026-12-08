@@ -1,12 +1,8 @@
 # 7.8. cudaConditionalNodeParams
 
-**Source:** structcudaConditionalNodeParams.html
-
-
-#  7.8. cudaConditionalNodeParams
+**Source:** [structcudaConditionalNodeParams.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/structcudaConditionalNodeParams.html)
 
 struct cudaConditionalNodeParams
-
 
 
 CUDA conditional node parameters.
@@ -16,11 +12,9 @@ Public Members
 cudaExecutionContext_t ctx
 
 
-
 CUDA Execution Context.
 
 cudaGraphConditionalHandle handle
-
 
 
 Conditional node handle.
@@ -28,7 +22,6 @@ Conditional node handle.
 Handles must be created in advance of creating the node using cudaGraphConditionalHandleCreate.
 
 cudaGraph_t *phGraph_out
-
 
 
 CUDA-owned array populated with conditional node child graphs during creation of the node.
@@ -45,13 +38,11 @@ These graphs may be populated using graph node creation APIs or cudaStreamBeginC
 unsigned int size
 
 
-
 Size of graph output array.
 
 Allowed values are 1 for cudaGraphCondTypeWhile, 1 or 2 for cudaGraphCondTypeIf, or any value greater than zero for cudaGraphCondTypeSwitch.
 
 enum cudaGraphConditionalNodeType type
-
 
 
 Type of conditional node.

@@ -1,65 +1,12 @@
 # 6.29. OpenGL Interoperability [DEPRECATED]
 
-**Source:** group__CUDART__OPENGL__DEPRECATED.html
-
-
-#  6.29. OpenGL Interoperability [DEPRECATED]
+**Source:** [group__CUDART__OPENGL__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__OPENGL__DEPRECATED.html)
 
 This section describes deprecated OpenGL interoperability functionality.
-
-Enumerations
-
-cudaGLMapFlags
-
-
-CUDA GL Map Flags.
-
-Functions
-
-__host__ cudaError_t cudaGLMapBufferObject(void **devPtr, GLuint bufObj)
-
-
-Maps a buffer object for access by CUDA.
-
-__host__ cudaError_t cudaGLMapBufferObjectAsync(void **devPtr, GLuint bufObj, cudaStream_t stream)
-
-
-Maps a buffer object for access by CUDA.
-
-__host__ cudaError_t cudaGLRegisterBufferObject(GLuint bufObj)
-
-
-Registers a buffer object for access by CUDA.
-
-__host__ cudaError_t cudaGLSetBufferObjectMapFlags(GLuint bufObj, unsigned int flags)
-
-
-Set usage flags for mapping an OpenGL buffer.
-
-__host__ cudaError_t cudaGLSetGLDevice(int device)
-
-
-Sets a CUDA device to use OpenGL interoperability.
-
-__host__ cudaError_t cudaGLUnmapBufferObject(GLuint bufObj)
-
-
-Unmaps a buffer object for access by CUDA.
-
-__host__ cudaError_t cudaGLUnmapBufferObjectAsync(GLuint bufObj, cudaStream_t stream)
-
-
-Unmaps a buffer object for access by CUDA.
-
-__host__ cudaError_t cudaGLUnregisterBufferObject(GLuint bufObj)
-
-
-Unregisters a buffer object for access by CUDA.
 
 ##  6.29.1. Enumerations
 
 enum cudaGLMapFlags
-
 
 
 CUDA GL Map Flags.
@@ -69,11 +16,9 @@ _Values:_
 enumerator cudaGLMapFlagsNone = 0
 
 
-
 Default; Assume resource can be read/written.
 
 enumerator cudaGLMapFlagsReadOnly = 1
-
 
 
 CUDA kernels will not write to this resource.
@@ -81,13 +26,11 @@ CUDA kernels will not write to this resource.
 enumerator cudaGLMapFlagsWriteDiscard = 2
 
 
-
 CUDA kernels will only write to and will not read from this resource.
 
 ##  6.29.2. Functions
 
 __host__ cudaError_t cudaGLMapBufferObject(void **devPtr, GLuint bufObj)
-
 
 
 Maps a buffer object for access by CUDA.
@@ -107,6 +50,8 @@ cudaGraphicsMapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -121,7 +66,6 @@ Returns
 cudaSuccess, cudaErrorMapBufferObjectFailed
 
 __host__ cudaError_t cudaGLMapBufferObjectAsync(void **devPtr, GLuint bufObj, cudaStream_t stream)
-
 
 
 Maps a buffer object for access by CUDA.
@@ -141,6 +85,8 @@ cudaGraphicsMapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -159,7 +105,6 @@ cudaSuccess, cudaErrorMapBufferObjectFailed
 __host__ cudaError_t cudaGLRegisterBufferObject(GLuint bufObj)
 
 
-
 Registers a buffer object for access by CUDA.
 
 Deprecated:
@@ -175,6 +120,8 @@ cudaGraphicsGLRegisterBuffer
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -186,7 +133,6 @@ Returns
 cudaSuccess, cudaErrorInitializationError
 
 __host__ cudaError_t cudaGLSetBufferObjectMapFlags(GLuint bufObj, unsigned int flags)
-
 
 
 Set usage flags for mapping an OpenGL buffer.
@@ -215,6 +161,8 @@ cudaGraphicsResourceSetMapFlags
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -229,7 +177,6 @@ Returns
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
 __host__ cudaError_t cudaGLSetGLDevice(int device)
-
 
 
 Sets a CUDA device to use OpenGL interoperability.
@@ -249,6 +196,8 @@ cudaGraphicsGLRegisterBuffer, cudaGraphicsGLRegisterImage
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -260,7 +209,6 @@ Returns
 cudaSuccess, cudaErrorInvalidDevice, cudaErrorSetOnActiveProcess
 
 __host__ cudaError_t cudaGLUnmapBufferObject(GLuint bufObj)
-
 
 
 Unmaps a buffer object for access by CUDA.
@@ -280,6 +228,8 @@ cudaGraphicsUnmapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -291,7 +241,6 @@ Returns
 cudaSuccess, cudaErrorUnmapBufferObjectFailed
 
 __host__ cudaError_t cudaGLUnmapBufferObjectAsync(GLuint bufObj, cudaStream_t stream)
-
 
 
 Unmaps a buffer object for access by CUDA.
@@ -311,6 +260,8 @@ cudaGraphicsUnmapResources
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -327,7 +278,6 @@ cudaSuccess, cudaErrorUnmapBufferObjectFailed
 __host__ cudaError_t cudaGLUnregisterBufferObject(GLuint bufObj)
 
 
-
 Unregisters a buffer object for access by CUDA.
 
 Deprecated:
@@ -342,6 +292,8 @@ See also
 cudaGraphicsUnregisterResource
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

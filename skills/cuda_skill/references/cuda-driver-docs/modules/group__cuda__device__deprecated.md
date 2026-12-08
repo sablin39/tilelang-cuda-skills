@@ -1,28 +1,12 @@
 # 6.7. Device Management [DEPRECATED]
 
-**Source:** group__CUDA__DEVICE__DEPRECATED.html
-
-
-#  6.7. Device Management [DEPRECATED]
+**Source:** [group__CUDA__DEVICE__DEPRECATED.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__DEVICE__DEPRECATED.html)
 
 This section describes the device management functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuDeviceComputeCapability(int *major, int *minor, CUdevice dev)
-
-
-Returns the compute capability of the device.
-
-CUresult cuDeviceGetProperties(CUdevprop *prop, CUdevice dev)
-
-
-Returns properties for a selected device.
 
 ##  6.7.1. Functions
 
 CUresult cuDeviceComputeCapability(int *major, int *minor, CUdevice dev)
-
 
 
 Returns the compute capability of the device.
@@ -40,6 +24,8 @@ cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDevi
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -56,7 +42,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_DEVICE
 
 CUresult cuDeviceGetProperties(CUdevprop *prop, CUdevice dev)
-
 
 
 Returns properties for a selected device.
@@ -111,6 +96,8 @@ See also
 cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDeviceGetUuid, cuDeviceGet, cuDeviceTotalMem
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 

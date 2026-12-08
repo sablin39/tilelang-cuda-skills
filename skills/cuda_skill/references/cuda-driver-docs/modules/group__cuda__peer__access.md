@@ -1,43 +1,12 @@
 # 6.33. Peer Context Memory Access
 
-**Source:** group__CUDA__PEER__ACCESS.html
-
-
-#  6.33. Peer Context Memory Access
+**Source:** [group__CUDA__PEER__ACCESS.html](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__PEER__ACCESS.html)
 
 This section describes the direct peer context memory access functions of the low-level CUDA driver application programming interface.
-
-Functions
-
-CUresult cuCtxDisablePeerAccess(CUcontext peerContext)
-
-
-Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
-
-CUresult cuCtxEnablePeerAccess(CUcontext peerContext, unsigned int Flags)
-
-
-Enables direct access to memory allocations in a peer context.
-
-CUresult cuDeviceCanAccessPeer(int *canAccessPeer, CUdevice dev, CUdevice peerDev)
-
-
-Queries if a device may directly access a peer device's memory.
-
-CUresult cuDeviceGetP2PAtomicCapabilities(unsigned int *capabilities, const CUatomicOperation *operations, unsigned int count, CUdevice srcDevice, CUdevice dstDevice)
-
-
-Queries details about atomic operations supported between two devices.
-
-CUresult cuDeviceGetP2PAttribute(int *value, CUdevice_P2PAttribute attrib, CUdevice srcDevice, CUdevice dstDevice)
-
-
-Queries attributes of the link between two devices.
 
 ##  6.33.1. Functions
 
 CUresult cuCtxDisablePeerAccess(CUcontext peerContext)
-
 
 
 Disables direct access to memory allocations in a peer context and unregisters any registered allocations.
@@ -52,6 +21,8 @@ cuDeviceCanAccessPeer, cuCtxEnablePeerAccess, ::cudaDeviceDisablePeerAccess
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -60,10 +31,9 @@ Parameters
 Returns
 
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_PEER_ACCESS_NOT_ENABLED, CUDA_ERROR_INVALID_CONTEXT
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_PEER_ACCESS_NOT_ENABLED, CUDA_ERROR_INVALID_CONTEXT,
 
 CUresult cuCtxEnablePeerAccess(CUcontext peerContext, unsigned int Flags)
-
 
 
 Enables direct access to memory allocations in a peer context.
@@ -90,6 +60,8 @@ cuDeviceCanAccessPeer, cuCtxDisablePeerAccess, ::cudaDeviceEnablePeerAccess
 
 Note
 
+Note that this function may also return error codes from previous, asynchronous launches.
+
 Parameters
 
 
@@ -106,7 +78,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_P
 CUresult cuDeviceCanAccessPeer(int *canAccessPeer, CUdevice dev, CUdevice peerDev)
 
 
-
 Queries if a device may directly access a peer device’s memory.
 
 Returns in `*canAccessPeer` a value of 1 if contexts on `dev` are capable of directly accessing memory from contexts on `peerDev` and 0 otherwise. If direct access of `peerDev` from `dev` is possible, then access may be enabled on two specific contexts by calling cuCtxEnablePeerAccess().
@@ -116,6 +87,8 @@ See also
 cuCtxEnablePeerAccess, cuCtxDisablePeerAccess, ::cudaDeviceCanAccessPeer
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -135,7 +108,6 @@ CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_I
 CUresult cuDeviceGetP2PAtomicCapabilities(unsigned int *capabilities, const CUatomicOperation *operations, unsigned int count, CUdevice srcDevice, CUdevice dstDevice)
 
 
-
 Queries details about atomic operations supported between two devices.
 
 Returns in `*capabilities` the details about requested atomic `*operations` over the the link between `srcDevice` and `dstDevice`. The allocated size of `*operations` and `*capabilities` must be `count`.
@@ -151,6 +123,8 @@ See also
 cuDeviceGetP2PAttribute, ::cudaDeviceGetP2PAttribute, ::cudaDeviceGetP2PAtomicCapabilities
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
@@ -172,7 +146,6 @@ Returns
 CUDA_SUCCESS, CUDA_ERROR_INVALID_DEVICE, CUDA_ERROR_INVALID_VALUE
 
 CUresult cuDeviceGetP2PAttribute(int *value, CUdevice_P2PAttribute attrib, CUdevice srcDevice, CUdevice dstDevice)
-
 
 
 Queries attributes of the link between two devices.
@@ -199,6 +172,8 @@ See also
 cuCtxEnablePeerAccess, cuCtxDisablePeerAccess, cuDeviceCanAccessPeer, cuDeviceGetP2PAtomicCapabilities, ::cudaDeviceGetP2PAttribute
 
 Note
+
+Note that this function may also return error codes from previous, asynchronous launches.
 
 Parameters
 
