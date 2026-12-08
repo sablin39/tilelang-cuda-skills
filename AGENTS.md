@@ -88,7 +88,7 @@ copy.
 
 ## Updating the TileFoundry pin (the ritual)
 
-Current TileFoundry pin: `611492138ccd` (audited 2026-12-07; nested
+Current TileFoundry pin: `47534f9106e7` (audited 2026-12-08; nested
 `third_party/cutlass` at `e406c186`, `v4.5.0`).
 Current TileLang baseline: `v0.1.16` stable (`640fdcae`, bundled TVM
 `0.25.dev0` with `tvm.tirx` / `tvm.s_tir`). Run every step; skip nothing.
@@ -96,12 +96,12 @@ Current TileLang baseline: `v0.1.16` stable (`640fdcae`, bundled TVM
 1. **Survey the delta.** `git -C external/TileFoundry fetch origin`, then
    `git log --oneline <old>..<new>` and `git diff <old>..<new> -- pyproject.toml
    .gitmodules targets/` for dependency/submodule/entry-point changes.
-   At `611492138ccd` (45 commits past `3a6a4c0`):
+   At `47534f9106e7` (51 commits past `3a6a4c0`, including `#387`-`#392`):
    - Reverse-mode autodiff (`tilefoundry autodiff` CLI, `dsl.differentiate`,
      `passes.transforms.differentiate.saved_values`, `--recompute` selectors in
      `#355`/`#362`), per-field `TupleGetItem` saving (`#381`), loop-stacked
-     `ShardTensor` `eval_slice` (`#382`), and `@autodiff.register(Module)` (`#383`)
-     are landed.
+     `ShardTensor` `eval_slice` (`#382`), `@autodiff.register(Module)` (`#383`),
+     and `Qwen3` module-autodiff + `lse` saving (`#389`) are landed.
    - Runtime twin decorators are `@runtime.module` and `@runtime.func` (replacing
      `runtime_module` / `runtime_func`), with automatic `ShardTensor` `to_local` /
      `from_local` projection.

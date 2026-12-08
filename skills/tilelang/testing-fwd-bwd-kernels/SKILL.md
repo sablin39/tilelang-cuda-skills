@@ -72,6 +72,30 @@ backward example alongside online-softmax `lse` / `Delta` contracts.
    `out`, saved `lse` (natural `log` vs base-2 `log2` scale), and
    `Delta = rowsum(O * dO)` in order before debugging `dQ`/`dK`/`dV`.
 
+## Packed varlen (`cu_seqlens`) and zero-recompilation discipline
+
+For packed variable-length sequence kernels (varlen attention, recurrent scans,
+MoE/jagged projections taking `cu_seqlens` of shape `[num_seqs + 1]` in `int32`):
+
+- **Production packed token budgets:** validate and benchmark at realistic
+  per-rank packed capacities (`T >= 65,536` tokens on SM90; `T >= 163,840` tokens
+  on 275 GiB Blackwell) in addition to fast smoke shapes. Toy `4,096`-token
+  batches hide L2 residency cliffs, `int32` offset arithmetic bugs, and CTA
+  wave-quantization tails.
+- **Adversarial `cu_seqlens` edge cases:** test odd unaligned offsets (where
+  `cu_seqlens[b] * row_stride_bytes` is not 16B-aligned), `seqlen = 1` documents,
+  repeated zero-length document slots (`[..., k, k, ...]` and terminal
+  `[..., T_active, T_active]`), and masked tail padding (`T_active < T_capacity`,
+  verifying inactive `[T_active, T_capacity)` slots neither bleed into active
+  gradients nor propagate `NaN`s).
+- **Zero-recompilation per-step `cu_seqlens` refresh:** run consecutive
+  forward+backward steps with changing `cu_seqlens` (different document counts
+  and lengths inside fixed `T_capacity`) under
+  `torch._dynamo.config.error_on_recompile = True`. Keep `T_capacity` / sequence
+  count symbolic (`T.symbolic` in TileLang, runtime pointer + `num_seqs` scalar
+  in `tvm_ffi` / `load_inline`) and never pass `cu_seqlens.tolist()` or per-step
+  Python-int `max_seqlen` as JIT specialization keys.
+
 Route compile or memory errors to
 [debugging-tilelang-programs](../debugging-tilelang-programs/SKILL.md) and
 end-to-end backward timing (including buffer zeroing and output casts) to

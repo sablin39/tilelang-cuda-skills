@@ -57,6 +57,11 @@ Note too that inside an active `with mesh:` scope, any tensor annotation without
   - `tilefoundry analyze --compute-cost` and `--memory` report both total executed traffic/FLOPs and per-unit shares across every declared topology (`Varying` values track per-coordinate differences accurately).
   - Pass `--topology <name>` to `tilefoundry analyze --memory --performance` when a program shards across multiple topologies and you want capacity/timing evaluated against a specific unit level.
 
+### Custom sharded `Op` pitfalls (`Broadcast` canonicalization & global-view `common_placements`)
+
+1. **All-`Broadcast` `ShardLayout` canonicalizes to plain `Layout(shape)`**: `ShardLayout.from_logical(shape, mesh, (Broadcast(), ...), ...)` canonicalizes to an unsharded `Layout(shape)`, so `shard_layout_of(tensor_type)` returns `None` even inside `with mesh:`. When authoring `@typeinfer.register` for a custom backward `Op` that produces `Partial("sum")` gradients for regathered `Broadcast` inputs (such as context-parallel `dk_all`/`dv_all`), recover the active `Mesh` from a `Split`-sharded sibling operand (like `q` or `do`) or an explicit mesh handle rather than assuming `shard_layout_of(k_all)` is non-`None`.
+2. **`evaluator.common_placements(*holders)` returns `()` on global-view `ShardTensor`s**: during `differentiate` + `evaluator.evaluate` on regathered or loop-stacked graphs, `ShardTensor` arguments can arrive in global view (`holder.is_global == True`), making `evaluator.common_placements(*holders)` return `()`. Custom sharded `@evaluator.register` callbacks that construct `ShardTensor` outputs (for example, `Partial("sum")` cotangents scaled by `1 / len(placements)` or placed on one coordinate) must fall back to enumerating `Placement(mesh, coord)` across `mesh` (using `holder.at(placement)` for local slices) whenever `common_placements` is empty.
+
 ## Translating HIR layouts into TileLang and pinned CuTe C++
 
 TileFoundry's `Layout(shape, stride)` and `Swizzle` follow CuTe's layout algebra directly, so an authored HIR layout translates without re-deriving indexing math:
