@@ -1,79 +1,68 @@
-# 7.51. cudaMemcpy3DPeerParms
+# 7.57. cudaMemcpy3DPeerParms
 
-**Source:** structcudaMemcpy3DPeerParms.html#structcudaMemcpy3DPeerParms
+**Source:** structcudaMemcpy3DPeerParms.html
 
 
-### Public Variables
+#  7.57. cudaMemcpy3DPeerParms
+
+struct cudaMemcpy3DPeerParms
+
+
+
+CUDA 3D cross-device memory copying parameters.
+
+Public Members
 
 cudaArray_t dstArray
 
+
+
+Destination memory address.
+
 int dstDevice
+
+
+
+Destination device.
 
 struct cudaPos dstPos
 
+
+
+Destination position offset.
+
 struct cudaPitchedPtr dstPtr
+
+
+
+Pitched destination memory address.
 
 struct cudaExtent extent
 
+
+
+Requested memory copy size.
+
 cudaArray_t srcArray
+
+
+
+Source memory address.
 
 int srcDevice
 
+
+
+Source device.
+
 struct cudaPos srcPos
+
+
+
+Source position offset.
 
 struct cudaPitchedPtr srcPtr
 
 
-### Variables
 
-cudaArray_tcudaMemcpy3DPeerParms::dstArray
-
-
-Destination memory address
-
-int cudaMemcpy3DPeerParms::dstDevice
-
-
-Destination device
-
-struct cudaPoscudaMemcpy3DPeerParms::dstPos
-
-
-Destination position offset
-
-struct cudaPitchedPtrcudaMemcpy3DPeerParms::dstPtr
-
-
-Pitched destination memory address
-
-struct cudaExtentcudaMemcpy3DPeerParms::extent
-
-
-Requested memory copy size
-
-cudaArray_tcudaMemcpy3DPeerParms::srcArray
-
-
-Source memory address
-
-int cudaMemcpy3DPeerParms::srcDevice
-
-
-Source device
-
-struct cudaPoscudaMemcpy3DPeerParms::srcPos
-
-
-Source position offset
-
-struct cudaPitchedPtrcudaMemcpy3DPeerParms::srcPtr
-
-
-Pitched source memory address
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Pitched source memory address.

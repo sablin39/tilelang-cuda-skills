@@ -1,44 +1,46 @@
-# 7.52. cudaMemcpyAttributes
+# 7.58. cudaMemcpyAttributes
 
-**Source:** structcudaMemcpyAttributes.html#structcudaMemcpyAttributes
+**Source:** structcudaMemcpyAttributes.html
 
 
-### Public Variables
+#  7.58. cudaMemcpyAttributes
+
+struct cudaMemcpyAttributes
+
+
+
+Attributes specific to copies within a batch.
+
+For more details on usage see cudaMemcpyBatchAsync.
+
+Public Members
 
 struct cudaMemLocation dstLocHint
 
+
+
+Hint location for the destination operand.
+
+Ignored when the pointers are not managed memory or memory allocated outside CUDA.
+
 unsigned int flags
 
-enumcudaMemcpySrcAccessOrder srcAccessOrder
-
-struct cudaMemLocation srcLocHint
 
 
-### Variables
+Additional flags for copies with this attribute.
 
-struct cudaMemLocationcudaMemcpyAttributes::dstLocHint
+See cudaMemcpyFlags.
 
+enum cudaMemcpySrcAccessOrder srcAccessOrder
 
-Hint location for the destination operand. Ignored when the pointers are not managed memory or memory allocated outside CUDA.
-
-unsigned int cudaMemcpyAttributes::flags
-
-
-Additional flags for copies with this attribute. See cudaMemcpyFlags.
-
-enumcudaMemcpySrcAccessOrdercudaMemcpyAttributes::srcAccessOrder
 
 
 Source access ordering to be observed for copies with this attribute.
 
-struct cudaMemLocationcudaMemcpyAttributes::srcLocHint
+struct cudaMemLocation srcLocHint
 
 
-Hint location for the source operand. Ignored when the pointers are not managed memory or memory allocated outside CUDA.
 
-* * *
+Hint location for the source operand.
 
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Ignored when the pointers are not managed memory or memory allocated outside CUDA.

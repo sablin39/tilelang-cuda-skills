@@ -1,12 +1,90 @@
-# 7.36. CUDA_KERNEL_NODE_PARAMS_v2
+# 7.27. CUDA_KERNEL_NODE_PARAMS_v2
 
-**Source:** structCUDA__KERNEL__NODE__PARAMS__v2.html#structCUDA__KERNEL__NODE__PARAMS__v2
+**Source:** structCUDA__KERNEL__NODE__PARAMS__v2.html
 
 
-### Public Variables
+#  7.27. CUDA_KERNEL_NODE_PARAMS_v2
+
+Defined in cuda.h
+
+struct CUDA_KERNEL_NODE_PARAMS_v2
+
+
+
+GPU kernel node parameters.
+
+Public Members
+
+CUfunction func
+
+
+
+Kernel to launch.
+
+unsigned int gridDimX
+
+
+
+Width of grid in blocks.
+
+unsigned int gridDimY
+
+
+
+Height of grid in blocks.
+
+unsigned int gridDimZ
+
+
+
+Depth of grid in blocks.
 
 unsigned int blockDimX
 
+
+
+X dimension of each thread block.
+
 unsigned int blockDimY
 
+
+
+Y dimension of each thread block.
+
 unsigned int blockDimZ
+
+
+
+Z dimension of each thread block.
+
+unsigned int sharedMemBytes
+
+
+
+Dynamic shared-memory size per thread block in bytes.
+
+void **kernelParams
+
+
+
+Array of pointers to kernel parameters.
+
+void **extra
+
+
+
+Extra options.
+
+CUkernel kern
+
+
+
+Kernel to launch, will only be referenced if func is NULL.
+
+CUcontext ctx
+
+
+
+Context for the kernel task to run in.
+
+The value NULL will indicate the current context should be used by the api. This field is ignored if func is set.

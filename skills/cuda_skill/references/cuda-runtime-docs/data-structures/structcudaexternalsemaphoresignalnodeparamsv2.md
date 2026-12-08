@@ -1,37 +1,38 @@
-# 7.25. cudaExternalSemaphoreSignalNodeParamsV2
+# 7.25. cudaExternalSemaphoreSignalNodeParamsV2
 
-**Source:** structcudaExternalSemaphoreSignalNodeParamsV2.html#structcudaExternalSemaphoreSignalNodeParamsV2
-
-
-### Public Variables
-
-cudaExternalSemaphore_t* * extSemArray
-
-unsigned int numExtSems
-
-cudaExternalSemaphoreSignalParams * paramsArray
+**Source:** structcudaExternalSemaphoreSignalNodeParamsV2.html
 
 
-### Variables
+#  7.25. cudaExternalSemaphoreSignalNodeParamsV2
 
-cudaExternalSemaphore_t* * cudaExternalSemaphoreSignalNodeParamsV2::extSemArray
+struct cudaExternalSemaphoreSignalNodeParamsV2
+
+
+
+External semaphore signal node parameters.
+
+Public Members
+
+cudaExecutionContext_t ctx
+
+
+
+CUDA Execution Context.
+
+cudaExternalSemaphore_t *extSemArray
+
 
 
 Array of external semaphore handles.
 
-unsigned int cudaExternalSemaphoreSignalNodeParamsV2::numExtSems
+unsigned int numExtSems
+
 
 
 Number of handles and parameters supplied in extSemArray and paramsArray.
 
-cudaExternalSemaphoreSignalParams * cudaExternalSemaphoreSignalNodeParamsV2::paramsArray
+const struct cudaExternalSemaphoreSignalParams *paramsArray
+
 
 
 Array of external semaphore signal parameters.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,52 +1,58 @@
-# 7.15. CUDA_ARRAY_SPARSE_PROPERTIES_v1
+# 7.4. CUDA_ARRAY_SPARSE_PROPERTIES_v1
 
-**Source:** structCUDA__ARRAY__SPARSE__PROPERTIES__v1.html#structCUDA__ARRAY__SPARSE__PROPERTIES__v1
+**Source:** structCUDA__ARRAY__SPARSE__PROPERTIES__v1.html
 
 
-### Public Variables
+#  7.4. CUDA_ARRAY_SPARSE_PROPERTIES_v1
 
-unsigned int depth
+Defined in cuda.h
 
-unsigned int flags
+struct CUDA_ARRAY_SPARSE_PROPERTIES_v1
 
-unsigned int height
 
-unsigned int miptailFirstLevel
 
-unsigned long long miptailSize
+CUDA array sparse properties.
+
+Public Members
 
 unsigned int width
 
 
-### Variables
 
-unsigned int CUDA_ARRAY_SPARSE_PROPERTIES_v1::depth
+Width of sparse tile in elements.
 
-
-Depth of sparse tile in elements
-
-unsigned int CUDA_ARRAY_SPARSE_PROPERTIES_v1::flags
+unsigned int height
 
 
-Flags will either be zero or CU_ARRAY_SPARSE_PROPERTIES_SINGLE_MIPTAIL
 
-unsigned int CUDA_ARRAY_SPARSE_PROPERTIES_v1::height
+Height of sparse tile in elements.
+
+unsigned int depth
 
 
-Height of sparse tile in elements
 
-unsigned int CUDA_ARRAY_SPARSE_PROPERTIES_v1::miptailFirstLevel
+Depth of sparse tile in elements.
+
+struct CUDA_ARRAY_SPARSE_PROPERTIES_v1::[anonymous] tileExtent
+
+
+
+unsigned int miptailFirstLevel
+
 
 
 First mip level at which the mip tail begins.
 
-unsigned long long CUDA_ARRAY_SPARSE_PROPERTIES_v1::miptailSize
+unsigned long long miptailSize
+
 
 
 Total size of the mip tail.
 
-unsigned int CUDA_ARRAY_SPARSE_PROPERTIES_v1::width
+unsigned int flags
 
 
-Width of sparse tile in elements
 
+Flags will either be zero or CU_ARRAY_SPARSE_PROPERTIES_SINGLE_MIPTAIL.
+
+unsigned int reserved[4]

@@ -1,65 +1,68 @@
-# 7.56. cudaMemPoolProps
+# 7.52. cudaMemPoolProps
 
-**Source:** structcudaMemPoolProps.html#structcudaMemPoolProps
-
-
-### Public Variables
-
-enumcudaMemAllocationType allocType
-
-enumcudaMemAllocationHandleType handleTypes
-
-struct cudaMemLocation location
-
-size_t maxSize
-
-unsigned char reserved[54]
-
-unsigned short usage
-
-void * win32SecurityAttributes
+**Source:** structcudaMemPoolProps.html
 
 
-### Variables
+#  7.52. cudaMemPoolProps
 
-enumcudaMemAllocationTypecudaMemPoolProps::allocType
+struct cudaMemPoolProps
 
 
-Allocation type. Currently must be specified as cudaMemAllocationTypePinned
 
-enumcudaMemAllocationHandleTypecudaMemPoolProps::handleTypes
+Specifies the properties of allocations made from the pool.
+
+Public Members
+
+enum cudaMemAllocationType allocType
+
+
+
+Allocation type.
+
+Currently must be specified as cudaMemAllocationTypePinned
+
+enum cudaMemAllocationHandleType handleTypes
+
 
 
 Handle types that will be supported by allocations from the pool.
 
-struct cudaMemLocationcudaMemPoolProps::location
+struct cudaMemLocation location
+
 
 
 Location allocations should reside.
 
-size_t cudaMemPoolProps::maxSize
+size_t maxSize
 
 
-Maximum pool size. When set to 0, defaults to a system dependent value.
 
-unsigned char cudaMemPoolProps::reserved[54]
+Maximum pool size.
+
+When set to 0, defaults to a system dependent value.
+
+unsigned char reserved[53]
+
 
 
 reserved for future use, must be 0
 
-unsigned short cudaMemPoolProps::usage
+unsigned char reserved1
+
+
+
+reserved for future use, must be 0
+
+unsigned short usage
+
 
 
 Bitmask indicating intended usage for the pool.
 
-void * cudaMemPoolProps::win32SecurityAttributes
+void *win32SecurityAttributes
 
 
-Windows-specific LPSECURITYATTRIBUTES required when cudaMemHandleTypeWin32 is specified. This security attribute defines the scope of which exported allocations may be tranferred to other processes. In all other cases, this field is required to be zero.
 
-* * *
+Windows-specific LPSECURITYATTRIBUTES required when cudaMemHandleTypeWin32 is specified.
 
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+This security attribute defines the scope of which exported allocations may be tranferred to other processes. In all other cases, this field is required to be zero.

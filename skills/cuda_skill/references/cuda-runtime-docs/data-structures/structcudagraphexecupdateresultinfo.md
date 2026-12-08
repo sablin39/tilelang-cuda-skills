@@ -1,37 +1,36 @@
-# 7.32. cudaGraphExecUpdateResultInfo
+# 7.32. cudaGraphExecUpdateResultInfo
 
-**Source:** structcudaGraphExecUpdateResultInfo.html#structcudaGraphExecUpdateResultInfo
+**Source:** structcudaGraphExecUpdateResultInfo.html
 
 
-### Public Variables
+#  7.32. cudaGraphExecUpdateResultInfo
+
+struct cudaGraphExecUpdateResultInfo
+
+
+
+Result information returned by cudaGraphExecUpdate.
+
+Public Members
 
 cudaGraphNode_t errorFromNode
 
+
+
+The from node of error edge when the topologies do not match.
+
+Otherwise NULL.
+
 cudaGraphNode_t errorNode
 
-enumcudaGraphExecUpdateResult result
 
 
-### Variables
+The “to node” of the error edge when the topologies do not match.
 
-cudaGraphNode_tcudaGraphExecUpdateResultInfo::errorFromNode
+The error node when the error is associated with a specific node. NULL when the error is generic.
 
+enum cudaGraphExecUpdateResult result
 
-The from node of error edge when the topologies do not match. Otherwise NULL.
-
-cudaGraphNode_tcudaGraphExecUpdateResultInfo::errorNode
-
-
-The "to node" of the error edge when the topologies do not match. The error node when the error is associated with a specific node. NULL when the error is generic.
-
-enumcudaGraphExecUpdateResultcudaGraphExecUpdateResultInfo::result
 
 
 Gives more specific detail when a cuda graph update fails.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

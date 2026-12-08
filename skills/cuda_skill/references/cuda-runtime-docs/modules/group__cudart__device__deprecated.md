@@ -1,27 +1,34 @@
-# 6.2. Device Management [DEPRECATED]
+# 6.4. Device Management [DEPRECATED]
 
-**Source:** group__CUDART__DEVICE__DEPRECATED.html#group__CUDART__DEVICE__DEPRECATED
+**Source:** group__CUDART__DEVICE__DEPRECATED.html
 
 
-### Functions
+#  6.4. Device Management [DEPRECATED]
 
-__host__  __device__ cudaError_t cudaDeviceGetSharedMemConfig ( cudaSharedMemConfig ** pConfig )
+This section describes the deprecated device management functions of the CUDA runtime application programming interface.
+
+Functions
+
+__host__ cudaError_t cudaDeviceGetSharedMemConfig(enum cudaSharedMemConfig *pConfig)
 
 
 Returns the shared memory configuration for the current device.
 
-######  Parameters
+__host__ cudaError_t cudaDeviceSetSharedMemConfig(enum cudaSharedMemConfig config)
 
-`pConfig`
-    \- Returned cache configuration
 
-###### Returns
+Sets the shared memory configuration for the current device.
 
-cudaSuccess, cudaErrorInvalidValue
+##  6.4.1. Functions
 
-###### Deprecated
+__host__ cudaError_t cudaDeviceGetSharedMemConfig(enum cudaSharedMemConfig *pConfig)
 
-###### Description
+
+
+Returns the shared memory configuration for the current device.
+
+Deprecated:
+
 
 This function will return in `pConfig` the current size of shared memory banks on the current device. On devices with configurable shared memory banks, cudaDeviceSetSharedMemConfig can be used to change this setting, so that all subsequent kernel launches will by default use the new bank size. When cudaDeviceGetSharedMemConfig is called on devices without configurable shared memory, it will return the fixed bank size of the hardware.
 
@@ -32,27 +39,40 @@ The returned bank configurations can be either:
   * cudaSharedMemBankSizeEightByte - shared memory bank width is eight bytes.
 
 
-**See also:**
+See also
 
-cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceSetSharedMemConfig, cudaFuncSetCacheConfig, cuCtxGetSharedMemConfig
+cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceSetSharedMemConfig, cudaFuncSetCacheConfig, ::cuCtxGetSharedMemConfig
 
-__host__ cudaError_t cudaDeviceSetSharedMemConfig ( cudaSharedMemConfig config )
+Note
+
+
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+**pConfig** – - Returned cache configuration
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue
+
+__host__ cudaError_t cudaDeviceSetSharedMemConfig(enum cudaSharedMemConfig config)
+
 
 
 Sets the shared memory configuration for the current device.
 
-######  Parameters
+Deprecated:
 
-`config`
-    \- Requested cache configuration
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidValue
-
-###### Deprecated
-
-###### Description
 
 On devices with configurable shared memory banks, this function will set the shared memory bank size which is used for all subsequent kernel launches. Any per-function setting of shared memory set via cudaFuncSetSharedMemConfig will override the device wide setting.
 
@@ -71,13 +91,28 @@ The supported bank configurations are:
   * cudaSharedMemBankSizeEightByte: set shared memory bank width to be eight bytes natively.
 
 
-**See also:**
+See also
 
-cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceGetSharedMemConfig, cudaFuncSetCacheConfig, cuCtxSetSharedMemConfig
+cudaDeviceSetCacheConfig, cudaDeviceGetCacheConfig, cudaDeviceGetSharedMemConfig, cudaFuncSetCacheConfig, ::cuCtxSetSharedMemConfig
 
-* * *
-
-!
+Note
 
 
-Copyright © 2025 NVIDIA Corporation
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+**config** – - Requested cache configuration
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue

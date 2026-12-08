@@ -1,30 +1,38 @@
-# 7.37. cudaHostNodeParamsV2
+# 7.38. cudaHostNodeParamsV2
 
-**Source:** structcudaHostNodeParamsV2.html#structcudaHostNodeParamsV2
+**Source:** structcudaHostNodeParamsV2.html
 
 
-### Public Variables
+#  7.38. cudaHostNodeParamsV2
+
+struct cudaHostNodeParamsV2
+
+
+
+CUDA host node parameters.
+
+Public Members
+
+cudaExecutionContext_t ctx
+
+
+
+CUDA Execution Context.
 
 cudaHostFn_t fn
 
-void * userData
 
 
-### Variables
+The function to call when the node executes.
 
-cudaHostFn_tcudaHostNodeParamsV2::fn
-
-
-The function to call when the node executes
-
-void * cudaHostNodeParamsV2::userData
+unsigned int syncMode
 
 
-Argument to pass to the function
 
-* * *
+The synchronization mode to use for the host task.
 
-!
+void *userData
 
 
-Copyright © 2025 NVIDIA Corporation
+
+Argument to pass to the function.

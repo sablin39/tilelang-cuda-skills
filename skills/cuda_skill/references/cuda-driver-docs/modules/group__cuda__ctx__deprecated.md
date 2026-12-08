@@ -1,75 +1,107 @@
-# 6.9. Context Management [DEPRECATED]
+# 6.3. Context Management [DEPRECATED]
 
-**Source:** group__CUDA__CTX__DEPRECATED.html#group__CUDA__CTX__DEPRECATED
+**Source:** group__CUDA__CTX__DEPRECATED.html
 
 
-### Functions
+#  6.3. Context Management [DEPRECATED]
 
-CUresult cuCtxAttach ( CUcontext* pctx, unsigned int  flags )
+This section describes the deprecated context management functions of the low-level CUDA driver application programming interface.
+
+Functions
+
+CUresult cuCtxAttach(CUcontext *pctx, unsigned int flags)
 
 
 Increment a context's usage-count.
 
-######  Parameters
+CUresult cuCtxDetach(CUcontext ctx)
 
-`pctx`
-    \- Returned context handle of the current context
-`flags`
-    \- Context attach flags (must be 0)
 
-###### Returns
+Decrement a context's usage-count.
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+CUresult cuCtxGetSharedMemConfig(CUsharedconfig *pConfig)
 
-###### Deprecated
+
+Returns the current shared memory configuration for the current context.
+
+CUresult cuCtxSetSharedMemConfig(CUsharedconfig config)
+
+
+Sets the shared memory configuration for the current context.
+
+##  6.3.1. Functions
+
+CUresult cuCtxAttach(CUcontext *pctx, unsigned int flags)
+
+
+
+Increment a context’s usage-count.
+
+Deprecated:
+
 
 Note that this function is deprecated and should not be used.
-
-###### Description
 
 Increments the usage count of the context and passes back a context handle in `*pctx` that must be passed to cuCtxDetach() when the application is done with the context. cuCtxAttach() fails if there is no context current to the thread.
 
 Currently, the `flags` parameter must be 0.
 
-CUresult cuCtxDetach ( CUcontext ctx )
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxDetach, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+Parameters
 
 
-Decrement a context's usage-count.
+  * **pctx** – - Returned context handle of the current context
 
-######  Parameters
+  * **flags** – - Context attach flags (must be 0)
 
-`ctx`
-    \- Context to destroy
 
-###### Returns
+Returns
 
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
 
-###### Deprecated
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxDetach(CUcontext ctx)
+
+
+
+Decrement a context’s usage-count.
+
+Deprecated:
+
 
 Note that this function is deprecated and should not be used.
 
-###### Description
-
 Decrements the usage count of the context `ctx`, and destroys the context if the usage count goes to 0. The context must be a handle that was passed back by cuCtxCreate() or cuCtxAttach(), and must be current to the calling thread.
 
-CUresult cuCtxGetSharedMemConfig ( CUsharedconfig* pConfig )
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetCacheConfig, cuCtxSetLimit, cuCtxSynchronize
+
+Note
+
+Parameters
+
+
+**ctx** – - Context to destroy
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT
+
+CUresult cuCtxGetSharedMemConfig(CUsharedconfig *pConfig)
+
 
 
 Returns the current shared memory configuration for the current context.
 
-######  Parameters
+Deprecated:
 
-`pConfig`
-    \- returned shared memory configuration
-
-###### Returns
-
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
-
-###### Deprecated
-
-###### Description
 
 This function will return in `pConfig` the current size of shared memory banks in the current context. On devices with configurable shared memory banks, cuCtxSetSharedMemConfig can be used to change this setting, so that all subsequent kernel launches will by default use the new bank size. When cuCtxGetSharedMemConfig is called on devices without configurable shared memory, it will return the fixed bank size of the hardware.
 
@@ -80,25 +112,32 @@ The returned bank configurations can be either:
   * CU_SHARED_MEM_CONFIG_EIGHT_BYTE_BANK_SIZE: shared memory bank width will eight bytes.
 
 
-CUresult cuCtxSetSharedMemConfig ( CUsharedconfig config )
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetLimit, cuCtxSynchronize, cuCtxGetSharedMemConfig, cuFuncSetCacheConfig, ::cudaDeviceGetSharedMemConfig
+
+Note
+
+Parameters
+
+
+**pConfig** – - returned shared memory configuration
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
+
+CUresult cuCtxSetSharedMemConfig(CUsharedconfig config)
+
 
 
 Sets the shared memory configuration for the current context.
 
-######  Parameters
+Deprecated:
 
-`config`
-    \- requested shared memory configuration
 
-###### Returns
-
-CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
-
-###### Deprecated
-
-###### Description
-
-On devices with configurable shared memory banks, this function will set the context's shared memory bank size which is used for subsequent kernel launches.
+On devices with configurable shared memory banks, this function will set the context’s shared memory bank size which is used for subsequent kernel launches.
 
 Changed the shared memory configuration between launches may insert a device side synchronization point between those launches.
 
@@ -115,3 +154,18 @@ The supported bank configurations are:
   * CU_SHARED_MEM_CONFIG_EIGHT_BYTE_BANK_SIZE: set shared memory bank width to be natively eight bytes.
 
 
+See also
+
+cuCtxCreate, cuCtxDestroy, cuCtxGetApiVersion, cuCtxGetCacheConfig, cuCtxGetDevice, cuCtxGetFlags, cuCtxGetLimit, cuCtxPopCurrent, cuCtxPushCurrent, cuCtxSetLimit, cuCtxSynchronize, cuCtxGetSharedMemConfig, cuFuncSetCacheConfig, ::cudaDeviceSetSharedMemConfig
+
+Note
+
+Parameters
+
+
+**config** – - requested shared memory configuration
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE

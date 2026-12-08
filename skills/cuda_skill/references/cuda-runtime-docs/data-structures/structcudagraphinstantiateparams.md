@@ -1,44 +1,40 @@
-# 7.33. cudaGraphInstantiateParams
+# 7.33. cudaGraphInstantiateParams
 
-**Source:** structcudaGraphInstantiateParams.html#structcudaGraphInstantiateParams
+**Source:** structcudaGraphInstantiateParams.html
 
 
-### Public Variables
+#  7.33. cudaGraphInstantiateParams
+
+struct cudaGraphInstantiateParams
+
+
+
+Graph instantiation parameters.
+
+Public Members
 
 cudaGraphNode_t errNode_out
 
+
+
+The node which caused instantiation to fail, if any.
+
 unsigned long long flags
 
+
+
+Instantiation flags.
+
 cudaGraphInstantiateResult result_out
+
+
+
+Whether instantiation was successful.
+
+If it failed, the reason why
 
 cudaStream_t uploadStream
 
 
-### Variables
 
-cudaGraphNode_tcudaGraphInstantiateParams::errNode_out
-
-
-The node which caused instantiation to fail, if any
-
-unsigned long long cudaGraphInstantiateParams::flags
-
-
-Instantiation flags
-
-cudaGraphInstantiateResultcudaGraphInstantiateParams::result_out
-
-
-Whether instantiation was successful. If it failed, the reason why
-
-cudaStream_tcudaGraphInstantiateParams::uploadStream
-
-
-Upload stream
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Upload stream.

@@ -1,58 +1,52 @@
-# 7.22. cudaExternalMemoryMipmappedArrayDesc
+# 7.22. cudaExternalMemoryMipmappedArrayDesc
 
-**Source:** structcudaExternalMemoryMipmappedArrayDesc.html#structcudaExternalMemoryMipmappedArrayDesc
+**Source:** structcudaExternalMemoryMipmappedArrayDesc.html
 
 
-### Public Variables
+#  7.22. cudaExternalMemoryMipmappedArrayDesc
+
+struct cudaExternalMemoryMipmappedArrayDesc
+
+
+
+External memory mipmap descriptor.
+
+Public Members
 
 struct cudaExtent extent
 
+
+
+Dimensions of base level of the mipmap chain.
+
 unsigned int flags
+
+
+
+Flags associated with CUDA mipmapped arrays.
+
+See cudaMallocMipmappedArray
 
 struct cudaChannelFormatDesc formatDesc
 
+
+
+Format of base level of the mipmap chain.
+
 unsigned int numLevels
+
+
+
+Total number of levels in the mipmap chain.
 
 unsigned long long offset
 
-unsigned int reserved[16]
-
-
-### Variables
-
-struct cudaExtentcudaExternalMemoryMipmappedArrayDesc::extent
-
-
-Dimensions of base level of the mipmap chain
-
-unsigned int cudaExternalMemoryMipmappedArrayDesc::flags
-
-
-Flags associated with CUDA mipmapped arrays. See cudaMallocMipmappedArray
-
-struct cudaChannelFormatDesccudaExternalMemoryMipmappedArrayDesc::formatDesc
-
-
-Format of base level of the mipmap chain
-
-unsigned int cudaExternalMemoryMipmappedArrayDesc::numLevels
-
-
-Total number of levels in the mipmap chain
-
-unsigned long long cudaExternalMemoryMipmappedArrayDesc::offset
 
 
 Offset into the memory object where the base level of the mipmap chain is.
 
-unsigned int cudaExternalMemoryMipmappedArrayDesc::reserved[16]
+unsigned int reserved[16]
 
 
-Must be zero
 
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Must be zero.

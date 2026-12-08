@@ -1,5 +1,26 @@
-# 7.80. CUoffset3D_v1
+# 7.91. CUoffset3D_v1
 
-**Source:** structCUoffset3D__v1.html#structCUoffset3D__v1
+**Source:** structCUoffset3D__v1.html
 
 
+#  7.91. CUoffset3D_v1
+
+Defined in cuda.h
+
+struct CUoffset3D_v1
+
+
+
+Struct representing a 3D offset.
+
+Public Members
+
+size_t x
+
+
+
+size_t y
+
+
+
+size_t z

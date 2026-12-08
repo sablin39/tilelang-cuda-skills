@@ -1,8 +1,42 @@
-# 7.32. CUDA_GRAPH_INSTANTIATE_PARAMS
+# 7.23. CUDA_GRAPH_INSTANTIATE_PARAMS
 
-**Source:** structCUDA__GRAPH__INSTANTIATE__PARAMS.html#structCUDA__GRAPH__INSTANTIATE__PARAMS
+**Source:** structCUDA__GRAPH__INSTANTIATE__PARAMS.html
 
 
-### Public Variables
+#  7.23. CUDA_GRAPH_INSTANTIATE_PARAMS
+
+Defined in cuda.h
+
+struct CUDA_GRAPH_INSTANTIATE_PARAMS
+
+
+
+Graph instantiation parameters.
+
+Public Members
 
 cuuint64_t flags
+
+
+
+Instantiation flags.
+
+CUstream hUploadStream
+
+
+
+Upload stream.
+
+CUgraphNode hErrNode_out
+
+
+
+The node which caused instantiation to fail, if any.
+
+CUgraphInstantiateResult result_out
+
+
+
+Whether instantiation was successful.
+
+If it failed, the reason why

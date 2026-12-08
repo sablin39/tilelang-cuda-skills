@@ -1,65 +1,80 @@
-# 7.41. cudaKernelNodeParamsV2
+# 7.42. cudaKernelNodeParamsV2
 
-**Source:** structcudaKernelNodeParamsV2.html#structcudaKernelNodeParamsV2
+**Source:** structcudaKernelNodeParamsV2.html
 
 
-### Public Variables
+#  7.42. cudaKernelNodeParamsV2
+
+struct cudaKernelNodeParamsV2
+
+
+
+CUDA GPU kernel node parameters.
+
+Public Members
+
+union cudaKernelNodeParamsV2::[anonymous] [anonymous]
+
+
 
 uint3 blockDim
 
+
+
+Block dimensions.
+
 cudaExecutionContext_t ctx
 
-* extra
 
-void * func
+
+Context in which to run the kernel.
+
+If NULL will try to use the current context.
+
+cudaFunction_t cuFunc
+
+
+
+functionType = cudaKernelFucntionTypeFunction
+
+void **extra
+
+
+
+Pointer to kernel arguments in the “extra” format.
+
+void *func
+
+
+
+functionType = cudaKernelFucntionTypeDevice
+
+enum cudaKernelFunctionType functionType
+
+
+
+Type of handle passed in the func/kern/cuFunc union above.
 
 uint3 gridDim
 
-* kernelParams
+
+
+Grid dimensions.
+
+cudaKernel_t kern
+
+
+
+functionType = cudaKernelFucntionTypeKernel
+
+void **kernelParams
+
+
+
+Array of pointers to individual kernel arguments.
 
 unsigned int sharedMemBytes
 
 
-### Variables
 
-uint3 cudaKernelNodeParamsV2::blockDim
-
-
-Block dimensions
-
-cudaExecutionContext_tcudaKernelNodeParamsV2::ctx
-
-
-Context in which to run the kernel. If NULL will try to use the current context.
-
-* cudaKernelNodeParamsV2::extra
-
-
-Pointer to kernel arguments in the "extra" format
-
-void * cudaKernelNodeParamsV2::func
-
-
-Kernel to launch
-
-uint3 cudaKernelNodeParamsV2::gridDim
-
-
-Grid dimensions
-
-* cudaKernelNodeParamsV2::kernelParams
-
-
-Array of pointers to individual kernel arguments
-
-unsigned int cudaKernelNodeParamsV2::sharedMemBytes
-
-
-Dynamic shared-memory size per thread block in bytes
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Dynamic shared-memory size per thread block in bytes.

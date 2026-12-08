@@ -1,42 +1,90 @@
-# 6.40. OpenGL Interoperability
+# 6.32. OpenGL Interoperability
 
-**Source:** group__CUDA__GL.html#group__CUDA__GL
-
-
-### Modules
-
-[OpenGL Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__GL__DEPRECATED.html#group__CUDA__GL__DEPRECATED)
+**Source:** group__CUDA__GL.html
 
 
+#  6.32. OpenGL Interoperability
 
-### Enumerations
+This section describes the OpenGL interoperability functions of the low-level CUDA driver application programming interface.
 
-enum CUGLDeviceList
+Note that mapping of OpenGL resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interoperability.
+
+Enumerations
+
+CUGLDeviceList
 
 
-### Functions
+CUDA devices corresponding to an OpenGL device.
 
-CUresult cuGLGetDevices ( unsigned int* pCudaDeviceCount, CUdevice* pCudaDevices, unsigned int  cudaDeviceCount, CUGLDeviceList deviceList )
+Functions
+
+CUresult cuGLGetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, CUGLDeviceList deviceList)
 
 
 Gets the CUDA devices associated with the current OpenGL context.
 
-######  Parameters
+CUresult cuGraphicsGLRegisterBuffer(CUgraphicsResource *pCudaResource, GLuint buffer, unsigned int Flags)
 
-`pCudaDeviceCount`
-    \- Returned number of CUDA devices.
-`pCudaDevices`
-    \- Returned CUDA devices.
-`cudaDeviceCount`
-    \- The size of the output device array pCudaDevices.
-`deviceList`
-    \- The set of devices to return.
 
-###### Returns
+Registers an OpenGL buffer object.
 
-CUDA_SUCCESS, CUDA_ERROR_NO_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_GRAPHICS_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
+CUresult cuGraphicsGLRegisterImage(CUgraphicsResource *pCudaResource, GLuint image, GLenum target, unsigned int Flags)
 
-###### Description
+
+Register an OpenGL texture or renderbuffer object.
+
+CUresult cuWGLGetDevice(CUdevice *pDevice, HGPUNV hGpu)
+
+
+Gets the CUDA device associated with hGpu.
+
+APIs
+
+[OpenGL Interoperability [DEPRECATED]](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__GL__DEPRECATED.html#group__cuda__gl__deprecated)
+
+
+This section describes deprecated OpenGL interoperability functionality.
+
+Typedefs
+
+HGPUNV
+
+
+##  6.32.2. Enumerations
+
+enum CUGLDeviceList
+
+
+
+CUDA devices corresponding to an OpenGL device.
+
+_Values:_
+
+enumerator CU_GL_DEVICE_LIST_ALL = 0x01
+
+
+
+The CUDA devices for all GPUs used by the current OpenGL context.
+
+enumerator CU_GL_DEVICE_LIST_CURRENT_FRAME = 0x02
+
+
+
+The CUDA devices for the GPUs used by the current OpenGL context in its currently rendering frame.
+
+enumerator CU_GL_DEVICE_LIST_NEXT_FRAME = 0x03
+
+
+
+The CUDA devices for the GPUs to be used by the current OpenGL context in the next frame.
+
+##  6.32.3. Functions
+
+CUresult cuGLGetDevices(unsigned int *pCudaDeviceCount, CUdevice *pCudaDevices, unsigned int cudaDeviceCount, CUGLDeviceList deviceList)
+
+
+
+Gets the CUDA devices associated with the current OpenGL context.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices corresponding to the current OpenGL context. Also returns in `*pCudaDevices` at most cudaDeviceCount of the CUDA-compatible devices corresponding to the current OpenGL context. If any of the GPUs being used by the current OpenGL context are not CUDA capable then the call will return CUDA_ERROR_NO_DEVICE.
 
@@ -46,28 +94,37 @@ The `deviceList` argument may be any of the following:
 
   * CU_GL_DEVICE_LIST_CURRENT_FRAME: Query the devices used by the current OpenGL context to render the current frame (in SLI).
 
-  * CU_GL_DEVICE_LIST_NEXT_FRAME: Query the devices used by the current OpenGL context to render the next frame (in SLI). Note that this is a prediction, it can't be guaranteed that this is correct in all cases.
+  * CU_GL_DEVICE_LIST_NEXT_FRAME: Query the devices used by the current OpenGL context to render the next frame (in SLI). Note that this is a prediction, it can’t be guaranteed that this is correct in all cases.
 
 
-CUresult cuGraphicsGLRegisterBuffer ( CUgraphicsResource* pCudaResource, GLuint buffer, unsigned int  Flags )
+See also
+
+cuWGLGetDevice, ::cudaGLGetDevices
+
+Note
+
+Parameters
+
+
+  * **pCudaDeviceCount** – - Returned number of CUDA devices.
+
+  * **pCudaDevices** – - Returned CUDA devices.
+
+  * **cudaDeviceCount** – - The size of the output device array pCudaDevices.
+
+  * **deviceList** – - The set of devices to return.
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_NO_DEVICE, CUDA_ERROR_INVALID_VALUE, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_GRAPHICS_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
+
+CUresult cuGraphicsGLRegisterBuffer(CUgraphicsResource *pCudaResource, GLuint buffer, unsigned int Flags)
+
 
 
 Registers an OpenGL buffer object.
-
-######  Parameters
-
-`pCudaResource`
-    \- Pointer to the returned object handle
-`buffer`
-    \- name of buffer object to be registered
-`Flags`
-    \- Register flags
-
-###### Returns
-
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
-
-###### Description
 
 Registers the buffer object specified by `buffer` for access by CUDA. A handle to the registered object is returned as `pCudaResource`. The register flags `Flags` specify the intended usage, as follows:
 
@@ -78,31 +135,42 @@ Registers the buffer object specified by `buffer` for access by CUDA. A handle t
   * CU_GRAPHICS_REGISTER_FLAGS_WRITE_DISCARD: Specifies that CUDA will not read from this resource and will write over the entire contents of the resource, so none of the data previously stored in the resource will be preserved.
 
 
-CUresult cuGraphicsGLRegisterImage ( CUgraphicsResource* pCudaResource, GLuint image, GLenum target, unsigned int  Flags )
+See also
+
+cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsResourceGetMappedPointer, ::cudaGraphicsGLRegisterBuffer
+
+Note
+
+Parameters
+
+
+  * **pCudaResource** – - Pointer to the returned object handle
+
+  * **buffer** – - name of buffer object to be registered
+
+  * **Flags** – - Register flags
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
+
+CUresult cuGraphicsGLRegisterImage(CUgraphicsResource *pCudaResource, GLuint image, GLenum target, unsigned int Flags)
+
 
 
 Register an OpenGL texture or renderbuffer object.
 
-######  Parameters
+Registers the texture or renderbuffer object specified by `image`
 
-`pCudaResource`
-    \- Pointer to the returned object handle
-`image`
-    \- name of texture or renderbuffer object to be registered
-`target`
-    \- Identifies the type of object specified by `image`
-`Flags`
-    \- Register flags
+for access by CUDA.
 
-###### Returns
+A handle to the registered object is returned as
 
-CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
+`pCudaResource`.
 
-###### Description
-
-Registers the texture or renderbuffer object specified by `image` for access by CUDA. A handle to the registered object is returned as `pCudaResource`.
-
-`target` must match the type of the object, and must be one of GL_TEXTURE_2D, GL_TEXTURE_RECTANGLE, GL_TEXTURE_CUBE_MAP, GL_TEXTURE_3D, GL_TEXTURE_2D_ARRAY, or GL_RENDERBUFFER.
+`target` must match the type of the object, and must be one of ::GL_TEXTURE_2D, ::GL_TEXTURE_RECTANGLE, ::GL_TEXTURE_CUBE_MAP, ::GL_TEXTURE_3D, ::GL_TEXTURE_2D_ARRAY, or ::GL_RENDERBUFFER.
 
 The register flags `Flags` specify the intended usage, as follows:
 
@@ -117,7 +185,7 @@ The register flags `Flags` specify the intended usage, as follows:
   * CU_GRAPHICS_REGISTER_FLAGS_TEXTURE_GATHER: Specifies that CUDA will perform texture gather operations on this resource.
 
 
-The following image formats are supported. For brevity's sake, the list is abbreviated. For ex., {GL_R, GL_RG} X {8, 16} would expand to the following 4 formats {GL_R8, GL_R16, GL_RG8, GL_RG16} :
+The following image formats are supported. For brevity’s sake, the list is abbreviated. For ex., {GL_R, GL_RG} X {8, 16} would expand to the following 4 formats {GL_R8, GL_R16, GL_RG8, GL_RG16} :
 
   * GL_RED, GL_RG, GL_RGBA, GL_LUMINANCE, GL_ALPHA, GL_LUMINANCE_ALPHA, GL_INTENSITY
 
@@ -133,25 +201,56 @@ The following image classes are currently disallowed:
   * Multisampled renderbuffers
 
 
-CUresult cuWGLGetDevice ( CUdevice* pDevice, HGPUNV hGpu )
+See also
+
+cuGraphicsUnregisterResource, cuGraphicsMapResources, cuGraphicsSubResourceGetMappedArray, ::cudaGraphicsGLRegisterImage
+
+Note
+
+Parameters
+
+
+  * **pCudaResource** – - Pointer to the returned object handle
+
+  * **image** – - name of texture or renderbuffer object to be registered
+
+  * **target** – - Identifies the type of object specified by `image`
+
+  * **Flags** – - Register flags
+
+
+Returns
+
+
+CUDA_SUCCESS, CUDA_ERROR_INVALID_HANDLE, CUDA_ERROR_ALREADY_MAPPED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_OPERATING_SYSTEM
+
+CUresult cuWGLGetDevice(CUdevice *pDevice, HGPUNV hGpu)
+
 
 
 Gets the CUDA device associated with hGpu.
 
-######  Parameters
+Returns in `*pDevice` the CUDA device associated with a `hGpu`, if applicable.
 
-`pDevice`
-    \- Device associated with hGpu
-`hGpu`
-    \- Handle to a GPU, as queried via WGL_NV_gpu_affinity()
+See also
 
-###### Returns
+cuGLMapBufferObject, cuGLRegisterBufferObject, cuGLUnmapBufferObject, cuGLUnregisterBufferObject, cuGLUnmapBufferObjectAsync, cuGLSetBufferObjectMapFlags, ::cudaWGLGetDevice
+
+Note
+
+Parameters
+
+
+  * **pDevice** – - Device associated with hGpu
+
+  * **hGpu** – - Handle to a GPU, as queried via ::WGL_NV_gpu_affinity()
+
+
+Returns
+
 
 CUDA_SUCCESS, CUDA_ERROR_DEINITIALIZED, CUDA_ERROR_NOT_INITIALIZED, CUDA_ERROR_INVALID_CONTEXT, CUDA_ERROR_INVALID_VALUE
 
-###### Description
+##  6.32.4. Typedefs
 
-Returns in `*pDevice` the CUDA device associated with a `hGpu`, if applicable.
-
-### OpenGL Interoperability [DEPRECATED]
-
+typedef void *HGPUNV

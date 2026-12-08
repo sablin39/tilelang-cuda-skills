@@ -1,30 +1,30 @@
-# 7.3. cudaArrayMemoryRequirements
+# 7.3. cudaArrayMemoryRequirements
 
-**Source:** structcudaArrayMemoryRequirements.html#structcudaArrayMemoryRequirements
+**Source:** structcudaArrayMemoryRequirements.html
 
 
-### Public Variables
+#  7.3. cudaArrayMemoryRequirements
+
+struct cudaArrayMemoryRequirements
+
+
+
+CUDA array and CUDA mipmapped array memory requirements.
+
+Public Members
 
 size_t alignment
 
-size_t size
-
-
-### Variables
-
-size_t cudaArrayMemoryRequirements::alignment
 
 
 Alignment necessary for mapping the array.
 
-size_t cudaArrayMemoryRequirements::size
+unsigned int reserved[4]
+
+
+
+size_t size
+
 
 
 Total size of the array.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

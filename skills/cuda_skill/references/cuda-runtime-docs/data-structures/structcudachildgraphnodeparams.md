@@ -1,30 +1,28 @@
-# 7.7. cudaChildGraphNodeParams
+# 7.7. cudaChildGraphNodeParams
 
-**Source:** structcudaChildGraphNodeParams.html#structcudaChildGraphNodeParams
+**Source:** structcudaChildGraphNodeParams.html
 
 
-### Public Variables
+#  7.7. cudaChildGraphNodeParams
+
+struct cudaChildGraphNodeParams
+
+
+
+Child graph node parameters.
+
+Public Members
 
 cudaGraph_t graph
 
-enumcudaGraphChildGraphNodeOwnership ownership
 
 
-### Variables
+The child graph to clone into the node for node creation, or a handle to the graph owned by the node for node query.
 
-cudaGraph_tcudaChildGraphNodeParams::graph
+The graph must not contain conditional nodes. Graphs containing memory allocation or memory free nodes must set the ownership to be moved to the parent.
 
+enum cudaGraphChildGraphNodeOwnership ownership
 
-The child graph to clone into the node for node creation, or a handle to the graph owned by the node for node query. The graph must not contain conditional nodes. Graphs containing memory allocation or memory free nodes must set the ownership to be moved to the parent.
-
-enumcudaGraphChildGraphNodeOwnershipcudaChildGraphNodeParams::ownership
 
 
 The ownership relationship of the child graph node.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

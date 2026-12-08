@@ -1,24 +1,28 @@
-# 7.6. CUcheckpointGpuPair
+# 7.52. CUcheckpointGpuPair
 
-**Source:** structCUcheckpointGpuPair.html#structCUcheckpointGpuPair
+**Source:** structCUcheckpointGpuPair.html
 
 
-### Public Variables
+#  7.52. CUcheckpointGpuPair
 
-CUuuid newUuid
+Defined in cuda.h
+
+struct CUcheckpointGpuPair
+
+
+
+CUDA checkpoint GPU UUID pairs for device remapping during restore.
+
+Public Members
 
 CUuuid oldUuid
 
 
-### Variables
 
-CUuuid CUcheckpointGpuPair::newUuid
+UUID of the GPU that was checkpointed.
 
-
-UUID of the GPU to restore onto
-
-CUuuid CUcheckpointGpuPair::oldUuid
+CUuuid newUuid
 
 
-UUID of the GPU that was checkpointed
 
+UUID of the GPU to restore onto.

@@ -1,37 +1,32 @@
-# 7.27. cudaExternalSemaphoreWaitNodeParams
+# 7.27. cudaExternalSemaphoreWaitNodeParams
 
-**Source:** structcudaExternalSemaphoreWaitNodeParams.html#structcudaExternalSemaphoreWaitNodeParams
-
-
-### Public Variables
-
-cudaExternalSemaphore_t* * extSemArray
-
-unsigned int numExtSems
-
-cudaExternalSemaphoreWaitParams * paramsArray
+**Source:** structcudaExternalSemaphoreWaitNodeParams.html
 
 
-### Variables
+#  7.27. cudaExternalSemaphoreWaitNodeParams
 
-cudaExternalSemaphore_t* * cudaExternalSemaphoreWaitNodeParams::extSemArray
+struct cudaExternalSemaphoreWaitNodeParams
+
+
+
+External semaphore wait node parameters.
+
+Public Members
+
+cudaExternalSemaphore_t *extSemArray
+
 
 
 Array of external semaphore handles.
 
-unsigned int cudaExternalSemaphoreWaitNodeParams::numExtSems
+unsigned int numExtSems
+
 
 
 Number of handles and parameters supplied in extSemArray and paramsArray.
 
-cudaExternalSemaphoreWaitParams * cudaExternalSemaphoreWaitNodeParams::paramsArray
+const struct cudaExternalSemaphoreWaitParams *paramsArray
+
 
 
 Array of external semaphore wait parameters.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

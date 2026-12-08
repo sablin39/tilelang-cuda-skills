@@ -1,86 +1,102 @@
-# 7.64. cudaResourceDesc
+# 7.67. cudaResourceDesc
 
-**Source:** structcudaResourceDesc.html#structcudaResourceDesc
+**Source:** structcudaResourceDesc.html
 
 
-### Public Variables
+#  7.67. cudaResourceDesc
+
+struct cudaResourceDesc
+
+
+
+CUDA resource descriptor.
+
+Public Members
 
 cudaArray_t array
 
+
+
+CUDA array.
+
+struct cudaResourceDesc::[anonymous]::[anonymous] array
+
+
+
 struct cudaChannelFormatDesc desc
 
-void * devPtr
+
+
+Channel descriptor.
+
+void *devPtr
+
+
+
+Device pointer.
 
 unsigned int flags
 
-size_t height
-
-cudaMipmappedArray_t mipmap
-
-size_t pitchInBytes
-
-enumcudaResourceType resType
-
-size_t sizeInBytes
-
-size_t width
-
-
-### Variables
-
-cudaArray_tcudaResourceDesc::array
-
-
-CUDA array
-
-struct cudaChannelFormatDesccudaResourceDesc::desc
-
-
-Channel descriptor
-
-void * cudaResourceDesc::devPtr
-
-
-Device pointer
-
-unsigned int cudaResourceDesc::flags
 
 
 Flags (must be zero)
 
-size_t cudaResourceDesc::height
+size_t height
 
 
-Height of the array in elements
 
-cudaMipmappedArray_tcudaResourceDesc::mipmap
+Height of the array in elements.
 
-
-CUDA mipmapped array
-
-size_t cudaResourceDesc::pitchInBytes
+struct cudaResourceDesc::[anonymous]::[anonymous] linear
 
 
-Pitch between two rows in bytes
 
-enumcudaResourceTypecudaResourceDesc::resType
-
-
-Resource type
-
-size_t cudaResourceDesc::sizeInBytes
+cudaMipmappedArray_t mipmap
 
 
-Size in bytes
 
-size_t cudaResourceDesc::width
+CUDA mipmapped array.
 
-
-Width of the array in elements
-
-* * *
-
-!
+struct cudaResourceDesc::[anonymous]::[anonymous] mipmap
 
 
-Copyright © 2025 NVIDIA Corporation
+
+struct cudaResourceDesc::[anonymous]::[anonymous] pitch2D
+
+
+
+size_t pitchInBytes
+
+
+
+Pitch between two rows in bytes.
+
+union cudaResourceDesc::[anonymous] res
+
+
+
+int reserved[32]
+
+
+
+struct cudaResourceDesc::[anonymous]::[anonymous] reserved
+
+
+
+enum cudaResourceType resType
+
+
+
+Resource type.
+
+size_t sizeInBytes
+
+
+
+Size in bytes.
+
+size_t width
+
+
+
+Width of the array in elements.

@@ -1,51 +1,64 @@
-# 6.36. Profiler Control
+# 6.31. Profiler Control
 
-**Source:** group__CUDART__PROFILER.html#group__CUDART__PROFILER
+**Source:** group__CUDART__PROFILER.html
 
 
-### Functions
+#  6.31. Profiler Control
 
-__host__ cudaError_t cudaProfilerStart ( void )
+This section describes the profiler control functions of the CUDA runtime application programming interface.
+
+Functions
+
+__host__ cudaError_t cudaProfilerStart(void)
 
 
 Enable profiling.
 
-###### Returns
+__host__ cudaError_t cudaProfilerStop(void)
 
-cudaSuccess
 
-###### Description
+Disable profiling.
+
+##  6.31.1. Functions
+
+__host__ cudaError_t cudaProfilerStart(void)
+
+
+
+Enable profiling.
 
 Enables profile collection by the active profiling tool for the current context. If profiling is already enabled, then cudaProfilerStart() has no effect.
 
 cudaProfilerStart and cudaProfilerStop APIs are used to programmatically control the profiling granularity by allowing profiling to be done only on selective pieces of code.
 
-**See also:**
+See also
 
-cudaProfilerStop, cuProfilerStart
+cudaProfilerStop, ::cuProfilerStart
 
-__host__ cudaError_t cudaProfilerStop ( void )
+Note
 
+Returns
 
-Disable profiling.
-
-###### Returns
 
 cudaSuccess
 
-###### Description
+__host__ cudaError_t cudaProfilerStop(void)
+
+
+
+Disable profiling.
 
 Disables profile collection by the active profiling tool for the current context. If profiling is already disabled, then cudaProfilerStop() has no effect.
 
 cudaProfilerStart and cudaProfilerStop APIs are used to programmatically control the profiling granularity by allowing profiling to be done only on selective pieces of code.
 
-**See also:**
+See also
 
-cudaProfilerStart, cuProfilerStop
+cudaProfilerStart, ::cuProfilerStop
 
-* * *
+Note
 
-!
+Returns
 
 
-Copyright © 2025 NVIDIA Corporation
+cudaSuccess

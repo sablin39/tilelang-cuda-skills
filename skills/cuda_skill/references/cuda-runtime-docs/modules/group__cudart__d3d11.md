@@ -1,90 +1,137 @@
-# 6.21. Direct3D 11 Interoperability
+# 6.7. Direct3D 11 Interoperability
 
-**Source:** group__CUDART__D3D11.html#group__CUDART__D3D11
-
-
-### Enumerations
-
-enum cudaD3D11DeviceList
+**Source:** group__CUDART__D3D11.html
 
 
-### Functions
+#  6.7. Direct3D 11 Interoperability
 
-__host__ cudaError_t cudaD3D11GetDevice ( int* device, IDXGIAdapter* pAdapter )
+impl_private
+
+impl_private
+
+This section describes the Direct3D 11 interoperability functions of the CUDA runtime application programming interface. Note that mapping of Direct3D 11 resources is performed with the graphics API agnostic, resource mapping interface described in Graphics Interopability.
+
+Enumerations
+
+cudaD3D11DeviceList
+
+
+CUDA devices corresponding to a D3D11 device.
+
+Functions
+
+__host__ cudaError_t cudaD3D11GetDevice(int *device, IDXGIAdapter *pAdapter)
 
 
 Gets the device number for an adapter.
 
-######  Parameters
-
-`device`
-    \- Returns the device corresponding to pAdapter
-`pAdapter`
-    \- D3D11 adapter to get device for
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
-
-###### Description
-
-Returns in `*device` the CUDA-compatible device corresponding to the adapter `pAdapter` obtained from IDXGIFactory::EnumAdapters. This call will succeed only if a device on adapter `pAdapter` is CUDA-compatible.
-
-**See also:**
-
-cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, cuD3D11GetDevice
-
-__host__ cudaError_t cudaD3D11GetDevices ( unsigned int* pCudaDeviceCount, int* pCudaDevices, unsigned int  cudaDeviceCount, ID3D11Device* pD3D11Device, cudaD3D11DeviceList deviceList )
+__host__ cudaError_t cudaD3D11GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, ID3D11Device *pD3D11Device, enum cudaD3D11DeviceList deviceList)
 
 
 Gets the CUDA devices corresponding to a Direct3D 11 device.
 
-######  Parameters
+__host__ cudaError_t cudaGraphicsD3D11RegisterResource(struct cudaGraphicsResource **resource, ID3D11Resource *pD3DResource, unsigned int flags)
 
-`pCudaDeviceCount`
-    \- Returned number of CUDA devices corresponding to `pD3D11Device`
-`pCudaDevices`
-    \- Returned CUDA devices corresponding to `pD3D11Device`
-`cudaDeviceCount`
-    \- The size of the output device array `pCudaDevices`
-`pD3D11Device`
-    \- Direct3D 11 device to query for CUDA devices
-`deviceList`
-    \- The set of devices to return. This set may be cudaD3D11DeviceListAll for all devices, cudaD3D11DeviceListCurrentFrame for the devices used to render the current frame (in SLI), or cudaD3D11DeviceListNextFrame for the devices used to render the next frame (in SLI).
 
-###### Returns
+Register a Direct3D 11 resource for access by CUDA.
 
-cudaSuccess, cudaErrorNoDevice, cudaErrorUnknown
+##  6.7.1. Enumerations
 
-###### Description
+enum cudaD3D11DeviceList
+
+
+
+CUDA devices corresponding to a D3D11 device.
+
+_Values:_
+
+enumerator cudaD3D11DeviceListAll = 1
+
+
+
+The CUDA devices for all GPUs used by a D3D11 device.
+
+enumerator cudaD3D11DeviceListCurrentFrame = 2
+
+
+
+The CUDA devices for the GPUs used by a D3D11 device in its currently rendering frame.
+
+enumerator cudaD3D11DeviceListNextFrame = 3
+
+
+
+The CUDA devices for the GPUs to be used by a D3D11 device in the next frame
+
+##  6.7.2. Functions
+
+__host__ cudaError_t cudaD3D11GetDevice(int *device, IDXGIAdapter *pAdapter)
+
+
+
+Gets the device number for an adapter.
+
+Returns in `*device` the CUDA-compatible device corresponding to the adapter `pAdapter` obtained from ::IDXGIFactory::EnumAdapters. This call will succeed only if a device on adapter `pAdapter` is CUDA-compatible.
+
+See also
+
+cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuD3D11GetDevice
+
+Note
+
+Parameters
+
+
+  * **device** – - Returns the device corresponding to pAdapter
+
+  * **pAdapter** – - D3D11 adapter to get device for
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorUnknown
+
+__host__ cudaError_t cudaD3D11GetDevices(unsigned int *pCudaDeviceCount, int *pCudaDevices, unsigned int cudaDeviceCount, ID3D11Device *pD3D11Device, enum cudaD3D11DeviceList deviceList)
+
+
+
+Gets the CUDA devices corresponding to a Direct3D 11 device.
 
 Returns in `*pCudaDeviceCount` the number of CUDA-compatible devices corresponding to the Direct3D 11 device `pD3D11Device`. Also returns in `*pCudaDevices` at most `cudaDeviceCount` of the the CUDA-compatible devices corresponding to the Direct3D 11 device `pD3D11Device`.
 
 If any of the GPUs being used to render `pDevice` are not CUDA capable then the call will return cudaErrorNoDevice.
 
-**See also:**
+See also
 
-cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, cuD3D11GetDevices
+cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuD3D11GetDevices
 
-__host__ cudaError_t cudaGraphicsD3D11RegisterResource ( cudaGraphicsResource** resource, ID3D11Resource* pD3DResource, unsigned int  flags )
+Note
+
+Parameters
+
+
+  * **pCudaDeviceCount** – - Returned number of CUDA devices corresponding to `pD3D11Device`
+
+  * **pCudaDevices** – - Returned CUDA devices corresponding to `pD3D11Device`
+
+  * **cudaDeviceCount** – - The size of the output device array `pCudaDevices`
+
+  * **pD3D11Device** – - Direct3D 11 device to query for CUDA devices
+
+  * **deviceList** – - The set of devices to return. This set may be cudaD3D11DeviceListAll for all devices, cudaD3D11DeviceListCurrentFrame for the devices used to render the current frame (in SLI), or cudaD3D11DeviceListNextFrame for the devices used to render the next frame (in SLI).
+
+
+Returns
+
+
+cudaSuccess, cudaErrorNoDevice, cudaErrorUnknown
+
+__host__ cudaError_t cudaGraphicsD3D11RegisterResource(struct cudaGraphicsResource **resource, ID3D11Resource *pD3DResource, unsigned int flags)
+
 
 
 Register a Direct3D 11 resource for access by CUDA.
-
-######  Parameters
-
-`resource`
-    \- Pointer to returned resource handle
-`pD3DResource`
-    \- Direct3D resource to register
-`flags`
-    \- Parameters for resource registration
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
-
-###### Description
 
 Registers the Direct3D 11 resource `pD3DResource` for access by CUDA.
 
@@ -94,13 +141,13 @@ This call potentially has a high-overhead and should not be called every frame i
 
 The type of `pD3DResource` must be one of the following.
 
-  * ID3D11Buffer: may be accessed via a device pointer
+  * ::ID3D11Buffer: may be accessed via a device pointer
 
-  * ID3D11Texture1D: individual subresources of the texture may be accessed via arrays
+  * ::ID3D11Texture1D: individual subresources of the texture may be accessed via arrays
 
-  * ID3D11Texture2D: individual subresources of the texture may be accessed via arrays
+  * ::ID3D11Texture2D: individual subresources of the texture may be accessed via arrays
 
-  * ID3D11Texture3D: individual subresources of the texture may be accessed via arrays
+  * ::ID3D11Texture3D: individual subresources of the texture may be accessed via arrays
 
 
 The `flags` argument may be used to specify additional parameters at register time. The valid values for this parameter are
@@ -154,13 +201,23 @@ A complete list of supported DXGI formats is as follows. For compactness the not
 
 If `pD3DResource` is of incorrect type or is already registered, then cudaErrorInvalidResourceHandle is returned. If `pD3DResource` cannot be registered, then cudaErrorUnknown is returned.
 
-**See also:**
+See also
 
-cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, cuGraphicsD3D11RegisterResource
+cudaGraphicsUnregisterResource, cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsResourceGetMappedPointer, ::cuGraphicsD3D11RegisterResource
 
-* * *
+Note
 
-!
+Parameters
 
 
-Copyright © 2025 NVIDIA Corporation
+  * **resource** – - Pointer to returned resource handle
+
+  * **pD3DResource** – - Direct3D resource to register
+
+  * **flags** – - Parameters for resource registration
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidDevice, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown

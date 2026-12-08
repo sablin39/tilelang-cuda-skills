@@ -1,5 +1,16 @@
-# 7.38. cudaIpcEventHandle_t
+# 7.39. cudaIpcEventHandle_t
 
-**Source:** structcudaIpcEventHandle__t.html#structcudaIpcEventHandle__t
+**Source:** structcudaIpcEventHandle__t.html
 
 
+#  7.39. cudaIpcEventHandle_t
+
+struct cudaIpcEventHandle_t
+
+
+
+CUDA IPC event handle.
+
+Public Members
+
+char reserved[64]

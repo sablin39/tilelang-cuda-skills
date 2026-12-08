@@ -1,23 +1,20 @@
-# 7.54. cudaMemFreeNodeParams
+# 7.50. cudaMemFreeNodeParams
 
-**Source:** structcudaMemFreeNodeParams.html#structcudaMemFreeNodeParams
-
-
-### Public Variables
-
-void * dptr
+**Source:** structcudaMemFreeNodeParams.html
 
 
-### Variables
+#  7.50. cudaMemFreeNodeParams
 
-void * cudaMemFreeNodeParams::dptr
+struct cudaMemFreeNodeParams
+
+
+
+Memory free node parameters.
+
+Public Members
+
+void *dptr
+
 
 
 in: the pointer to free
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

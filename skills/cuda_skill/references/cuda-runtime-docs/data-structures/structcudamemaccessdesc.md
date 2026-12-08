@@ -1,30 +1,26 @@
-# 7.46. cudaMemAccessDesc
+# 7.46. cudaMemAccessDesc
 
-**Source:** structcudaMemAccessDesc.html#structcudaMemAccessDesc
+**Source:** structcudaMemAccessDesc.html
 
 
-### Public Variables
+#  7.46. cudaMemAccessDesc
 
-enumcudaMemAccessFlags flags
+struct cudaMemAccessDesc
+
+
+
+Memory access descriptor.
+
+Public Members
+
+enum cudaMemAccessFlags flags
+
+
+
+::CUmemProt accessibility flags to set on the request
 
 struct cudaMemLocation location
 
 
-### Variables
 
-enumcudaMemAccessFlagscudaMemAccessDesc::flags
-
-
-CUmemProt accessibility flags to set on the request
-
-struct cudaMemLocationcudaMemAccessDesc::location
-
-
-Location on which the request is to change it's accessibility
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Location on which the request is to change it’s accessibility.

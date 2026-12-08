@@ -1,23 +1,26 @@
-# 7.17. cudaEventRecordNodeParams
+# 7.17. cudaEventRecordNodeParams
 
-**Source:** structcudaEventRecordNodeParams.html#structcudaEventRecordNodeParams
+**Source:** structcudaEventRecordNodeParams.html
 
 
-### Public Variables
+#  7.17. cudaEventRecordNodeParams
+
+struct cudaEventRecordNodeParams
+
+
+
+Event record node parameters.
+
+Public Members
+
+cudaExecutionContext_t ctx
+
+
+
+CUDA Execution Context.
 
 cudaEvent_t event
 
 
-### Variables
 
-cudaEvent_tcudaEventRecordNodeParams::event
-
-
-The event to record when the node executes
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+The event to record when the node executes.

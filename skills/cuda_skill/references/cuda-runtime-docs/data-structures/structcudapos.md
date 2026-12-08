@@ -1,37 +1,36 @@
-# 7.63. cudaPos
+# 7.66. cudaPos
 
-**Source:** structcudaPos.html#structcudaPos
+**Source:** structcudaPos.html
 
 
-### Public Variables
+#  7.66. cudaPos
+
+struct cudaPos
+
+
+
+CUDA 3D position.
+
+See also
+
+make_cudaPos
+
+Public Members
 
 size_t x
 
-size_t y
-
-size_t z
-
-
-### Variables
-
-size_t cudaPos::x
 
 
 x
 
-size_t cudaPos::y
+size_t y
+
 
 
 y
 
-size_t cudaPos::z
+size_t z
+
 
 
 z
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

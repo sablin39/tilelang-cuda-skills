@@ -1,58 +1,54 @@
-# 7.58. cudaMemsetParams
+# 7.61. cudaMemsetParams
 
-**Source:** structcudaMemsetParams.html#structcudaMemsetParams
+**Source:** structcudaMemsetParams.html
 
 
-### Public Variables
+#  7.61. cudaMemsetParams
 
-void * dst
+struct cudaMemsetParams
+
+
+
+CUDA Memset node parameters.
+
+Public Members
+
+void *dst
+
+
+
+Destination device pointer.
 
 unsigned int elementSize
 
+
+
+Size of each element in bytes.
+
+Must be 1, 2, or 4.
+
 size_t height
+
+
+
+Number of rows.
 
 size_t pitch
 
+
+
+Pitch of destination device pointer.
+
+Unused if height is 1
+
 unsigned int value
+
+
+
+Value to be set.
 
 size_t width
 
 
-### Variables
 
-void * cudaMemsetParams::dst
-
-
-Destination device pointer
-
-unsigned int cudaMemsetParams::elementSize
-
-
-Size of each element in bytes. Must be 1, 2, or 4.
-
-size_t cudaMemsetParams::height
-
-
-Number of rows
-
-size_t cudaMemsetParams::pitch
-
-
-Pitch of destination device pointer. Unused if height is 1
-
-unsigned int cudaMemsetParams::value
-
-
-Value to be set
-
-size_t cudaMemsetParams::width
-
-
-Width of the row in elements
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Width of the row in elements.

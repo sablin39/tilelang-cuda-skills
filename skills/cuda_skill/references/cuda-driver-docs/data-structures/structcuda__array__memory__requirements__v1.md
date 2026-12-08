@@ -1,24 +1,30 @@
-# 7.14. CUDA_ARRAY_MEMORY_REQUIREMENTS_v1
+# 7.3. CUDA_ARRAY_MEMORY_REQUIREMENTS_v1
 
-**Source:** structCUDA__ARRAY__MEMORY__REQUIREMENTS__v1.html#structCUDA__ARRAY__MEMORY__REQUIREMENTS__v1
+**Source:** structCUDA__ARRAY__MEMORY__REQUIREMENTS__v1.html
 
 
-### Public Variables
+#  7.3. CUDA_ARRAY_MEMORY_REQUIREMENTS_v1
 
-size_t alignment
+Defined in cuda.h
+
+struct CUDA_ARRAY_MEMORY_REQUIREMENTS_v1
+
+
+
+CUDA array memory requirements.
+
+Public Members
 
 size_t size
 
 
-### Variables
 
-size_t CUDA_ARRAY_MEMORY_REQUIREMENTS_v1::alignment
+Total required memory size.
+
+size_t alignment
+
 
 
 alignment requirement
 
-size_t CUDA_ARRAY_MEMORY_REQUIREMENTS_v1::size
-
-
-Total required memory size
-
+unsigned int reserved[4]

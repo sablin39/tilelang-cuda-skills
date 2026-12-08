@@ -1,52 +1,72 @@
-# 7.30. CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1
+# 7.15. CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1
 
-**Source:** structCUDA__EXTERNAL__SEMAPHORE__SIGNAL__PARAMS__v1.html#structCUDA__EXTERNAL__SEMAPHORE__SIGNAL__PARAMS__v1
+**Source:** structCUDA__EXTERNAL__SEMAPHORE__SIGNAL__PARAMS__v1.html
 
 
-### Public Variables
+#  7.15. CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1
 
-void * fence
+Defined in cuda.h
 
-CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::@23::@24 fence
+struct CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1
 
-unsigned int flags
 
-unsigned long long key
 
-CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::@23::@26 keyedMutex
+External semaphore signal parameters.
+
+Public Members
 
 unsigned long long value
 
 
-### Variables
 
-void * CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::fence
+Value of fence to be signaled.
 
-
-Pointer to NvSciSyncFence. Valid if CUexternalSemaphoreHandleType is of type CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC.
-
-CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::@23::@24 CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::fence
+struct CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::[anonymous]::[anonymous] fence
 
 
-Parameters for fence objects
 
-unsigned int CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::flags
+Parameters for fence objects.
 
-
-Only when CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS is used to signal a CUexternalSemaphore of type CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC, the valid flag is CUDA_EXTERNAL_SEMAPHORE_SIGNAL_SKIP_NVSCIBUF_MEMSYNC which indicates that while signaling the CUexternalSemaphore, no memory synchronization operations should be performed for any external memory object imported as CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF. For all other types of CUexternalSemaphore, flags must be zero.
-
-unsigned long long CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::key
+void *fence
 
 
-Value of key to release the mutex with
 
-CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::@23::@26 CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::keyedMutex
+Pointer to NvSciSyncFence.
 
+Valid if CUexternalSemaphoreHandleType is of type CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC.
 
-Parameters for keyed mutex objects
-
-unsigned long long CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::value
+unsigned long long reserved
 
 
-Value of fence to be signaled
 
+union CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::[anonymous]::[anonymous] nvSciSync
+
+
+
+unsigned long long key
+
+
+
+Value of key to release the mutex with.
+
+struct CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::[anonymous]::[anonymous] keyedMutex
+
+
+
+Parameters for keyed mutex objects.
+
+unsigned int reserved[12]
+
+
+
+struct CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS_v1::[anonymous] params
+
+
+
+unsigned int flags
+
+
+
+Only when CUDA_EXTERNAL_SEMAPHORE_SIGNAL_PARAMS is used to signal a CUexternalSemaphore of type CU_EXTERNAL_SEMAPHORE_HANDLE_TYPE_NVSCISYNC, the valid flag is CUDA_EXTERNAL_SEMAPHORE_SIGNAL_SKIP_NVSCIBUF_MEMSYNC which indicates that while signaling the CUexternalSemaphore, no memory synchronization operations should be performed for any external memory object imported as CU_EXTERNAL_MEMORY_HANDLE_TYPE_NVSCIBUF.
+
+For all other types of CUexternalSemaphore, flags must be zero.

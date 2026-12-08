@@ -1,44 +1,52 @@
-# 7.11. cudaDevSmResource
+# 7.10. cudaDevSmResource
 
-**Source:** structcudaDevSmResource.html#structcudaDevSmResource
+**Source:** structcudaDevSmResource.html
 
 
-### Public Variables
+#  7.10. cudaDevSmResource
+
+struct cudaDevSmResource
+
+
+
+Data for SM-related resources All parameters in this structure are OUTPUT only.
+
+Do not write to any of the fields in this structure.
+
+Public Members
 
 unsigned int flags
 
+
+
+The flags set on this SM resource.
+
+For available flags see cudaDevSmResourceGroup_flags.
+
+unsigned int localityDomainId
+
+
+
+Locality domain that the SM must be located on.
+
+Only valid if cudaDevSmResourceConstraintTypeLocalityDomainId is set in flags
+
 unsigned int minSmPartitionSize
 
-unsigned int smCoscheduledAlignment
-
-unsigned int smCount
-
-
-### Variables
-
-unsigned int cudaDevSmResource::flags
-
-
-The flags set on this SM resource. For available flags see cudaDevSmResourceGroup_flags.
-
-unsigned int cudaDevSmResource::minSmPartitionSize
 
 
 The minimum number of streaming multiprocessors required to partition this resource.
 
-unsigned int cudaDevSmResource::smCoscheduledAlignment
+unsigned int smCoscheduledAlignment
 
 
-The number of streaming multiprocessors in this resource that are guaranteed to be co-scheduled on the same GPU processing cluster. smCount will be a multiple of this value, unless the backfill flag is set.
 
-unsigned int cudaDevSmResource::smCount
+The number of streaming multiprocessors in this resource that are guaranteed to be co-scheduled on the same GPU processing cluster.
+
+smCount will be a multiple of this value, unless the backfill flag is set.
+
+unsigned int smCount
+
 
 
 The amount of streaming multiprocessors available in this resource.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

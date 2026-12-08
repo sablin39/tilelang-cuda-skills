@@ -1,17 +1,28 @@
-# 7.5. CUcheckpointCheckpointArgs
+# 7.49. CUcheckpointCheckpointArgs
 
-**Source:** structCUcheckpointCheckpointArgs.html#structCUcheckpointCheckpointArgs
-
-
-### Public Variables
-
-cuuint64_t reserved[8]
+**Source:** structCUcheckpointCheckpointArgs.html
 
 
-### Variables
+#  7.49. CUcheckpointCheckpointArgs
 
-cuuint64_t CUcheckpointCheckpointArgs::reserved[8]
+Defined in cuda.h
+
+struct CUcheckpointCheckpointArgs
 
 
-Reserved for future use, must be zeroed
 
+CUDA checkpoint optional checkpoint arguments.
+
+Public Members
+
+CUcheckpointCustomStorageInfo **customStorageInfo_out
+
+
+
+Optional custom storage; if NULL, GPU memory is checkpointed to host.
+
+char reserved64 - sizeof([CUcheckpointCustomStorageInfo*)]
+
+
+
+Reserved for future use, must be zeroed.

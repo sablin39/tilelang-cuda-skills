@@ -1,38 +1,40 @@
-# 7.79. CUmulticastObjectProp_v1
+# 7.90. CUmulticastObjectProp_v1
 
-**Source:** structCUmulticastObjectProp__v1.html#structCUmulticastObjectProp__v1
+**Source:** structCUmulticastObjectProp__v1.html
 
 
-### Public Variables
+#  7.90. CUmulticastObjectProp_v1
 
-unsigned long long flags
+Defined in cuda.h
 
-unsigned long long handleTypes
+struct CUmulticastObjectProp_v1
+
+
+
+Specifies the properties for a multicast object.
+
+Public Members
 
 unsigned int numDevices
+
+
+
+The number of devices in the multicast team that will bind memory to this object.
 
 size_t size
 
 
-### Variables
 
-unsigned long long CUmulticastObjectProp_v1::flags
+The maximum amount of memory that can be bound to this multicast object per device.
 
-
-Flags for future use, must be zero now
-
-unsigned long long CUmulticastObjectProp_v1::handleTypes
+unsigned long long handleTypes
 
 
-Bitmask of exportable handle types (see CUmemAllocationHandleType) for this object
 
-unsigned int CUmulticastObjectProp_v1::numDevices
+Bitmask of exportable handle types (see CUmemAllocationHandleType) for this object.
 
-
-The number of devices in the multicast team that will bind memory to this object
-
-size_t CUmulticastObjectProp_v1::size
+unsigned long long flags
 
 
-The maximum amount of memory that can be bound to this multicast object per device
 
+Flags for future use, must be zero now.

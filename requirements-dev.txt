@@ -1,0 +1,10 @@
+# Development and documentation-refresh dependencies for tilelang-cuda-skills.
+# Install with: python -m pip install -r requirements-dev.txt
+#
+# Used by scripts/scrape_cuda_docs.py (adapted from
+# https://github.com/technillogue/ptx-isa-markdown) to scrape and refresh the
+# offline NVIDIA PTX ISA, CUDA Runtime API, and CUDA Driver API Markdown
+# snapshots under skills/cuda_skill/references/.
+beautifulsoup4>=4.12
+html2text>=2024.2.26
+requests>=2.31

@@ -1,58 +1,50 @@
-# 7.44. cudaLaunchConfig_t
+# 7.44. cudaLaunchConfig_t
 
-**Source:** structcudaLaunchConfig__t.html#structcudaLaunchConfig__t
+**Source:** structcudaLaunchConfig__t.html
 
 
-### Public Variables
+#  7.44. cudaLaunchConfig_t
 
-cudaLaunchAttribute * attrs
+struct cudaLaunchConfig_t
+
+
+
+CUDA extensible launch configuration.
+
+Public Members
+
+cudaLaunchAttribute *attrs
+
+
+
+List of attributes; nullable if cudaLaunchConfig_t::numAttrs == 0.
 
 dim3 blockDim
 
+
+
+Block dimensions.
+
 size_t dynamicSmemBytes
+
+
+
+Dynamic shared-memory size per thread block in bytes.
 
 dim3 gridDim
 
+
+
+Grid dimensions.
+
 unsigned int numAttrs
+
+
+
+Number of attributes populated in cudaLaunchConfig_t::attrs.
 
 cudaStream_t stream
 
 
-### Variables
 
-cudaLaunchAttribute * cudaLaunchConfig_t::attrs
-
-
-List of attributes; nullable if cudaLaunchConfig_t::numAttrs == 0
-
-dim3 cudaLaunchConfig_t::blockDim
-
-
-Block dimensions
-
-size_t cudaLaunchConfig_t::dynamicSmemBytes
-
-
-Dynamic shared-memory size per thread block in bytes
-
-dim3 cudaLaunchConfig_t::gridDim
-
-
-Grid dimensions
-
-unsigned int cudaLaunchConfig_t::numAttrs
-
-
-Number of attributes populated in cudaLaunchConfig_t::attrs
-
-cudaStream_tcudaLaunchConfig_t::stream
-
-
-Stream identifier
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Stream identifier.

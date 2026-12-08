@@ -1,31 +1,34 @@
-# 7.7. CUcheckpointLockArgs
+# 7.53. CUcheckpointLockArgs
 
-**Source:** structCUcheckpointLockArgs.html#structCUcheckpointLockArgs
+**Source:** structCUcheckpointLockArgs.html
 
 
-### Public Variables
+#  7.53. CUcheckpointLockArgs
 
-unsigned int reserved0
+Defined in cuda.h
 
-cuuint64_t reserved1[7]
+struct CUcheckpointLockArgs
+
+
+
+CUDA checkpoint optional lock arguments.
+
+Public Members
 
 unsigned int timeoutMs
 
 
-### Variables
 
-unsigned int CUcheckpointLockArgs::reserved0
+Timeout in milliseconds to attempt to lock the process, 0 indicates no timeout.
 
-
-Reserved for future use, must be zero
-
-cuuint64_t CUcheckpointLockArgs::reserved1[7]
+unsigned int reserved0
 
 
-Reserved for future use, must be zeroed
 
-unsigned int CUcheckpointLockArgs::timeoutMs
+Reserved for future use, must be zero.
+
+cuuint64_t reserved1[7]
 
 
-Timeout in milliseconds to attempt to lock the process, 0 indicates no timeout
 
+Reserved for future use, must be zeroed.

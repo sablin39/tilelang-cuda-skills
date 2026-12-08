@@ -1,51 +1,52 @@
-# 7.2. cudaAccessPolicyWindow
+# 7.2. cudaAccessPolicyWindow
 
-**Source:** structcudaAccessPolicyWindow.html#structcudaAccessPolicyWindow
+**Source:** structcudaAccessPolicyWindow.html
 
 
-### Public Variables
+#  7.2. cudaAccessPolicyWindow
 
-void * base_ptr
+struct cudaAccessPolicyWindow
 
-enumcudaAccessProperty hitProp
+
+
+Specifies an access policy for a window, a contiguous extent of memory beginning at base_ptr and ending at base_ptr + num_bytes.
+
+Partition into many segments and assign segments such that. sum of “hit segments” / window == approx. ratio. sum of “miss segments” / window == approx 1-ratio. Segments and ratio specifications are fitted to the capabilities of the architecture. Accesses in a hit segment apply the hitProp access policy. Accesses in a miss segment apply the missProp access policy.
+
+Public Members
+
+void *base_ptr
+
+
+
+Starting address of the access policy window.
+
+CUDA driver may align it.
+
+enum cudaAccessProperty hitProp
+
+
+
+::CUaccessProperty set for hit.
 
 float hitRatio
 
-enumcudaAccessProperty missProp
-
-size_t num_bytes
-
-
-### Variables
-
-void * cudaAccessPolicyWindow::base_ptr
-
-
-Starting address of the access policy window. CUDA driver may align it.
-
-enumcudaAccessPropertycudaAccessPolicyWindow::hitProp
-
-
-CUaccessProperty set for hit.
-
-float cudaAccessPolicyWindow::hitRatio
 
 
 hitRatio specifies percentage of lines assigned hitProp, rest are assigned missProp.
 
-enumcudaAccessPropertycudaAccessPolicyWindow::missProp
+enum cudaAccessProperty missProp
 
 
-CUaccessProperty set for miss. Must be either NORMAL or STREAMING.
 
-size_t cudaAccessPolicyWindow::num_bytes
+::CUaccessProperty set for miss.
 
+Must be either NORMAL or STREAMING.
 
-Size in bytes of the window policy. CUDA driver may restrict the maximum size and alignment.
-
-* * *
-
-!
+size_t num_bytes
 
 
-Copyright © 2025 NVIDIA Corporation
+
+Size in bytes of the window policy.
+
+CUDA driver may restrict the maximum size and alignment.

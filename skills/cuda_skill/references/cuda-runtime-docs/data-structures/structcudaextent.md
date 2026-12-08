@@ -1,37 +1,36 @@
-# 7.19. cudaExtent
+# 7.19. cudaExtent
 
-**Source:** structcudaExtent.html#structcudaExtent
+**Source:** structcudaExtent.html
 
 
-### Public Variables
+#  7.19. cudaExtent
+
+struct cudaExtent
+
+
+
+CUDA extent.
+
+See also
+
+make_cudaExtent
+
+Public Members
 
 size_t depth
 
+
+
+Depth in elements.
+
 size_t height
+
+
+
+Height in elements.
 
 size_t width
 
 
-### Variables
 
-size_t cudaExtent::depth
-
-
-Depth in elements
-
-size_t cudaExtent::height
-
-
-Height in elements
-
-size_t cudaExtent::width
-
-
-Width in elements when referring to array memory, in bytes when referring to linear memory
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Width in elements when referring to array memory, in bytes when referring to linear memory.

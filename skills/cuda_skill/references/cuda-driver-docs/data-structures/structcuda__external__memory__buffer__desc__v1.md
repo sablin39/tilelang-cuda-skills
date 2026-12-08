@@ -1,31 +1,38 @@
-# 7.26. CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1
+# 7.11. CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1
 
-**Source:** structCUDA__EXTERNAL__MEMORY__BUFFER__DESC__v1.html#structCUDA__EXTERNAL__MEMORY__BUFFER__DESC__v1
+**Source:** structCUDA__EXTERNAL__MEMORY__BUFFER__DESC__v1.html
 
 
-### Public Variables
+#  7.11. CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1
 
-unsigned int flags
+Defined in cuda.h
+
+struct CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1
+
+
+
+External memory buffer descriptor.
+
+Public Members
 
 unsigned long long offset
+
+
+
+Offset into the memory object where the buffer’s base is.
 
 unsigned long long size
 
 
-### Variables
 
-unsigned int CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1::flags
+Size of the buffer.
 
-
-Flags reserved for future use. Must be zero.
-
-unsigned long long CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1::offset
+unsigned int flags
 
 
-Offset into the memory object where the buffer's base is
 
-unsigned long long CUDA_EXTERNAL_MEMORY_BUFFER_DESC_v1::size
+Flags reserved for future use.
 
+Must be zero.
 
-Size of the buffer
-
+unsigned int reserved[16]

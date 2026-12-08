@@ -1,79 +1,74 @@
-# 7.34. cudaGraphKernelNodeUpdate
+# 7.34. cudaGraphKernelNodeUpdate
 
-**Source:** structcudaGraphKernelNodeUpdate.html#structcudaGraphKernelNodeUpdate
+**Source:** structcudaGraphKernelNodeUpdate.html
 
 
-### Public Variables
+#  7.34. cudaGraphKernelNodeUpdate
 
-enumcudaGraphKernelNodeField field
+struct cudaGraphKernelNodeUpdate
+
+
+
+Struct to specify a single node update to pass as part of a larger array to cudaGraphKernelNodeUpdatesApply.
+
+Public Members
+
+enum cudaGraphKernelNodeField field
+
+
+
+Which type of update to apply.
+
+Determines how updateData is interpreted
 
 uint3 gridDim
 
+
+
+Grid dimensions.
+
 unsigned int isEnabled
+
+
+
+Node enable/disable data.
+
+Nonzero if the node should be enabled, 0 if it should be disabled
 
 cudaGraphDeviceNode_t node
 
+
+
+Node to update.
+
 size_t offset
 
-const void * pValue
 
-cudaGraphKernelNodeUpdate::@27::@28 param
+
+Offset into the parameter buffer at which to apply the update.
+
+struct cudaGraphKernelNodeUpdate::[anonymous]::[anonymous] param
+
+
+
+Kernel parameter data.
+
+const void *pValue
+
+
+
+Kernel parameter data to write in.
 
 size_t size
 
-cudaGraphKernelNodeUpdate::@27 updateData
 
 
-### Variables
+Number of bytes to update.
 
-enumcudaGraphKernelNodeFieldcudaGraphKernelNodeUpdate::field
-
-
-Which type of update to apply. Determines how updateData is interpreted
-
-uint3 cudaGraphKernelNodeUpdate::gridDim
+union cudaGraphKernelNodeUpdate::[anonymous] updateData
 
 
-Grid dimensions
 
-unsigned int cudaGraphKernelNodeUpdate::isEnabled
+Update data to apply.
 
-
-Node enable/disable data. Nonzero if the node should be enabled, 0 if it should be disabled
-
-cudaGraphDeviceNode_tcudaGraphKernelNodeUpdate::node
-
-
-Node to update
-
-size_t cudaGraphKernelNodeUpdate::offset
-
-
-Offset into the parameter buffer at which to apply the update
-
-const void * cudaGraphKernelNodeUpdate::pValue
-
-
-Kernel parameter data to write in
-
-cudaGraphKernelNodeUpdate::@27::@28 cudaGraphKernelNodeUpdate::param
-
-
-Kernel parameter data
-
-size_t cudaGraphKernelNodeUpdate::size
-
-
-Number of bytes to update
-
-cudaGraphKernelNodeUpdate::@27 cudaGraphKernelNodeUpdate::updateData
-
-
-Update data to apply. Which field is used depends on field's value
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Which field is used depends on field’s value

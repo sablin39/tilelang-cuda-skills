@@ -1,58 +1,50 @@
-# 7.40. cudaKernelNodeParams
+# 7.41. cudaKernelNodeParams
 
-**Source:** structcudaKernelNodeParams.html#structcudaKernelNodeParams
+**Source:** structcudaKernelNodeParams.html
 
 
-### Public Variables
+#  7.41. cudaKernelNodeParams
+
+struct cudaKernelNodeParams
+
+
+
+CUDA GPU kernel node parameters.
+
+Public Members
 
 dim3 blockDim
 
-* extra
 
-void * func
+
+Block dimensions.
+
+void **extra
+
+
+
+Pointer to kernel arguments in the “extra” format.
+
+void *func
+
+
+
+Kernel to launch.
 
 dim3 gridDim
 
-* kernelParams
+
+
+Grid dimensions.
+
+void **kernelParams
+
+
+
+Array of pointers to individual kernel arguments.
 
 unsigned int sharedMemBytes
 
 
-### Variables
 
-dim3 cudaKernelNodeParams::blockDim
-
-
-Block dimensions
-
-* cudaKernelNodeParams::extra
-
-
-Pointer to kernel arguments in the "extra" format
-
-void * cudaKernelNodeParams::func
-
-
-Kernel to launch
-
-dim3 cudaKernelNodeParams::gridDim
-
-
-Grid dimensions
-
-* cudaKernelNodeParams::kernelParams
-
-
-Array of pointers to individual kernel arguments
-
-unsigned int cudaKernelNodeParams::sharedMemBytes
-
-
-Dynamic shared-memory size per thread block in bytes
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Dynamic shared-memory size per thread block in bytes.

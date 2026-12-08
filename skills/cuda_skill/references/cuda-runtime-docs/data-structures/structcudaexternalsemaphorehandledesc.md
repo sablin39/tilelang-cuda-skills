@@ -1,73 +1,86 @@
-# 7.23. cudaExternalSemaphoreHandleDesc
+# 7.23. cudaExternalSemaphoreHandleDesc
 
-**Source:** structcudaExternalSemaphoreHandleDesc.html#structcudaExternalSemaphoreHandleDesc
+**Source:** structcudaExternalSemaphoreHandleDesc.html
 
 
-### Public Variables
+#  7.23. cudaExternalSemaphoreHandleDesc
+
+struct cudaExternalSemaphoreHandleDesc
+
+
+
+External semaphore handle descriptor.
+
+Public Members
 
 int fd
 
-unsigned int flags
-
-void * handle
-
-const void * name
-
-const void * nvSciSyncObj
-
-unsigned int reserved[16]
-
-enumcudaExternalSemaphoreHandleType type
-
-cudaExternalSemaphoreHandleDesc::@13::@14 win32
 
 
-### Variables
+File descriptor referencing the semaphore object.
 
-int cudaExternalSemaphoreHandleDesc::fd
-
-
-File descriptor referencing the semaphore object. Valid when type is one of the following:
+Valid when type is one of the following:
 
   * cudaExternalSemaphoreHandleTypeOpaqueFd
 
   * cudaExternalSemaphoreHandleTypeTimelineSemaphoreFd
 
 
-unsigned int cudaExternalSemaphoreHandleDesc::flags
+unsigned int flags
 
 
-Flags reserved for the future. Must be zero.
 
-void * cudaExternalSemaphoreHandleDesc::handle
+Flags reserved for the future.
 
+Must be zero.
 
-Valid NT handle. Must be NULL if 'name' is non-NULL
-
-const void * cudaExternalSemaphoreHandleDesc::name
+void *handle
 
 
-Name of a valid synchronization primitive. Must be NULL if 'handle' is non-NULL.
 
-const void * cudaExternalSemaphoreHandleDesc::nvSciSyncObj
+Valid NT handle.
 
+Must be NULL if ‘name’ is non-NULL
 
-Valid NvSciSyncObj. Must be non NULL
-
-unsigned int cudaExternalSemaphoreHandleDesc::reserved[16]
+union cudaExternalSemaphoreHandleDesc::[anonymous] handle
 
 
-Must be zero
 
-enumcudaExternalSemaphoreHandleTypecudaExternalSemaphoreHandleDesc::type
-
-
-Type of the handle
-
-cudaExternalSemaphoreHandleDesc::@13::@14 cudaExternalSemaphoreHandleDesc::win32
+const void *name
 
 
-Win32 handle referencing the semaphore object. Valid when type is one of the following:
+
+Name of a valid synchronization primitive.
+
+Must be NULL if ‘handle’ is non-NULL.
+
+const void *nvSciSyncObj
+
+
+
+Valid NvSciSyncObj.
+
+Must be non NULL
+
+unsigned int reserved[16]
+
+
+
+Must be zero.
+
+enum cudaExternalSemaphoreHandleType type
+
+
+
+Type of the handle.
+
+struct cudaExternalSemaphoreHandleDesc::[anonymous]::[anonymous] win32
+
+
+
+Win32 handle referencing the semaphore object.
+
+Valid when type is one of the following:
 
   * cudaExternalSemaphoreHandleTypeOpaqueWin32
 
@@ -79,12 +92,4 @@ Win32 handle referencing the semaphore object. Valid when type is one of the fol
 
   * cudaExternalSemaphoreHandleTypeKeyedMutex
 
-  * cudaExternalSemaphoreHandleTypeTimelineSemaphoreWin32 Exactly one of 'handle' and 'name' must be non-NULL. If type is one of the following: cudaExternalSemaphoreHandleTypeOpaqueWin32KmtcudaExternalSemaphoreHandleTypeKeyedMutexKmt then 'name' must be NULL.
-
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+  * cudaExternalSemaphoreHandleTypeTimelineSemaphoreWin32 Exactly one of ‘handle’ and ‘name’ must be non-NULL. If type is one of the following: cudaExternalSemaphoreHandleTypeOpaqueWin32Kmt cudaExternalSemaphoreHandleTypeKeyedMutexKmt then ‘name’ must be NULL.

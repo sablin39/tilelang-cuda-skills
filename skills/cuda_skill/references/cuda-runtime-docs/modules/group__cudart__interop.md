@@ -1,29 +1,56 @@
-# 6.25. Graphics Interoperability
+# 6.21. Graphics Interoperability
 
-**Source:** group__CUDART__INTEROP.html#group__CUDART__INTEROP
+**Source:** group__CUDART__INTEROP.html
 
 
-### Functions
+#  6.21. Graphics Interoperability
 
-__host__ cudaError_t cudaGraphicsMapResources ( int  count, cudaGraphicsResource_t* resources, cudaStream_t stream = 0 )
+This section describes the graphics interoperability functions of the CUDA runtime application programming interface.
+
+Functions
+
+__host__ cudaError_t cudaGraphicsMapResources(int count, cudaGraphicsResource_t *resources, cudaStream_t stream=0)
 
 
 Map graphics resources for access by CUDA.
 
-######  Parameters
+__host__ cudaError_t cudaGraphicsResourceGetMappedMipmappedArray(cudaMipmappedArray_t *mipmappedArray, cudaGraphicsResource_t resource)
 
-`count`
-    \- Number of resources to map
-`resources`
-    \- Resources to map for CUDA
-`stream`
-    \- Stream for synchronization
 
-###### Returns
+Get a mipmapped array through which to access a mapped graphics resource.
 
-cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
+__host__ cudaError_t cudaGraphicsResourceGetMappedPointer(void **devPtr, size_t *size, cudaGraphicsResource_t resource)
 
-###### Description
+
+Get an device pointer through which to access a mapped graphics resource.
+
+__host__ cudaError_t cudaGraphicsResourceSetMapFlags(cudaGraphicsResource_t resource, unsigned int flags)
+
+
+Set usage flags for mapping a graphics resource.
+
+__host__ cudaError_t cudaGraphicsSubResourceGetMappedArray(cudaArray_t *array, cudaGraphicsResource_t resource, unsigned int arrayIndex, unsigned int mipLevel)
+
+
+Get an array through which to access a subresource of a mapped graphics resource.
+
+__host__ cudaError_t cudaGraphicsUnmapResources(int count, cudaGraphicsResource_t *resources, cudaStream_t stream=0)
+
+
+Unmap graphics resources.
+
+__host__ cudaError_t cudaGraphicsUnregisterResource(cudaGraphicsResource_t resource)
+
+
+Unregisters a graphics resource for access by CUDA.
+
+##  6.21.1. Functions
+
+__host__ cudaError_t cudaGraphicsMapResources(int count, cudaGraphicsResource_t *resources, cudaStream_t stream = 0)
+
+
+
+Map graphics resources for access by CUDA.
 
 Maps the `count` graphics resources in `resources` for access by CUDA.
 
@@ -33,86 +60,127 @@ This function provides the synchronization guarantee that any graphics calls iss
 
 If `resources` contains any duplicate entries then cudaErrorInvalidResourceHandle is returned. If any of `resources` are presently mapped for access by CUDA then cudaErrorUnknown is returned.
 
-  * This function uses standard default stream semantics.
+See also
+
+cudaGraphicsResourceGetMappedPointer, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsUnmapResources, ::cuGraphicsMapResources
+
+Note
+
+This function uses standard default stream semantics.
+
+Note
 
 
-**See also:**
 
-cudaGraphicsResourceGetMappedPointer, cudaGraphicsSubResourceGetMappedArray, cudaGraphicsUnmapResources, cuGraphicsMapResources
+Note
 
-__host__ cudaError_t cudaGraphicsResourceGetMappedMipmappedArray ( cudaMipmappedArray_t* mipmappedArray, cudaGraphicsResource_t resource )
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **count** – - Number of resources to map
+
+  * **resources** – - Resources to map for CUDA
+
+  * **stream** – - Stream for synchronization
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
+
+__host__ cudaError_t cudaGraphicsResourceGetMappedMipmappedArray(cudaMipmappedArray_t *mipmappedArray, cudaGraphicsResource_t resource)
+
 
 
 Get a mipmapped array through which to access a mapped graphics resource.
-
-######  Parameters
-
-`mipmappedArray`
-    \- Returned mipmapped array through which `resource` may be accessed
-`resource`
-    \- Mapped resource to access
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
-
-###### Description
 
 Returns in `*mipmappedArray` a mipmapped array through which the mapped graphics resource `resource` may be accessed. The value set in `mipmappedArray` may change every time that `resource` is mapped.
 
 If `resource` is not a texture then it cannot be accessed via an array and cudaErrorUnknown is returned. If `resource` is not mapped then cudaErrorUnknown is returned.
 
+See also
 
-**See also:**
+cudaGraphicsResourceGetMappedPointer, ::cuGraphicsResourceGetMappedMipmappedArray
 
-cudaGraphicsResourceGetMappedPointer, cuGraphicsResourceGetMappedMipmappedArray
+Note
 
-__host__ cudaError_t cudaGraphicsResourceGetMappedPointer ( void** devPtr, size_t* size, cudaGraphicsResource_t resource )
+
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **mipmappedArray** – - Returned mipmapped array through which `resource` may be accessed
+
+  * **resource** – - Mapped resource to access
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
+
+__host__ cudaError_t cudaGraphicsResourceGetMappedPointer(void **devPtr, size_t *size, cudaGraphicsResource_t resource)
+
 
 
 Get an device pointer through which to access a mapped graphics resource.
 
-######  Parameters
+Returns in `*devPtr` a pointer through which the mapped graphics resource `resource` may be accessed. Returns in `*size` the size of the memory in bytes which may be accessed from that pointer. The value set in `devPtr` may change every time that `resource` is mapped.
 
-`devPtr`
-    \- Returned pointer through which `resource` may be accessed
-`size`
-    \- Returned size of the buffer accessible starting at `*devPtr`
-`resource`
-    \- Mapped resource to access
+If `resource` is not a buffer then it cannot be accessed via a pointer and cudaErrorUnknown is returned. If `resource` is not mapped then cudaErrorUnknown is returned.
 
-###### Returns
+  * See also
+
+cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, ::cuGraphicsResourceGetMappedPointer
+
+
+Note
+
+
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **devPtr** – - Returned pointer through which `resource` may be accessed
+
+  * **size** – - Returned size of the buffer accessible starting at `*devPtr`
+
+  * **resource** – - Mapped resource to access
+
+
+Returns
+
 
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
-###### Description
+__host__ cudaError_t cudaGraphicsResourceSetMapFlags(cudaGraphicsResource_t resource, unsigned int flags)
 
-Returns in `*devPtr` a pointer through which the mapped graphics resource `resource` may be accessed. Returns in `*size` the size of the memory in bytes which may be accessed from that pointer. The value set in `devPtr` may change every time that `resource` is mapped.
-
-If `resource` is not a buffer then it cannot be accessed via a pointer and cudaErrorUnknown is returned. If `resource` is not mapped then cudaErrorUnknown is returned. *
-
-
-**See also:**
-
-cudaGraphicsMapResources, cudaGraphicsSubResourceGetMappedArray, cuGraphicsResourceGetMappedPointer
-
-__host__ cudaError_t cudaGraphicsResourceSetMapFlags ( cudaGraphicsResource_t resource, unsigned int  flags )
 
 
 Set usage flags for mapping a graphics resource.
-
-######  Parameters
-
-`resource`
-    \- Registered resource to set flags for
-`flags`
-    \- Parameters for resource mapping
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
-
-###### Description
 
 Set `flags` for mapping the graphics resource `resource`.
 
@@ -127,61 +195,83 @@ Changes to `flags` will take effect the next time `resource` is mapped. The `fla
 
 If `resource` is presently mapped for access by CUDA then cudaErrorUnknown is returned. If `flags` is not one of the above values then cudaErrorInvalidValue is returned.
 
+See also
 
-**See also:**
+cudaGraphicsMapResources, ::cuGraphicsResourceSetMapFlags
 
-cudaGraphicsMapResources, cuGraphicsResourceSetMapFlags
-
-__host__ cudaError_t cudaGraphicsSubResourceGetMappedArray ( cudaArray_t* array, cudaGraphicsResource_t resource, unsigned int  arrayIndex, unsigned int  mipLevel )
+Note
 
 
-Get an array through which to access a subresource of a mapped graphics resource.
 
-######  Parameters
+Note
 
-`array`
-    \- Returned array through which a subresource of `resource` may be accessed
-`resource`
-    \- Mapped resource to access
-`arrayIndex`
-    \- Array index for array textures or cubemap face index as defined by cudaGraphicsCubeFace for cubemap textures for the subresource to access
-`mipLevel`
-    \- Mipmap level for the subresource to access
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
 
-###### Returns
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **resource** – - Registered resource to set flags for
+
+  * **flags** – - Parameters for resource mapping
+
+
+Returns
+
 
 cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
-###### Description
+__host__ cudaError_t cudaGraphicsSubResourceGetMappedArray(cudaArray_t *array, cudaGraphicsResource_t resource, unsigned int arrayIndex, unsigned int mipLevel)
+
+
+
+Get an array through which to access a subresource of a mapped graphics resource.
 
 Returns in `*array` an array through which the subresource of the mapped graphics resource `resource` which corresponds to array index `arrayIndex` and mipmap level `mipLevel` may be accessed. The value set in `array` may change every time that `resource` is mapped.
 
 If `resource` is not a texture then it cannot be accessed via an array and cudaErrorUnknown is returned. If `arrayIndex` is not a valid array index for `resource` then cudaErrorInvalidValue is returned. If `mipLevel` is not a valid mipmap level for `resource` then cudaErrorInvalidValue is returned. If `resource` is not mapped then cudaErrorUnknown is returned.
 
+See also
 
-**See also:**
+cudaGraphicsResourceGetMappedPointer, ::cuGraphicsSubResourceGetMappedArray
 
-cudaGraphicsResourceGetMappedPointer, cuGraphicsSubResourceGetMappedArray
+Note
 
-__host__ cudaError_t cudaGraphicsUnmapResources ( int  count, cudaGraphicsResource_t* resources, cudaStream_t stream = 0 )
+
+
+Note
+
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
+
+
+  * **array** – - Returned array through which a subresource of `resource` may be accessed
+
+  * **resource** – - Mapped resource to access
+
+  * **arrayIndex** – - Array index for array textures or cubemap face index as defined by cudaGraphicsCubeFace for cubemap textures for the subresource to access
+
+  * **mipLevel** – - Mipmap level for the subresource to access
+
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidValue, cudaErrorInvalidResourceHandle, cudaErrorUnknown
+
+__host__ cudaError_t cudaGraphicsUnmapResources(int count, cudaGraphicsResource_t *resources, cudaStream_t stream = 0)
+
 
 
 Unmap graphics resources.
-
-######  Parameters
-
-`count`
-    \- Number of resources to unmap
-`resources`
-    \- Resources to unmap
-`stream`
-    \- Stream for synchronization
-
-###### Returns
-
-cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
-
-###### Description
 
 Unmaps the `count` graphics resources in `resources`.
 
@@ -191,43 +281,77 @@ This function provides the synchronization guarantee that any CUDA work issued i
 
 If `resources` contains any duplicate entries then cudaErrorInvalidResourceHandle is returned. If any of `resources` are not presently mapped for access by CUDA then cudaErrorUnknown is returned.
 
-  * This function uses standard default stream semantics.
+See also
+
+cudaGraphicsMapResources, ::cuGraphicsUnmapResources
+
+Note
+
+This function uses standard default stream semantics.
+
+Note
 
 
-**See also:**
 
-cudaGraphicsMapResources, cuGraphicsUnmapResources
+Note
 
-__host__ cudaError_t cudaGraphicsUnregisterResource ( cudaGraphicsResource_t resource )
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
+
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Parameters
 
 
-Unregisters a graphics resource for access by CUDA.
+  * **count** – - Number of resources to unmap
 
-######  Parameters
+  * **resources** – - Resources to unmap
 
-`resource`
-    \- Resource to unregister
+  * **stream** – - Stream for synchronization
 
-###### Returns
+
+Returns
+
 
 cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown
 
-###### Description
+__host__ cudaError_t cudaGraphicsUnregisterResource(cudaGraphicsResource_t resource)
+
+
+
+Unregisters a graphics resource for access by CUDA.
 
 Unregisters the graphics resource `resource` so it is not accessible by CUDA unless registered again.
 
 If `resource` is invalid then cudaErrorInvalidResourceHandle is returned.
 
-  * Use of the handle after this call is undefined behavior.
+See also
+
+cudaGraphicsD3D9RegisterResource, cudaGraphicsD3D10RegisterResource, cudaGraphicsD3D11RegisterResource, cudaGraphicsGLRegisterBuffer, cudaGraphicsGLRegisterImage, ::cuGraphicsUnregisterResource
+
+Note
 
 
-**See also:**
 
-cudaGraphicsD3D9RegisterResource, cudaGraphicsD3D10RegisterResource, cudaGraphicsD3D11RegisterResource, cudaGraphicsGLRegisterBuffer, cudaGraphicsGLRegisterImage, cuGraphicsUnregisterResource
+Note
 
-* * *
+Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
 
-!
+Note
+
+Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
+
+Note
+
+Use of the handle after this call is undefined behavior.
+
+Parameters
 
 
-Copyright © 2025 NVIDIA Corporation
+**resource** – - Resource to unregister
+
+Returns
+
+
+cudaSuccess, cudaErrorInvalidResourceHandle, cudaErrorUnknown

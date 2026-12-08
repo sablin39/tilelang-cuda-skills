@@ -1,17 +1,22 @@
-# 7.9. CUcheckpointUnlockArgs
+# 7.55. CUcheckpointUnlockArgs
 
-**Source:** structCUcheckpointUnlockArgs.html#structCUcheckpointUnlockArgs
+**Source:** structCUcheckpointUnlockArgs.html
 
 
-### Public Variables
+#  7.55. CUcheckpointUnlockArgs
+
+Defined in cuda.h
+
+struct CUcheckpointUnlockArgs
+
+
+
+CUDA checkpoint optional unlock arguments.
+
+Public Members
 
 cuuint64_t reserved[8]
 
 
-### Variables
 
-cuuint64_t CUcheckpointUnlockArgs::reserved[8]
-
-
-Reserved for future use, must be zeroed
-
+Reserved for future use, must be zeroed.

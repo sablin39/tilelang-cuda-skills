@@ -1,23 +1,20 @@
-# 7.14. cudaDevWorkqueueResource
+# 7.13. cudaDevWorkqueueResource
 
-**Source:** structcudaDevWorkqueueResource.html#structcudaDevWorkqueueResource
-
-
-### Public Variables
-
-unsigned char reserved[RESOURCE_ABI_BYTES]
+**Source:** structcudaDevWorkqueueResource.html
 
 
-### Variables
+#  7.13. cudaDevWorkqueueResource
 
-unsigned char cudaDevWorkqueueResource::reserved[RESOURCE_ABI_BYTES]
-
-
-Reserved for future use
-
-* * *
-
-!
+struct cudaDevWorkqueueResource
 
 
-Copyright © 2025 NVIDIA Corporation
+
+Handle to a pre-existing workqueue related resource.
+
+Public Members
+
+unsigned char reserved[40]
+
+
+
+Reserved for future use.

@@ -1,58 +1,68 @@
-# 7.15. cudaEglFrame
+# 7.15. cudaEglFrame
 
-**Source:** structcudaEglFrame.html#structcudaEglFrame
+**Source:** structcudaEglFrame.html
 
 
-### Public Variables
+#  7.15. cudaEglFrame
+
+struct cudaEglFrame
+
+
+
+CUDA EGLFrame Descriptor - structure defining one frame of EGL.
+
+Each frame may contain one or more planes depending on whether the surface is Multiplanar or not. Each plane of EGLFrame is represented by cudaEglPlaneDesc which is defined as:
+
+
+    typedef struct cudaEglPlaneDesc_st {
+        unsigned int width;
+        unsigned int height;
+        unsigned int depth;
+        unsigned int pitch;
+        unsigned int numChannels;
+        struct cudaChannelFormatDesc channelDesc;
+        unsigned int reserved[4];
+    } cudaEglPlaneDesc;
+
+
+Public Members
 
 cudaEglColorFormat eglColorFormat
 
+
+
+CUDA EGL Color Format.
+
+union cudaEglFrame::[anonymous] frame
+
+
+
 cudaEglFrameType frameType
 
-cudaArray_t pArray[CUDA_EGL_MAX_PLANES]
 
-struct cudaPitchedPtr pPitch[CUDA_EGL_MAX_PLANES]
+
+Array or Pitch.
+
+cudaArray_t pArray[3]
+
+
+
+Array of CUDA arrays corresponding to each plane.
 
 unsigned int planeCount
 
-struct cudaEglPlaneDesc planeDesc[CUDA_EGL_MAX_PLANES]
 
 
-### Variables
+Number of planes.
 
-cudaEglColorFormatcudaEglFrame::eglColorFormat
-
-
-CUDA EGL Color Format
-
-cudaEglFrameTypecudaEglFrame::frameType
+cudaEglPlaneDesc planeDesc[3]
 
 
-Array or Pitch
 
-cudaArray_tcudaEglFrame::pArray[CUDA_EGL_MAX_PLANES]
+CUDA EGL Plane Descriptor cudaEglPlaneDesc.
 
-
-Array of CUDA arrays corresponding to each plane
-
-struct cudaPitchedPtrcudaEglFrame::pPitch[CUDA_EGL_MAX_PLANES]
+struct cudaPitchedPtr pPitch[3]
 
 
-Array of Pointers corresponding to each plane
 
-unsigned int cudaEglFrame::planeCount
-
-
-Number of planes
-
-struct cudaEglPlaneDesccudaEglFrame::planeDesc[CUDA_EGL_MAX_PLANES]
-
-
-CUDA EGL Plane Descriptor cudaEglPlaneDesc
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Array of Pointers corresponding to each plane.

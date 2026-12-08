@@ -1,38 +1,46 @@
-# 7.8. CUcheckpointRestoreArgs
+# 7.54. CUcheckpointRestoreArgs
 
-**Source:** structCUcheckpointRestoreArgs.html#structCUcheckpointRestoreArgs
+**Source:** structCUcheckpointRestoreArgs.html
 
 
-### Public Variables
+#  7.54. CUcheckpointRestoreArgs
 
-CUcheckpointGpuPair * gpuPairs
+Defined in cuda.h
+
+struct CUcheckpointRestoreArgs
+
+
+
+CUDA checkpoint optional restore arguments.
+
+Public Members
+
+CUcheckpointGpuPair *gpuPairs
+
+
+
+Pointer to array of gpu pairs that indicate how to remap GPUs during restore.
 
 unsigned int gpuPairsCount
 
-char reserved[52-sizeof(CUcheckpointGpuPair *)]
-
-cuuint64_t reserved1
 
 
-### Variables
+Number of gpu pairs to remap.
 
-CUcheckpointGpuPair * CUcheckpointRestoreArgs::gpuPairs
-
-
-Pointer to array of gpu pairs that indicate how to remap GPUs during restore
-
-unsigned int CUcheckpointRestoreArgs::gpuPairsCount
+unsigned int padding0
 
 
-Number of gpu pairs to remap
 
-char CUcheckpointRestoreArgs::reserved[52-sizeof(CUcheckpointGpuPair *)]
+Padding to align the following fields.
 
-
-Reserved for future use, must be zeroed
-
-cuuint64_t CUcheckpointRestoreArgs::reserved1
+CUcheckpointCustomStorageInfo **customStorageInfo_out
 
 
-Reserved for future use, must be zeroed
 
+Optional custom storage; if NULL, GPU memory is restored from host.
+
+char reserved64 - sizeof([CUcheckpointGpuPair*) - 2 * sizeof(unsigned int) - sizeof(CUcheckpointCustomStorageInfo**)]
+
+
+
+Reserved for future use, must be zeroed; includes alignment before `customStorageInfo`.

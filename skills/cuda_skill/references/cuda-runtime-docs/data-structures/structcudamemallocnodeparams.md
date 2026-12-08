@@ -1,51 +1,48 @@
-# 7.47. cudaMemAllocNodeParams
+# 7.47. cudaMemAllocNodeParams
 
-**Source:** structcudaMemAllocNodeParams.html#structcudaMemAllocNodeParams
+**Source:** structcudaMemAllocNodeParams.html
 
 
-### Public Variables
+#  7.47. cudaMemAllocNodeParams
+
+struct cudaMemAllocNodeParams
+
+
+
+Memory allocation node parameters.
+
+Public Members
 
 size_t accessDescCount
 
-cudaMemAccessDesc * accessDescs
-
-size_t bytesize
-
-void * dptr
-
-struct cudaMemPoolProps poolProps
-
-
-### Variables
-
-size_t cudaMemAllocNodeParams::accessDescCount
 
 
 in: Number of `accessDescs`s
 
-cudaMemAccessDesc * cudaMemAllocNodeParams::accessDescs
+const struct cudaMemAccessDesc *accessDescs
 
 
-in: number of memory access descriptors. Must not exceed the number of GPUs.
 
-size_t cudaMemAllocNodeParams::bytesize
+in: number of memory access descriptors.
+
+Must not exceed the number of GPUs.
+
+size_t bytesize
+
 
 
 in: size in bytes of the requested allocation
 
-void * cudaMemAllocNodeParams::dptr
+void *dptr
+
 
 
 out: address of the allocation returned by CUDA
 
-struct cudaMemPoolPropscudaMemAllocNodeParams::poolProps
+struct cudaMemPoolProps poolProps
 
 
-in: location where the allocation should reside (specified in location). handleTypes must be cudaMemHandleTypeNone. IPC is not supported. in: array of memory access descriptors. Used to describe peer GPU access
 
-* * *
+in: location where the allocation should reside (specified in ::location).
 
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+::handleTypes must be cudaMemHandleTypeNone. IPC is not supported. in: array of memory access descriptors. Used to describe peer GPU access

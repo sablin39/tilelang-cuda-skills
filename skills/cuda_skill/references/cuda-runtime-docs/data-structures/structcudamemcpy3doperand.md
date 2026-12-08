@@ -1,51 +1,64 @@
-# 7.49. cudaMemcpy3DOperand
+# 7.55. cudaMemcpy3DOperand
 
-**Source:** structcudaMemcpy3DOperand.html#structcudaMemcpy3DOperand
+**Source:** structcudaMemcpy3DOperand.html
 
 
-### Public Variables
+#  7.55. cudaMemcpy3DOperand
 
-cudaMemcpy3DOperand::@8::@10 array
+struct cudaMemcpy3DOperand
+
+
+
+Struct representing an operand for copy with cudaMemcpy3DBatchAsync.
+
+Public Members
+
+cudaArray_t array
+
+
+
+struct cudaMemcpy3DOperand::[anonymous]::[anonymous] array
+
+
+
+Struct representing an operand when cudaMemcpy3DOperand::type is cudaMemcpyOperandTypeArray.
 
 size_t layerHeight
 
-struct cudaMemLocation locHint
-
-cudaMemcpy3DOperand::@8::@9 ptr
-
-size_t rowLength
-
-
-### Variables
-
-cudaMemcpy3DOperand::@8::@10 cudaMemcpy3DOperand::array
-
-
-Struct representing an operand when cudaMemcpy3DOperand::type is cudaMemcpyOperandTypeArray
-
-size_t cudaMemcpy3DOperand::layerHeight
 
 
 Height of each layer in elements.
 
-struct cudaMemLocationcudaMemcpy3DOperand::locHint
+struct cudaMemLocation locHint
 
 
-Hint location for the operand. Ignored when the pointers are not managed memory or memory allocated outside CUDA.
 
-cudaMemcpy3DOperand::@8::@9 cudaMemcpy3DOperand::ptr
+Hint location for the operand.
+
+Ignored when the pointers are not managed memory or memory allocated outside CUDA.
+
+struct cudaOffset3D offset
 
 
-Struct representing an operand when cudaMemcpy3DOperand::type is cudaMemcpyOperandTypePointer
 
-size_t cudaMemcpy3DOperand::rowLength
+union cudaMemcpy3DOperand::[anonymous] op
+
+
+
+void *ptr
+
+
+
+struct cudaMemcpy3DOperand::[anonymous]::[anonymous] ptr
+
+
+
+Struct representing an operand when cudaMemcpy3DOperand::type is cudaMemcpyOperandTypePointer.
+
+size_t rowLength
+
 
 
 Length of each row in elements.
 
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+enum cudaMemcpy3DOperandType type

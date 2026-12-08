@@ -1,44 +1,40 @@
-# 7.53. cudaMemcpyNodeParams
+# 7.60. cudaMemcpyNodeParams
 
-**Source:** structcudaMemcpyNodeParams.html#structcudaMemcpyNodeParams
+**Source:** structcudaMemcpyNodeParams.html
 
 
-### Public Variables
+#  7.60. cudaMemcpyNodeParams
+
+struct cudaMemcpyNodeParams
+
+
+
+Memcpy node parameters.
+
+Public Members
 
 struct cudaMemcpy3DParms copyParams
 
+
+
+Parameters for the memory copy.
+
 cudaExecutionContext_t ctx
 
+
+
+Context in which to run the memcpy.
+
+If NULL will try to use the current context.
+
 int flags
+
+
+
+Must be zero.
 
 int reserved
 
 
-### Variables
 
-struct cudaMemcpy3DParmscudaMemcpyNodeParams::copyParams
-
-
-Parameters for the memory copy
-
-cudaExecutionContext_tcudaMemcpyNodeParams::ctx
-
-
-Context in which to run the memcpy. If NULL will try to use the current context.
-
-int cudaMemcpyNodeParams::flags
-
-
-Must be zero
-
-int cudaMemcpyNodeParams::reserved
-
-
-Must be zero
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Must be zero.

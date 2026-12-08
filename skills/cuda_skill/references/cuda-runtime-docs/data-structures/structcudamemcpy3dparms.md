@@ -1,72 +1,62 @@
-# 7.50. cudaMemcpy3DParms
+# 7.56. cudaMemcpy3DParms
 
-**Source:** structcudaMemcpy3DParms.html#structcudaMemcpy3DParms
+**Source:** structcudaMemcpy3DParms.html
 
 
-### Public Variables
+#  7.56. cudaMemcpy3DParms
+
+struct cudaMemcpy3DParms
+
+
+
+CUDA 3D memory copying parameters.
+
+Public Members
 
 cudaArray_t dstArray
 
+
+
+Destination memory address.
+
 struct cudaPos dstPos
+
+
+
+Destination position offset.
 
 struct cudaPitchedPtr dstPtr
 
+
+
+Pitched destination memory address.
+
 struct cudaExtent extent
 
-enumcudaMemcpyKind kind
+
+
+Requested memory copy size.
+
+enum cudaMemcpyKind kind
+
+
+
+Type of transfer.
 
 cudaArray_t srcArray
 
+
+
+Source memory address.
+
 struct cudaPos srcPos
+
+
+
+Source position offset.
 
 struct cudaPitchedPtr srcPtr
 
 
-### Variables
 
-cudaArray_tcudaMemcpy3DParms::dstArray
-
-
-Destination memory address
-
-struct cudaPoscudaMemcpy3DParms::dstPos
-
-
-Destination position offset
-
-struct cudaPitchedPtrcudaMemcpy3DParms::dstPtr
-
-
-Pitched destination memory address
-
-struct cudaExtentcudaMemcpy3DParms::extent
-
-
-Requested memory copy size
-
-enumcudaMemcpyKindcudaMemcpy3DParms::kind
-
-
-Type of transfer
-
-cudaArray_tcudaMemcpy3DParms::srcArray
-
-
-Source memory address
-
-struct cudaPoscudaMemcpy3DParms::srcPos
-
-
-Source position offset
-
-struct cudaPitchedPtrcudaMemcpy3DParms::srcPtr
-
-
-Pitched source memory address
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Pitched source memory address.

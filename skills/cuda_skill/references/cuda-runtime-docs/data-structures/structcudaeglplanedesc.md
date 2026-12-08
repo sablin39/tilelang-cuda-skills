@@ -1,65 +1,56 @@
-# 7.16. cudaEglPlaneDesc
+# 7.16. cudaEglPlaneDesc
 
-**Source:** structcudaEglPlaneDesc.html#structcudaEglPlaneDesc
+**Source:** structcudaEglPlaneDesc.html
 
 
-### Public Variables
+#  7.16. cudaEglPlaneDesc
+
+struct cudaEglPlaneDesc
+
+
+
+CUDA EGL Plane Descriptor - structure defining each plane of a CUDA EGLFrame.
+
+Public Members
 
 struct cudaChannelFormatDesc channelDesc
 
+
+
+Channel Format Descriptor.
+
 unsigned int depth
+
+
+
+Depth of plane.
 
 unsigned int height
 
+
+
+Height of plane.
+
 unsigned int numChannels
+
+
+
+Number of channels for the plane.
 
 unsigned int pitch
 
+
+
+Pitch of plane.
+
 unsigned int reserved[4]
+
+
+
+Reserved for future use.
 
 unsigned int width
 
 
-### Variables
 
-struct cudaChannelFormatDesccudaEglPlaneDesc::channelDesc
-
-
-Channel Format Descriptor
-
-unsigned int cudaEglPlaneDesc::depth
-
-
-Depth of plane
-
-unsigned int cudaEglPlaneDesc::height
-
-
-Height of plane
-
-unsigned int cudaEglPlaneDesc::numChannels
-
-
-Number of channels for the plane
-
-unsigned int cudaEglPlaneDesc::pitch
-
-
-Pitch of plane
-
-unsigned int cudaEglPlaneDesc::reserved[4]
-
-
-Reserved for future use
-
-unsigned int cudaEglPlaneDesc::width
-
-
-Width of plane
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Width of plane.

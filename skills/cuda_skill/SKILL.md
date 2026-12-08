@@ -1,35 +1,42 @@
 ---
 name: cuda
-description: Draft, compile, debug, and profile native CUDA and pinned CuTe/CUTLASS C++ kernels. Use for nvcc/Ninja/PyTorch C++ builds against TileFoundry's vendored CUTLASS headers, Hopper/Blackwell launch contracts, compute-sanitizer, Nsight Compute/Systems, and zero-dependency %globaltimer in-kernel Perfetto tracing.
+description: Draft, compile, debug, and profile native CUDA and pinned CuTe/CUTLASS C++ kernels across Hopper (sm_90a) and Blackwell (sm_100a, sm_103a, sm_120a). Use for nvcc/Ninja/PyTorch/tvm_ffi C++ builds against TileFoundry's vendored CUTLASS headers, multi-arch launch contracts, compute-sanitizer, Nsight Compute/Systems, and zero-dependency %globaltimer in-kernel Perfetto tracing.
 ---
 
 # CUDA and Pinned CuTe / CUTLASS C++ Workflow
 
-Use this skill when writing or tuning native CUDA C++ and **CuTe / CUTLASS C++** kernels — including lowering an opaque [TileFoundry](../designing-with-tilefoundry/SKILL.md) `@module` boundary directly against the suite's vendored `external/TileFoundry/third_party/cutlass/include` headers, or escalating a bottleneck from [TileLang](../tilelang/optimizing-tilelang-programs/SKILL.md) (`kernel.get_kernel_source()`) when custom warp specialization, `mbarrier` / `tcgen05` / TMEM / CLC / PDL state machines, ragged TMA descriptors, or inline PTX are required.
+Use this skill when writing or tuning native CUDA C++ and **CuTe / CUTLASS C++** kernels, including lowering an opaque [TileFoundry](../designing-with-tilefoundry/SKILL.md) `@module` boundary directly against the suite's vendored `external/TileFoundry/third_party/cutlass/include` headers, or escalating a bottleneck from [TileLang](../tilelang/optimizing-tilelang-programs/SKILL.md) (`kernel.get_kernel_source()`) when custom warp specialization, `mbarrier` / `tcgen05` / TMEM / CLC / PDL state machines, ragged TMA descriptors, or inline PTX are required.
 
-## 1. Record the contract and build cleanly
+## 1. Record the contract, target SM tier, and build cleanly
 
-State the operation's shapes, dtypes, strides, alignment, stream, and output-initialization contract before compiling.
+State the operation's shapes (including dynamic varlen `cu_seqlens` and odd ragged tails), dtypes, strides, alignment, stream, and output-initialization contract before compiling, and match the hardware tier:
+
+| Target family | Accelerated flags (`a` = chip, `f` = family) | Tensor Core & on-chip accumulator model | Key cluster / TMA / SMEM boundary |
+| --- | --- | --- | --- |
+| **Hopper** (H100/H200) | `-arch=sm_90a` | 4-warp `wgmma.mma_async` (`GMMA`), RF accumulators | 228 KB opt-in SMEM; TMA multicast & DSMEM clusters (`setmaxnreg`) |
+| **Blackwell Datacenter** (B100/B200) | `-arch=sm_100a` / `sm_100f` | `tcgen05.mma` (`UMMA`), **TMEM** accumulators (128x512x32b/CTA) | 228 KB SMEM; 1-CTA (`cta_group::1`) & 2-CTA (`cta_group::2`, even `clusterDim`); CLC & PDL; mandatory `tcgen05.dealloc` |
+| **Blackwell Ultra** (B300/GB300) | `-arch=sm_103a` / `sm_103f` | `sm_10x` `tcgen05.mma` + **TMEM**, plus `K=96` FP4 (`mxf4`/`mxf4nvf4`) & `tcgen05.ld.red` | Inherits `sm_100f` 228 KB SMEM/2-CTA/CLC/PDL; adds 96B TMA swizzle & `.b6p2x16` TMA stores (`sm_103a`, no `.kind::i8`) |
+| **Blackwell GeForce / RTX PRO** | `-arch=sm_120a` / `sm_120f` | Warp-level `mma.sync.aligned` (block-scaled FP8/FP6/FP4), **RF accumulators; NO `tcgen05`, NO TMEM** | 100 KB SMEM; CTA-local TMA (`ClusterShape = 1x1x1`, no `.cta_group::2`, no sub-byte `.shared::cluster.global` TMA); CLC & PDL |
 
 ```bash
-# Always pass architecture-accelerated targets (-arch=sm_90a / -arch=sm_100a)
-# for wgmma, tcgen05, TMEM, TMA multicast, and cluster instructions; include
-# -lineinfo for NCU/sanitizer line attribution and -Xptxas -v for register/spill counts.
+# Always pass architecture- or family-accelerated targets (-arch=sm_90a / sm_100a / sm_103a / sm_120a,
+# or sm_100f / sm_103f / sm_120f on CUDA 12.9+); plain sm_90/sm_100/sm_103/sm_120 omits wgmma,
+# tcgen05/TMEM, and SM120 block-scaled mma.sync. Probe `nvcc --list-gpu-arch` via detect_cuda_arch()
+# in references/cute-cutlass-cpp.md so older toolkits fall back cleanly.
 CUTLASS_ROOT="<suite>/external/TileFoundry/third_party/cutlass"
 nvcc -std=c++17 --expt-relaxed-constexpr -O3 -lineinfo -Xptxas -v \
-  -arch=sm_90a \
+  -arch=sm_100a \
   -I"$CUTLASS_ROOT/include" -I"$CUTLASS_ROOT/tools/util/include" \
   kernel.cu -lcuda -o kernel_bench
 ```
 
-- **Architecture suffix trap**: Plain `-arch=sm_90` or `-arch=sm_100` (without trailing `a`) disables architecture-accelerated MMA (`wgmma`, `tcgen05`), TMEM, and cluster PTX features.
 - **Dynamic shared memory > 48 KB**: Opt in explicitly via `cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, smem_bytes)` before launch.
-- **PyTorch / `@runtime.module` integration**: Wrap kernels with `torch.utils.cpp_extension.load_inline` (see [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md)) so the exact same binary runs under PyTorch autograd, `tilefoundry check`, and `do_bench`.
-- **Generated SASS / PTX inspection**: Run `cuobjdump --dump-sass` or `nvdisasm` on the compiled binary/object to verify actual MMA, TMA, vector load/store (`LDG.E.128`), and spill (`STL`/`LDL`) instructions.
+- **PyTorch / `tvm_ffi` / `@runtime.module` integration**: Wrap kernels with `torch.utils.cpp_extension.load_inline` or `tvm_ffi.cpp.build` (see [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md)), passing dynamic `const int32_t* cu_seqlens` and runtime grid bounds so ragged packed steps trigger zero recompilations.
+- **Generated SASS / PTX inspection**: Run `cuobjdump --dump-sass` or `nvdisasm` on the compiled binary to confirm actual MMA (`HGMMA`/`BGMMA`, `UTCMMA`, `HMMA`/`OMMA`), TMA (`UTMALDG`), vector load/store (`LDG.E.128`), and zero local-memory spills (`STL`/`LDL`).
 
 ## 2. Validate and debug with Compute Sanitizer
 
-Synchronize explicitly and check `cudaGetLastError()` / `cudaStreamSynchronize(stream)` at validation boundaries; an asynchronous launch return does not prove execution succeeded. Validate non-divisible tails and repeated invocations (catching missing accumulator zeroing or barrier phase parity bugs).
+Synchronize explicitly and check `cudaGetLastError()` / `cudaStreamSynchronize(stream)` at validation boundaries; an asynchronous launch return does not prove execution succeeded. Validate non-divisible tails, odd `cu_seqlens` offsets with empty trailing slots, and back-to-back invocations (catching missing accumulator zeroing, missing `tcgen05.dealloc`, or `mbarrier` sub-byte `expect_tx` / phase parity bugs).
 
 ```bash
 compute-sanitizer --tool memcheck  --error-exitcode 1 --show-backtrace yes ./kernel_bench
@@ -38,21 +45,21 @@ compute-sanitizer --tool initcheck --error-exitcode 1 ./kernel_bench
 compute-sanitizer --tool synccheck --error-exitcode 1 ./kernel_bench
 ```
 
-See [debugging-tools.md](references/debugging-tools.md) for sanitizer options and `cuda-gdb` batch recipes. For TileLang-generated kernels, inspect TIR and lowering first via [compiler-tools.md](../tilelang/debugging-tilelang-programs/references/compiler-tools.md).
+See [debugging-tools.md](references/debugging-tools.md) for sanitizer options, `cuda-gdb` batch recipes, and the `sm_90` / `sm_100` / `sm_103` / `sm_120` hardware trap checklist. For TileLang-generated kernels, inspect TIR and lowering first via [compiler-tools.md](../tilelang/debugging-tilelang-programs/references/compiler-tools.md).
 
 ## 3. Profile: kernel latency, `%globaltimer` warp timelines, and Nsight
 
 Keep baseline latency benchmarks uninstrumented, warmed, and isolated on an idle GPU:
 
-- **In-kernel warp/pipeline timeline (Perfetto)**: NVIDIA ships no public C++ IKET header in CUTLASS. Use the zero-dependency `#ifdef ENABLE_KERNEL_TRACE` **`%globaltimer` + `%smid` leader-lane ring buffer** in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md) to export per-SM, per-warp producer/consumer spans directly to Chrome Trace / Perfetto `.json`.
-- **Hardware counters & warp stalls (`ncu`)**: Filter to a single warmed invocation (`--kernel-name 'regex:...' --launch-skip 10 --launch-count 1`) and inspect SM/DRAM/L2 throughput, stall reasons, register counts, and shared bank conflicts in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md). Never use NCU replay duration as the kernel's benchmark latency.
-- **Multi-kernel & comm-comp stream overlap (`nsys` + NVTX 3)**: Capture `nsys profile --trace=cuda,nvtx` with header-only `<nvtx3/nvToolsExt.h>` ranges to verify concurrent collective and compute streams.
+- **In-kernel warp/pipeline timeline (Perfetto)**: NVIDIA ships no public C++ IKET header in CUTLASS. Use the zero-dependency `#ifdef ENABLE_KERNEL_TRACE` **`%globaltimer` + `%smid` (+ `%cluster_ctarank` for 2-CTA pairs) leader-lane tracer** in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md) to export per-SM, per-warp producer/consumer spans directly to Chrome Trace / Perfetto `.json`.
+- **Hardware counters & warp stalls (`ncu`)**: Filter to a single warmed invocation (`--kernel-name 'regex:...' --launch-skip 10 --launch-count 1`) and apply the architecture-aware diagnosis (`sm_90` WGMMA RF balance vs `sm_100`/`sm_103` TMEM/`tcgen05`/2-CTA/CLC vs `sm_120` warp-MMA occupancy) in [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md). Never use NCU replay duration as benchmark latency.
+- **Multi-kernel, PDL & comm-comp stream overlap (`nsys` + NVTX 3)**: Capture `nsys profile --trace=cuda,nvtx` with `<nvtx3/nvToolsExt.h>` ranges to verify concurrent collective/compute streams, Green Context SM partitioning, and same-stream Programmatic Dependent Launch (`griddepcontrol`) head-tail overlap.
 
-## 4. Local CUDA & PTX documentation snapshots
+## 4. Local CUDA 13.5 & PTX ISA 9.5 documentation snapshots
 
-- [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md): Pinned CUTLASS/CuTe C++ build flags, launch contracts, layout/MMA patterns, and PyTorch `load_inline` harness.
-- [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md): Zero-dependency `%globaltimer` → Perfetto JSON in-kernel tracer, key NCU counters, `nsys`, and NVTX 3 RAII patterns.
-- [debugging-tools.md](references/debugging-tools.md): `compute-sanitizer` subtools (`memcheck`, `racecheck`, `initcheck`, `synccheck`) and `cuda-gdb`.
-- [ptx-isa.md](references/ptx-isa.md), [cuda-runtime.md](references/cuda-runtime.md), and [cuda-driver.md](references/cuda-driver.md): Local offline snapshots of PTX ISA 9.1 and CUDA 13.1 Runtime/Driver APIs (confirm availability in the active host toolkit when using newest entries). For Hopper/Blackwell kernel design patterns and upstream CUTLASS/FlashAttention PRs, query `KernelWiki` ([kernelwiki.md](../tilelang-optimization-loop/references/kernelwiki.md)).
+- [cute-cutlass-cpp.md](references/cute-cutlass-cpp.md): Pinned CUTLASS/CuTe C++ multi-arch (`SM90`/`SM100`/`SM103`/`SM120`) build flags, `detect_cuda_arch()`, atom dispatch table, `mbarrier`/TMEM invariants, and `load_inline` / `tvm_ffi.cpp.build` harnesses.
+- [profiling-and-globaltimer.md](references/profiling-and-globaltimer.md): Zero-dependency `%globaltimer` + `%cluster_ctarank` -> Perfetto JSON tracer, architecture-aware NCU metrics, `nsys`, PDL overlap checks, and NVTX 3 RAII patterns.
+- [debugging-tools.md](references/debugging-tools.md): `compute-sanitizer` subtools (`memcheck`, `racecheck`, `initcheck`, `synccheck`), `cuda-gdb`, and `sm_90`/`sm_100`/`sm_103`/`sm_120`/varlen fault checklists.
+- [ptx-isa.md](references/ptx-isa.md), [cuda-runtime.md](references/cuda-runtime.md), and [cuda-driver.md](references/cuda-driver.md): Local offline snapshots of **PTX ISA 9.5** and **CUDA 13.5** Runtime/Driver APIs (refreshable via `scripts/scrape_cuda_docs.py`; confirm symbol availability against your active host toolkit when using newest entries). For Hopper/Blackwell kernel design patterns and upstream CUTLASS/FlashAttention PRs, query `KernelWiki` ([kernelwiki.md](../tilelang-optimization-loop/references/kernelwiki.md)).
 
 When participating in [tilelang-optimization-loop](../tilelang-optimization-loop/SKILL.md), return source/build commands, sanitizer verdicts, reference comparisons, and uninstrumented before/after timings via [stage-handoff.md](../tilelang-optimization-loop/references/stage-handoff.md).

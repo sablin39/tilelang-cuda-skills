@@ -1,30 +1,26 @@
-# 7.36. cudaHostNodeParams
+# 7.37. cudaHostNodeParams
 
-**Source:** structcudaHostNodeParams.html#structcudaHostNodeParams
+**Source:** structcudaHostNodeParams.html
 
 
-### Public Variables
+#  7.37. cudaHostNodeParams
+
+struct cudaHostNodeParams
+
+
+
+CUDA host node parameters.
+
+Public Members
 
 cudaHostFn_t fn
 
-void * userData
 
 
-### Variables
+The function to call when the node executes.
 
-cudaHostFn_tcudaHostNodeParams::fn
-
-
-The function to call when the node executes
-
-void * cudaHostNodeParams::userData
+void *userData
 
 
-Argument to pass to the function
 
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Argument to pass to the function.

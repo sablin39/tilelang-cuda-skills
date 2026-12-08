@@ -1,37 +1,32 @@
-# 7.13. cudaDevWorkqueueConfigResource
+# 7.12. cudaDevWorkqueueConfigResource
 
-**Source:** structcudaDevWorkqueueConfigResource.html#structcudaDevWorkqueueConfigResource
+**Source:** structcudaDevWorkqueueConfigResource.html
 
 
-### Public Variables
+#  7.12. cudaDevWorkqueueConfigResource
+
+struct cudaDevWorkqueueConfigResource
+
+
+
+Data for workqueue configuration related resources.
+
+Public Members
 
 int device
 
-enumcudaDevWorkqueueConfigScope sharingScope
+
+
+The device on which the workqueue resources are available.
+
+enum cudaDevWorkqueueConfigScope sharingScope
+
+
+
+The sharing scope for the workqueue resources.
 
 unsigned int wqConcurrencyLimit
 
 
-### Variables
 
-int cudaDevWorkqueueConfigResource::device
-
-
-The device on which the workqueue resources are available
-
-enumcudaDevWorkqueueConfigScopecudaDevWorkqueueConfigResource::sharingScope
-
-
-The sharing scope for the workqueue resources
-
-unsigned int cudaDevWorkqueueConfigResource::wqConcurrencyLimit
-
-
-The expected maximum number of concurrent stream-ordered workloads
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+The expected maximum number of concurrent stream-ordered workloads.

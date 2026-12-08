@@ -1,80 +1,76 @@
-# 7.52. CUdevprop_v1
+# 7.64. CUdevprop_v1
 
-**Source:** structCUdevprop__v1.html#structCUdevprop__v1
+**Source:** structCUdevprop__v1.html
 
 
-### Public Variables
+#  7.64. CUdevprop_v1
 
-int SIMDWidth
+Defined in cuda.h
 
-int clockRate
+struct CUdevprop_v1
 
-int maxGridSize[3]
 
-int maxThreadsDim[3]
+
+Legacy device properties.
+
+Public Members
 
 int maxThreadsPerBlock
 
-int memPitch
 
-int regsPerBlock
+
+Maximum number of threads per block.
+
+int maxThreadsDim[3]
+
+
+
+Maximum size of each dimension of a block.
+
+int maxGridSize[3]
+
+
+
+Maximum size of each dimension of a grid.
 
 int sharedMemPerBlock
 
-int textureAlign
+
+
+Shared memory available per block in bytes.
 
 int totalConstantMemory
 
 
-### Variables
 
-int CUdevprop_v1::SIMDWidth
+Constant memory available on device in bytes.
 
-
-Warp size in threads
-
-int CUdevprop_v1::clockRate
+int SIMDWidth
 
 
-Clock frequency in kilohertz
 
-int CUdevprop_v1::maxGridSize[3]
+Warp size in threads.
 
-
-Maximum size of each dimension of a grid
-
-int CUdevprop_v1::maxThreadsDim[3]
+int memPitch
 
 
-Maximum size of each dimension of a block
 
-int CUdevprop_v1::maxThreadsPerBlock
+Maximum pitch in bytes allowed by memory copies.
 
+int regsPerBlock
 
-Maximum number of threads per block
-
-int CUdevprop_v1::memPitch
-
-
-Maximum pitch in bytes allowed by memory copies
-
-int CUdevprop_v1::regsPerBlock
 
 
 32-bit registers available per block
 
-int CUdevprop_v1::sharedMemPerBlock
+int clockRate
 
 
-Shared memory available per block in bytes
 
-int CUdevprop_v1::textureAlign
+Clock frequency in kilohertz.
 
-
-Alignment requirement for textures
-
-int CUdevprop_v1::totalConstantMemory
+int textureAlign
 
 
-Constant memory available on device in bytes
 
+Alignment requirement for textures.

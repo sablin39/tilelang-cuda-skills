@@ -1,51 +1,50 @@
-# 7.12. cudaDevSmResourceGroupParams
+# 7.11. cudaDevSmResourceGroupParams
 
-**Source:** structcudaDevSmResourceGroupParams.html#structcudaDevSmResourceGroupParams
+**Source:** structcudaDevSmResourceGroupParams.html
 
 
-### Public Variables
+#  7.11. cudaDevSmResourceGroupParams
+
+struct cudaDevSmResourceGroupParams
+
+
+
+Input data for splitting SMs.
+
+Public Members
 
 unsigned int coscheduledSmCount
 
-unsigned int flags
-
-unsigned int preferredCoscheduledSmCount
-
-unsigned int reserved[12]
-
-unsigned int smCount
-
-
-### Variables
-
-unsigned int cudaDevSmResourceGroupParams::coscheduledSmCount
 
 
 The amount of co-scheduled SMs grouped together for locality purposes.
 
-unsigned int cudaDevSmResourceGroupParams::flags
+unsigned int flags
+
 
 
 Combination of `cudaDevSmResourceGroup_flags` values to indicate this this group is created.
 
-unsigned int cudaDevSmResourceGroupParams::preferredCoscheduledSmCount
+unsigned int localityDomainId
+
+
+
+Locality domain that the SM must be located on.
+
+Only valid if cudaDevSmResourceGroupLocalityDomainId is set in flags
+
+unsigned int preferredCoscheduledSmCount
+
 
 
 When possible, combine co-scheduled groups together into larger groups of this size.
 
-unsigned int cudaDevSmResourceGroupParams::reserved[12]
+unsigned int reserved[11]
 
 
-Reserved for future use - ensure this is is zero initialized.
 
-unsigned int cudaDevSmResourceGroupParams::smCount
+unsigned int smCount
+
 
 
 The amount of SMs available in this resource.
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

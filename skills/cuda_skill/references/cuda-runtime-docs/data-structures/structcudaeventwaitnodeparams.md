@@ -1,23 +1,20 @@
-# 7.18. cudaEventWaitNodeParams
+# 7.18. cudaEventWaitNodeParams
 
-**Source:** structcudaEventWaitNodeParams.html#structcudaEventWaitNodeParams
+**Source:** structcudaEventWaitNodeParams.html
 
 
-### Public Variables
+#  7.18. cudaEventWaitNodeParams
+
+struct cudaEventWaitNodeParams
+
+
+
+Event wait node parameters.
+
+Public Members
 
 cudaEvent_t event
 
 
-### Variables
 
-cudaEvent_tcudaEventWaitNodeParams::event
-
-
-The event to wait on from the node
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+The event to wait on from the node.

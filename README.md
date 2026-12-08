@@ -198,7 +198,10 @@ python -m pip install -r requirements.txt
 [requirements.txt](requirements.txt) includes Matplotlib for layout images and
 HTML memory timelines. Text layout inspection and JSON memory export work
 without it. The tensor-lifetime SVG renderer uses only the Python standard
-library. CUDA toolkit tools, Compute Sanitizer, Nsight Compute, and Nsight
+library. To refresh the local PTX ISA and CUDA Runtime/Driver API Markdown
+snapshots via [scripts/scrape_cuda_docs.py](scripts/scrape_cuda_docs.py),
+install [requirements-dev.txt](requirements-dev.txt) (`python -m pip install -r requirements-dev.txt`).
+CUDA toolkit tools, Compute Sanitizer, Nsight Compute, and Nsight
 Systems are external installations, outside these pip requirements.
 The suite installer also installs TileFoundry into its default virtual
 environment or the environment selected by `--python` (see
@@ -206,13 +209,15 @@ environment or the environment selected by `--python` (see
 
 ## CUDA and pinned CuTe / CUTLASS C++ skill
 
-[CUDA development](skills/cuda_skill/SKILL.md) covers native CUDA and **CuTe /
+[CUDA development](skills/cuda_skill/SKILL.md) (originally adapted from
+[`technillogue/ptx-isa-markdown`](https://github.com/technillogue/ptx-isa-markdown),
+together with [scripts/scrape_cuda_docs.py](scripts/scrape_cuda_docs.py)) covers native CUDA and **CuTe /
 CUTLASS C++** builds against TileFoundry's vendored
 `external/TileFoundry/third_party/cutlass/include` headers, Hopper/Blackwell
-launch contracts (`-arch=sm_90a` / `-arch=sm_100a`, >48 KB SMEM, clusters,
+launch contracts (`-arch=sm_90a` / `-arch=sm_100a` / `-arch=sm_103a` / `-arch=sm_120a`, >48 KB SMEM, clusters,
 PyTorch `load_inline`), Compute Sanitizer, Nsight Compute/Systems, NVTX 3, and a
 zero-dependency **`%globaltimer` + `%smid` → Perfetto JSON** in-kernel warp
-timeline tracer. Versioned offline snapshots of PTX ISA 9.1 and CUDA 13.1
+timeline tracer. Versioned offline snapshots of PTX ISA 9.5 and CUDA 13.5
 Runtime/Driver APIs ship in its references; pair them with `KernelWiki` for
 Hopper/Blackwell architecture mechanisms.
 

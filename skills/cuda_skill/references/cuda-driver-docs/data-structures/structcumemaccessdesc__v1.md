@@ -1,6 +1,28 @@
-# 7.70. CUmemAccessDesc_v1
+# 7.81. CUmemAccessDesc_v1
 
-**Source:** structCUmemAccessDesc__v1.html#structCUmemAccessDesc__v1
+**Source:** structCUmemAccessDesc__v1.html
 
 
-### Public Variables
+#  7.81. CUmemAccessDesc_v1
+
+Defined in cuda.h
+
+struct CUmemAccessDesc_v1
+
+
+
+Memory access descriptor.
+
+Public Members
+
+CUmemLocation location
+
+
+
+Location on which the request is to change it’s accessibility.
+
+CUmemAccess_flags flags
+
+
+
+::CUmemProt accessibility flags to set on the request

@@ -1,45 +1,52 @@
-# Next >
+# 7.45. CU_DEV_SM_RESOURCE_GROUP_PARAMS
 
 **Source:** structCU__DEV__SM__RESOURCE__GROUP__PARAMS.html
 
 
-### Public Variables
+#  7.45. CU_DEV_SM_RESOURCE_GROUP_PARAMS
 
-unsigned int coscheduledSmCount
+Defined in cuda.h
 
-unsigned int flags
+struct CU_DEV_SM_RESOURCE_GROUP_PARAMS
 
-unsigned int preferredCoscheduledSmCount
 
-unsigned int reserved[12]
+
+Input data for splitting SMs
+
+Public Members
 
 unsigned int smCount
 
 
-### Variables
 
-unsigned int CU_DEV_SM_RESOURCE_GROUP_PARAMS::coscheduledSmCount
+The amount of SMs available in this resource.
+
+unsigned int coscheduledSmCount
+
 
 
 The amount of co-scheduled SMs grouped together for locality purposes.
 
-unsigned int CU_DEV_SM_RESOURCE_GROUP_PARAMS::flags
+unsigned int preferredCoscheduledSmCount
 
-
-Combination of `CUdevSmResourceGroup_flags` values to indicate this this group is created.
-
-unsigned int CU_DEV_SM_RESOURCE_GROUP_PARAMS::preferredCoscheduledSmCount
 
 
 When possible, combine co-scheduled groups together into larger groups of this size.
 
-unsigned int CU_DEV_SM_RESOURCE_GROUP_PARAMS::reserved[12]
+unsigned int flags
 
 
-Reserved for future use - ensure this is is zero initialized.
 
-unsigned int CU_DEV_SM_RESOURCE_GROUP_PARAMS::smCount
+The flags set on this SM resource group.
+
+For possible values see CUdevSmResourceGroup_flags.
+
+unsigned int localityDomainId
 
 
-The amount of SMs available in this resource.
 
+Locality domain that the SM must be located on.
+
+Only valid if CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID is set in flags
+
+unsigned int reserved[11]

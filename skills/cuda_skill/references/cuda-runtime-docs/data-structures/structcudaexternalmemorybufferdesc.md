@@ -1,44 +1,40 @@
-# 7.20. cudaExternalMemoryBufferDesc
+# 7.20. cudaExternalMemoryBufferDesc
 
-**Source:** structcudaExternalMemoryBufferDesc.html#structcudaExternalMemoryBufferDesc
+**Source:** structcudaExternalMemoryBufferDesc.html
 
 
-### Public Variables
+#  7.20. cudaExternalMemoryBufferDesc
+
+struct cudaExternalMemoryBufferDesc
+
+
+
+External memory buffer descriptor.
+
+Public Members
 
 unsigned int flags
 
+
+
+Flags reserved for future use.
+
+Must be zero.
+
 unsigned long long offset
 
+
+
+Offset into the memory object where the buffer’s base is.
+
 unsigned int reserved[16]
+
+
+
+Must be zero.
 
 unsigned long long size
 
 
-### Variables
 
-unsigned int cudaExternalMemoryBufferDesc::flags
-
-
-Flags reserved for future use. Must be zero.
-
-unsigned long long cudaExternalMemoryBufferDesc::offset
-
-
-Offset into the memory object where the buffer's base is
-
-unsigned int cudaExternalMemoryBufferDesc::reserved[16]
-
-
-Must be zero
-
-unsigned long long cudaExternalMemoryBufferDesc::size
-
-
-Size of the buffer
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+Size of the buffer.

@@ -1,6 +1,32 @@
-# 7.66. CUlaunchAttribute
+# 7.75. CUlaunchAttribute
 
-**Source:** structCUlaunchAttribute.html#structCUlaunchAttribute
+**Source:** structCUlaunchAttribute.html
 
 
-### Public Variables
+#  7.75. CUlaunchAttribute
+
+Defined in cuda.h
+
+struct CUlaunchAttribute
+
+
+
+Launch attribute.
+
+Public Members
+
+CUlaunchAttributeID id
+
+
+
+Attribute to set.
+
+char pad8 - sizeof([CUlaunchAttributeID)]
+
+
+
+CUlaunchAttributeValue value
+
+
+
+Value of the attribute.

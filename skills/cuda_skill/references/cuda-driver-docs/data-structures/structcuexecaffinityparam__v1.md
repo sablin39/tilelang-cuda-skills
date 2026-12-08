@@ -1,5 +1,30 @@
-# 7.58. CUexecAffinityParam_v1
+# 7.66. CUexecAffinityParam_v1
 
-**Source:** structCUexecAffinityParam__v1.html#structCUexecAffinityParam__v1
+**Source:** structCUexecAffinityParam__v1.html
 
 
+#  7.66. CUexecAffinityParam_v1
+
+Defined in cuda.h
+
+struct CUexecAffinityParam_v1
+
+
+
+Execution Affinity Parameters.
+
+Public Members
+
+CUexecAffinityType type
+
+
+
+Type of execution affinity.
+
+CUexecAffinitySmCount smCount
+
+
+
+Value for CU_EXEC_AFFINITY_TYPE_SM_COUNT.
+
+union CUexecAffinityParam_v1::[anonymous] param

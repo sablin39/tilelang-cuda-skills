@@ -1,38 +1,52 @@
-# 7.54. CUdevSmResource
+# 7.61. CUdevSmResource
 
-**Source:** structCUdevSmResource.html#structCUdevSmResource
+**Source:** structCUdevSmResource.html
 
 
-### Public Variables
+#  7.61. CUdevSmResource
 
-unsigned int flags
+Defined in cuda.h
 
-unsigned int minSmPartitionSize
+struct CUdevSmResource
 
-unsigned int smCoscheduledAlignment
+
+
+Data for SM-related resources All parameters in this structure are OUTPUT only. Do not write to any of the fields in this structure.
+
+Public Members
 
 unsigned int smCount
 
 
-### Variables
 
-unsigned int CUdevSmResource::flags
+The amount of streaming multiprocessors available in this resource.
 
+unsigned int minSmPartitionSize
 
-The flags set on this SM resource. For possible values see CUdevSmResourceGroup_flags.
-
-unsigned int CUdevSmResource::minSmPartitionSize
 
 
 The minimum number of streaming multiprocessors required to partition this resource.
 
-unsigned int CUdevSmResource::smCoscheduledAlignment
+unsigned int smCoscheduledAlignment
 
 
-The number of streaming multiprocessors in this resource that are guaranteed to be co-scheduled on the same GPU processing cluster. smCount will be a multiple of this value, unless the backfill flag is set.
 
-unsigned int CUdevSmResource::smCount
+The number of streaming multiprocessors in this resource that are guaranteed to be co-scheduled on the same GPU processing cluster.
+
+smCount will be a multiple of this value, unless the backfill flag is set.
+
+unsigned int flags
 
 
-The amount of streaming multiprocessors available in this resource.
 
+The flags set on this SM resource.
+
+For possible values see CUdevSmResourceGroup_flags.
+
+unsigned int localityDomainId
+
+
+
+Locality domain that the SM must be located on.
+
+Only valid if CU_DEV_SM_RESOURCE_GROUP_LOCALITY_DOMAIN_ID is set in flags. If the backfill flag is set, SMs may be assigned from other locality domains.

@@ -1,6 +1,72 @@
-# 7.51. CUDA_TEXTURE_DESC_v1
+# 7.44. CUDA_TEXTURE_DESC_v1
 
-**Source:** structCUDA__TEXTURE__DESC__v1.html#structCUDA__TEXTURE__DESC__v1
+**Source:** structCUDA__TEXTURE__DESC__v1.html
 
 
-### Public Variables
+#  7.44. CUDA_TEXTURE_DESC_v1
+
+Defined in cuda.h
+
+struct CUDA_TEXTURE_DESC_v1
+
+
+
+Texture descriptor.
+
+Public Members
+
+CUaddress_mode addressMode[3]
+
+
+
+Address modes.
+
+CUfilter_mode filterMode
+
+
+
+Filter mode.
+
+unsigned int flags
+
+
+
+Flags.
+
+unsigned int maxAnisotropy
+
+
+
+Maximum anisotropy ratio.
+
+CUfilter_mode mipmapFilterMode
+
+
+
+Mipmap filter mode.
+
+float mipmapLevelBias
+
+
+
+Mipmap level bias.
+
+float minMipmapLevelClamp
+
+
+
+Mipmap minimum level clamp.
+
+float maxMipmapLevelClamp
+
+
+
+Mipmap maximum level clamp.
+
+float borderColor[4]
+
+
+
+Border Color.
+
+int reserved[12]

@@ -1,75 +1,85 @@
-# 7.21. cudaExternalMemoryHandleDesc
+# 7.21. cudaExternalMemoryHandleDesc
 
-**Source:** structcudaExternalMemoryHandleDesc.html#structcudaExternalMemoryHandleDesc
+**Source:** structcudaExternalMemoryHandleDesc.html
 
 
-### Public Variables
+#  7.21. cudaExternalMemoryHandleDesc
+
+struct cudaExternalMemoryHandleDesc
+
+
+
+External memory handle descriptor.
+
+Public Members
 
 int fd
 
+
+
+File descriptor referencing the memory object.
+
+Valid when type is cudaExternalMemoryHandleTypeOpaqueFd
+
 unsigned int flags
 
-void * handle
 
-const void * name
 
-const void * nvSciBufObject
+Flags must either be zero or cudaExternalMemoryDedicated.
+
+void *handle
+
+
+
+Valid NT handle.
+
+Must be NULL if ‘name’ is non-NULL
+
+union cudaExternalMemoryHandleDesc::[anonymous] handle
+
+
+
+const void *name
+
+
+
+Name of a valid memory object.
+
+Must be NULL if ‘handle’ is non-NULL.
+
+const void *nvSciBufObject
+
+
+
+A handle representing NvSciBuf Object.
+
+Valid when type is cudaExternalMemoryHandleTypeNvSciBuf
 
 unsigned int reserved[16]
 
+
+
+Must be zero.
+
 unsigned long long size
 
-enumcudaExternalMemoryHandleType type
-
-cudaExternalMemoryHandleDesc::@11::@12 win32
 
 
-### Variables
+Size of the memory allocation.
 
-int cudaExternalMemoryHandleDesc::fd
-
-
-File descriptor referencing the memory object. Valid when type is cudaExternalMemoryHandleTypeOpaqueFd
-
-unsigned int cudaExternalMemoryHandleDesc::flags
+enum cudaExternalMemoryHandleType type
 
 
-Flags must either be zero or cudaExternalMemoryDedicated
 
-void * cudaExternalMemoryHandleDesc::handle
+Type of the handle.
 
-
-Valid NT handle. Must be NULL if 'name' is non-NULL
-
-const void * cudaExternalMemoryHandleDesc::name
+struct cudaExternalMemoryHandleDesc::[anonymous]::[anonymous] win32
 
 
-Name of a valid memory object. Must be NULL if 'handle' is non-NULL.
 
-const void * cudaExternalMemoryHandleDesc::nvSciBufObject
+Win32 handle referencing the semaphore object.
 
-
-A handle representing NvSciBuf Object. Valid when type is cudaExternalMemoryHandleTypeNvSciBuf
-
-unsigned int cudaExternalMemoryHandleDesc::reserved[16]
-
-
-Must be zero
-
-unsigned long long cudaExternalMemoryHandleDesc::size
-
-
-Size of the memory allocation
-
-enumcudaExternalMemoryHandleTypecudaExternalMemoryHandleDesc::type
-
-
-Type of the handle
-
-cudaExternalMemoryHandleDesc::@11::@12 cudaExternalMemoryHandleDesc::win32
-
-
-Win32 handle referencing the semaphore object. Valid when type is one of the following:
+Valid when type is one of the following:
 
   * cudaExternalMemoryHandleTypeOpaqueWin32
 
@@ -81,12 +91,4 @@ Win32 handle referencing the semaphore object. Valid when type is one of the fol
 
   * cudaExternalMemoryHandleTypeD3D11Resource
 
-  * cudaExternalMemoryHandleTypeD3D11ResourceKmt Exactly one of 'handle' and 'name' must be non-NULL. If type is one of the following: cudaExternalMemoryHandleTypeOpaqueWin32KmtcudaExternalMemoryHandleTypeD3D11ResourceKmt then 'name' must be NULL.
-
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
+  * cudaExternalMemoryHandleTypeD3D11ResourceKmt Exactly one of ‘handle’ and ‘name’ must be non-NULL. If type is one of the following: cudaExternalMemoryHandleTypeOpaqueWin32Kmt cudaExternalMemoryHandleTypeD3D11ResourceKmt then ‘name’ must be NULL.

@@ -1,51 +1,44 @@
-# 7.6. cudaChannelFormatDesc
+# 7.6. cudaChannelFormatDesc
 
-**Source:** structcudaChannelFormatDesc.html#structcudaChannelFormatDesc
+**Source:** structcudaChannelFormatDesc.html
 
 
-### Public Variables
+#  7.6. cudaChannelFormatDesc
 
-enumcudaChannelFormatKind f
+struct cudaChannelFormatDesc
+
+
+
+CUDA Channel format descriptor.
+
+Public Members
+
+enum cudaChannelFormatKind f
+
+
+
+Channel format kind.
 
 int w
 
-int x
-
-int y
-
-int z
-
-
-### Variables
-
-enumcudaChannelFormatKindcudaChannelFormatDesc::f
-
-
-Channel format kind
-
-int cudaChannelFormatDesc::w
 
 
 w
 
-int cudaChannelFormatDesc::x
+int x
+
 
 
 x
 
-int cudaChannelFormatDesc::y
+int y
+
 
 
 y
 
-int cudaChannelFormatDesc::z
+int z
+
 
 
 z
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation
