@@ -2,7 +2,7 @@
 
 Use a calibrated analytical model only when its setup cost is amortized over a large tile/stage configuration search, or when measured timings contradict a naive byte/FLOP roofline. Correctness and the fixed GPU benchmark always decide promotion.
 
-Pair this reference with [microbenchmark-calibration.md](../../tilelang/profiling-tilelang-programs/references/microbenchmark-calibration.md) for device probes and [constraint-pruning.md](constraint-pruning.md) for hard legality filtering.
+Pair this reference with [microbenchmark-calibration.md](../../profiling-tilelang-programs/references/microbenchmark-calibration.md) for device probes and [constraint-pruning.md](constraint-pruning.md) for hard legality filtering.
 
 ## Bundled starting probes
 
@@ -20,9 +20,9 @@ python gemm_fit.py --shapes 64x64x64,128x128x64 --dtype float16 --batches 5
 
 | Quantity | Source & valid use |
 | --- | --- |
-| **Logical FLOPs & bytes** | Authored HIR (`tilefoundry analyze --compute-cost --memory`) or exact formula; track logical vs loop-replicated physical traffic |
+| **Logical FLOPs & bytes** | Authored HIR (`tilefoundry analyze --compute-cost --memory`) or exact formula; track logical vs loop-replicated physical traffic (note: HIR does not model CTA-cluster TMA multicast read sharing or skewed `all_to_allv` MoE routing) |
 | **Ideal roofline floor (`ideal-ns`)** | Target specification rates (`tilefoundry analyze --roofline`); optimistic reference floor under stated cache assumptions |
-| **Modeled wave/staging estimate (`predicted-ns`)** | `tilefoundry analyze --performance` (running-mesh waves + Little's-law cap over declared per-call in-flight bytes); ignores register spills and actual pipeline bubbles |
+| **Modeled wave/staging estimate (`predicted-ns`)** | `tilefoundry analyze --performance` (running-mesh waves + Little's-law cap over declared per-call in-flight bytes; models multi-stage TMA `CopyAsyncTensor` synchronously without cross-iteration overlap, omits SM100 `tcgen05` `smem -> tmem`, and ignores register spills) |
 | **Calibrated prediction interval** | Device-matched probes + held-out shape/config residuals; ranks search candidates within the calibrated regime |
 | **Promotion latency** | Uninstrumented `do_bench` / CUDA Event timing on passing candidates |
 
@@ -40,4 +40,4 @@ python gemm_fit.py --shapes 64x64x64,128x128x64 --dtype float16 --batches 5
 
 ## Validate ranking quality
 
-Hold out configurations near occupancy cliffs and ragged tails. Track top-$k$ recall and latency regret against measured benchmarks — always retain structural diversity and an exploration slice of deferred candidates so a miscalibrated fit cannot discard the true winner. Record `measured / ideal_reference` and `measured / predicted_median` under distinct labels in [stage-handoff.md](stage-handoff.md).
+Hold out configurations near occupancy cliffs and ragged tails. Track top-$k$ recall and latency regret against measured benchmarks; always retain structural diversity and an exploration slice of deferred candidates so a miscalibrated fit cannot discard the true winner. Record `measured / ideal_reference` and `measured / predicted_median` under distinct labels in [stage-handoff.md](stage-handoff.md).

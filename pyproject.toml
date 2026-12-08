@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tilelang-cuda-skills"
+dynamic = ["version", "readme"]
+description = "Agent skills for TileFoundry system co-design, TileLang kernel optimization, and Hopper/Blackwell CUDA/CuTe C++ development."
+requires-python = ">=3.12"
+dependencies = [
+    "tilefoundry[all]==0.0.4",
+    "tilelang==0.1.16",
+    "cmake",
+    "ninja",
+    "matplotlib",
+    "nvidia-cutlass-dsl; platform_system == 'Linux'",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.optional-dependencies]
+docs = [
+    "beautifulsoup4>=4.12",
+    "html2text>=2024.2.26",
+    "requests>=2.31",
+]
+test = [
+    "pytest>=8",
+]
+dev = [
+    "tilelang-cuda-skills[docs,test]",
+    "build>=1.0",
+    "twine>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/sablin39/tilelang-cuda-skills"
+Repository = "https://github.com/sablin39/tilelang-cuda-skills"
+
+[project.scripts]
+tilelang-cuda-skills = "tilelang_cuda_skills.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["tilelang_cuda_skills*"]
+
+[tool.setuptools_scm]
+fallback_version = "0.1.0.dev0"

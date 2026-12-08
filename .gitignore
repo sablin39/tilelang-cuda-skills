@@ -6,6 +6,12 @@
 /.cursor/
 /evals
 
+# Packaging and build outputs.
+/build/
+/dist/
+*.egg-info/
+/src/tilelang_cuda_skills/_skills/
+
 # Task artifacts created when exercising the skill workflows from this repo.
 /docs/
 /examples/

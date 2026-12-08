@@ -1,12 +1,6 @@
-# Extra Python tools used by the skills; torch and tilelang are installed separately.
-# Build backend for `tilefoundry scaffold` projects (external/TileFoundry) and
-# other native builds; provides .venv/bin/cmake on PATH.
+# Extra Python tools installed automatically by `pip install tilelang-cuda-skills`
+# (alongside `tilefoundry[all]==0.0.4` and `tilelang==0.1.16`; see pyproject.toml).
 cmake
 ninja
-# TileLang layout images and torch.profiler HTML memory timelines.
 matplotlib
-# Provides the external IKET profiler (python -m iket.cli.main) used by
-# profiling-tilelang-programs/references/iket-profiling.md. TileLang's docs name
-# the package but pin no supported version; run that reference's CLI probe in
-# the target interpreter before relying on trace collection.
-nvidia-cutlass-dsl
+nvidia-cutlass-dsl; platform_system == 'Linux'

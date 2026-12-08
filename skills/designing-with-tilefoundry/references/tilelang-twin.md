@@ -71,7 +71,7 @@ class FastTwin:
         return quant, scale
 ```
 
-The exact same `@runtime.module(Fused)` wrapper applies to a **pinned CuTe / CUTLASS C++** kernel compiled with `torch.utils.cpp_extension.load_inline` (see [cute-cutlass-cpp.md](../../cuda_skill/references/cute-cutlass-cpp.md)): call `ext.rms_norm_quant(a, gamma, quant, scale)` inside `@runtime.func` and return `(quant, scale)`.
+The exact same `@runtime.module(Fused)` wrapper applies to a **pinned CuTe / CUTLASS C++** kernel compiled with `torch.utils.cpp_extension.load_inline` (see [cute-cutlass-cpp.md](../../cuda/references/cute-cutlass-cpp.md)): call `ext.rms_norm_quant(a, gamma, quant, scale)` inside `@runtime.func` and return `(quant, scale)`.
 
 ### Running `tilefoundry check`
 
@@ -115,4 +115,4 @@ print("Saved across fwd->bwd:", saved_values(fwd_mod))
 
 2. **Verify the executable `torch.autograd.Function` kernel pair**:
    - Check forward outputs `(y, aux)` against the authored `@module` via `tilefoundry check`.
-   - Test the paired forward + backward GPU kernels (`TileLang` or `CuTe C++`) with nonuniform upstream cotangents, non-contiguous upstream gradients, repeated calls (catching missing zero-initialization on atomic accumulation buffers), and all differentiable inputs using [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) and [joint-fwd-bwd.md](../../tilelang-optimization-loop/references/joint-fwd-bwd.md).
+   - Test the paired forward + backward GPU kernels (`TileLang` or `CuTe C++`) with nonuniform upstream cotangents, non-contiguous upstream gradients, repeated calls (catching missing zero-initialization on atomic accumulation buffers), and all differentiable inputs using [testing-fwd-bwd-kernels](../../testing-fwd-bwd-kernels/SKILL.md) and [joint-fwd-bwd.md](../../tilelang-optimization-loop/references/joint-fwd-bwd.md).

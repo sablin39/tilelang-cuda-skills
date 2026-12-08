@@ -4,7 +4,7 @@
 # Used by scripts/scrape_cuda_docs.py (adapted from
 # https://github.com/technillogue/ptx-isa-markdown) to scrape and refresh the
 # offline NVIDIA PTX ISA, CUDA Runtime API, and CUDA Driver API Markdown
-# snapshots under skills/cuda_skill/references/.
+# snapshots under skills/cuda/references/.
 beautifulsoup4>=4.12
 html2text>=2024.2.26
 requests>=2.31

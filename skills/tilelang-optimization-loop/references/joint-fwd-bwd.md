@@ -1,6 +1,6 @@
 # Optimize Forward and Backward as One Candidate
 
-Use this mode whenever a differentiable operator or custom forward/backward pair is required. Load [testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md) for `torch.autograd.Function` mechanics and numerical gradient checks. Here, **one candidate** comprises the forward kernel, all backward kernels, their tile configurations, and the exact saved-state tuple `(outputs, aux)`.
+Use this mode whenever a differentiable operator or custom forward/backward pair is required. Load [testing-fwd-bwd-kernels](../../testing-fwd-bwd-kernels/SKILL.md) for `torch.autograd.Function` mechanics and numerical gradient checks. Here, **one candidate** comprises the forward kernel, all backward kernels, their tile configurations, and the exact saved-state tuple `(outputs, aux)`.
 
 ## 1. Lock the paired contract and combined objective
 
@@ -22,6 +22,6 @@ Inspect lowering and register/spill reports for **both** forward and backward ke
 | --- | --- |
 | **Identity** | Forward + backward source hashes, per-kernel configs, and parent candidate ID |
 | **Saved state** | Exact tensor shapes, dtypes, bytes per token/layer, and recomputation choices |
-| **Correctness** | Passing forward + all input/weight gradients across nonuniform cotangents, non-contiguous upstream grads, interleaved contexts, and repeated calls ([testing-fwd-bwd-kernels](../../tilelang/testing-fwd-bwd-kernels/SKILL.md)) |
+| **Correctness** | Passing forward + all input/weight gradients across nonuniform cotangents, non-contiguous upstream grads, interleaved contexts, and repeated calls ([testing-fwd-bwd-kernels](../../testing-fwd-bwd-kernels/SKILL.md)) |
 | **Performance** | Combined fwd+bwd latency (selection metric) + separate fwd and bwd breakdown + variation |
 | **Decision** | Promote/reject against combined objective and memory budget |

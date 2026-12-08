@@ -14,7 +14,7 @@ Adapted from `scrape_cuda_docs.py` in `technillogue/ptx-isa-markdown`:
 Original author/credit: technillogue (https://github.com/technillogue).
 
 Enhancements for `tilelang-cuda-skills`:
-- Defaults output paths to `skills/cuda_skill/references/{ptx-docs,cuda-runtime-docs,cuda-driver-docs}`
+- Defaults output paths to `skills/cuda/references/{ptx-docs,cuda-runtime-docs,cuda-driver-docs}`
   and stages version-keyed raw HTML->Markdown caches + manifests under `$TMPDIR/cuda-docs-scrape-cache`
   (or `--cache-dir`) so failed refreshes never contaminate an active cache or published snapshot.
 - Supports `all` (`ptx`, `runtime`, `driver`) and parallel page downloads (`--workers`).
@@ -45,7 +45,7 @@ import html2text
 import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_REFERENCES_DIR = REPO_ROOT / "skills" / "cuda_skill" / "references"
+DEFAULT_REFERENCES_DIR = REPO_ROOT / "skills" / "cuda" / "references"
 DEFAULT_CACHE_ROOT = Path(tempfile.gettempdir()) / "cuda-docs-scrape-cache"
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -155,7 +155,7 @@ def _protected_roots() -> set[Path]:
         Path("/").resolve(),
         REPO_ROOT.resolve(),
         (REPO_ROOT / "skills").resolve(),
-        (REPO_ROOT / "skills" / "cuda_skill").resolve(),
+        (REPO_ROOT / "skills" / "cuda").resolve(),
         DEFAULT_REFERENCES_DIR.resolve(),
     }
     try:

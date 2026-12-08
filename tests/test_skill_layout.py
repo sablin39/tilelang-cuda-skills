@@ -1,14 +1,20 @@
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
 import shutil
-import os
-import subprocess
+import sys
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location("skill_layout", Path(__file__).resolve().parents[1] / "scripts/skill_layout.py")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+spec = importlib.util.spec_from_file_location("skill_layout", ROOT / "scripts/skill_layout.py")
 layout = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(layout)
+
+from tilelang_cuda_skills import cli  # noqa: E402
 
 
 class SkillLayoutTests(unittest.TestCase):
@@ -63,18 +69,14 @@ class SkillLayoutTests(unittest.TestCase):
             f.write("[guide](guide.md)\n")
         self.assertTrue(any("absent.py" in e for e in layout.check(self.source)))
 
-    def test_standalone_check_does_not_create_cache(self):
-        script = Path(__file__).resolve().parents[1] / "scripts/install-skills.sh"
-        launcher = self.root / "standalone/install-skills.sh"
-        launcher.parent.mkdir()
-        shutil.copy2(script, launcher)
-        cache = self.root / "absent-cache"
-        env = dict(os.environ, SUITE_CACHE=str(cache))
-        result = subprocess.run(["bash", str(launcher), "--check-only"],
-                                cwd=self.root, env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("no cached suite", result.stderr)
-        self.assertFalse(cache.exists())
+    def test_cli_check_does_not_create_absent_destination(self):
+        absent = self.root / "absent-dest"
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = cli.main(["skills", "check", "--dest", str(absent), "--no-kernelwiki", "--no-env"])
+        self.assertEqual(rc, 1)
+        self.assertIn("missing/stale installed file", err.getvalue())
+        self.assertFalse(absent.exists())
 
 
 if __name__ == "__main__":

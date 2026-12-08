@@ -1,0 +1,7 @@
+include README.md
+include requirements.txt
+include requirements-dev.txt
+graft skills
+prune evals
+prune external
+global-exclude __pycache__ *.py[cod]
